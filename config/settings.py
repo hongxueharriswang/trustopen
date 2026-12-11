@@ -6,7 +6,7 @@ import environ
 BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(DEBUG=(bool, True))
 environ.Env.read_env(BASE_DIR / ".env")
-
+TRUSTOPEN_ZONE = env("TRUSTOPEN_ZONE", default="root")  # "root" | "education" | ...
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-only-insecure-change-me")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list(
