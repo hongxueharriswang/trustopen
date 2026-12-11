@@ -1,0 +1,19 @@
+{% comment %}
+Renders the trust chips for a publication.
+Usage: {% include "press/partials/trust_chips.html" with pub=publication %}
+{% endcomment %}
+{% if pub.retracted %}
+  <span class="trust-chip trust-chip--retracted" title="Retracted publication">⚠ Retracted</span>
+{% else %}
+  {% if pub.state == "published" %}<span class="trust-chip trust-chip--published" title="Published">✓ Published</span>{% endif %}
+  {% for t in pub.trust_indicators.all %}
+    {% if t.kind == "peer_reviewed" %}<span class="trust-chip trust-chip--peer-reviewed" title="Peer reviewed">🟢 Peer-reviewed</span>
+    {% elif t.kind == "verified" %}<span class="trust-chip trust-chip--verified" title="Verified">✓ Verified</span>
+    {% elif t.kind == "open_access" %}<span class="trust-chip trust-chip--open-access" title="Open access">🔓 Open Access</span>
+    {% elif t.kind == "preprint" %}<span class="trust-chip trust-chip--preprint" title="Preprint">📄 Preprint</span>
+    {% elif t.kind == "correction" %}<span class="trust-chip trust-chip--correction" title="Correction issued">⚠ Correction</span>
+    {% endif %}
+  {% endfor %}
+  {% if pub.is_ai_assisted %}<span class="trust-chip trust-chip--ai" title="AI-assisted content">🤖 AI-assisted</span>{% endif %}
+  {% if pub.license and pub.license|slice:":3" == "CC-" %}<span class="trust-chip trust-chip--open-access" title="{{ pub.license }}">🔓 {{ pub.license }}</span>{% endif %}
+{% endif %}

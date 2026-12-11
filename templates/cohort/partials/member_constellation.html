@@ -1,0 +1,15 @@
+{% comment %}
+Renders overlapping avatar circles.
+Usage: {% include "cohort/partials/member_constellation.html" with members=members size=32 %}
+{% endcomment %}
+<div class="constellation" aria-label="{{ members|length }} members">
+  {% for m in members %}
+  <span class="avatar-circle" title="{{ m.user.display_name }}"
+        style="--av-color: hsl({{ forloop.counter0|add:m.user.username|length|add:50 }}, 55%, 55%)">
+    {{ m.user.initials }}
+  </span>
+  {% endfor %}
+  {% if members|length > 0 %}
+  <span class="constellation__count">{{ members|length }}</span>
+  {% endif %}
+</div>

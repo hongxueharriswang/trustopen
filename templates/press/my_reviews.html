@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Reviews · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="section__head section__head--left">
+    <h1 class="section__title">My Reviews</h1>
+    <p class="section__lead">Peer review assignments assigned to you.</p>
+  </div>
+  {% if assignments %}
+  <ul class="review-list">
+    {% for a in assignments %}
+    <li class="review-item">
+      <div>
+        <p class="press-feed__kicker">{{ a.get_state_display }}</p>
+        <h3 class="press-feed__headline" style="font-size:var(--step-1)">{{ a.publication.title }}</h3>
+        {% if a.due_date %}<p class="muted">Due {{ a.due_date|date:"F j, Y" }}</p>{% endif %}
+      </div>
+      {% if a.state != "completed" %}
+      <a class="btn btn--primary btn--sm" href="{% url 'press-review-workspace' a.id %}">Write review</a>
+      {% else %}
+      <a class="btn btn--outline btn--sm" href="{% url 'press-review-workspace' a.id %}">View</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">No review assignments yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ proposal.title }} · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/proposals/">Proposals</a> › {{ proposal.title|truncatechars:60 }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ proposal.get_state_display }}</p>
+    <h1 class="section__title">{{ proposal.title }}</h1>
+    <p class="card__meta">
+      {{ proposal.lead_researcher.display_name }}{% if proposal.institution %} · {{ proposal.institution.name }}{% endif %}
+      {% if proposal.is_ai_assisted %}· <span class="badge badge--ai">AI assisted</span>{% endif %}
+      · v{{ proposal.version }}
+    </p>
+  </div>
+
+  <div class="research-two-col">
+    <main>
+      {% if proposal.abstract %}
+      <section class="wisdom-prose">
+        <h2>Abstract</h2>
+        <script type="text/plain" class="bubble__source">{{ proposal.abstract }}</script>
+        <div class="bubble__content"></div>
+      </section>
+      {% endif %}
+      {% if proposal.body %}
+      <section class="wisdom-prose">
+        <h2>Narrative</h2>
+        <script type="text/plain" class="bubble__source">{{ proposal.body }}</script>
+        <div class="bubble__content"></div>
+      </section>
+      {% endif %}
+      {% if proposal.edi_plan %}
+      <section><h2>EDI plan</h2><p>{{ proposal.edi_plan|linebreaksbr }}</p></section>
+      {% endif %}
+      {% if proposal.km_plan %}
+      <section><h2>Knowledge mobilization</h2><p>{{ proposal.km_plan|linebreaksbr }}</p></section>
+      {% endif %}
+      {% if proposal.risk_plan %}
+      <section><h2>Risk management</h2><p>{{ proposal.risk_plan|linebreaksbr }}</p></section>
+      {% endif %}
+    </main>
+
+    <aside class="research-aside">
+      <div class="aside-panel">
+        <h3>AI drafting help</h3>
+        <p style="font-size:.85rem;color:var(--text-subtle)">Stream AI suggestions for this proposal.</p>
+        <select id="ai-model">
+          {% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+        <div class="ai-actions">
+          <button class="btn btn--outline btn--sm" data-ai="grant_draft">Draft section</button>
+          <button class="btn btn--outline btn--sm" data-ai="methods">Methods advice</button>
+          <button class="btn btn--outline btn--sm" data-ai="literature_review">Literature review</button>
+          <button class="btn btn--outline btn--sm" data-ai="integrity_check">Integrity check</button>
+          <button class="btn btn--outline btn--sm" data-ai="review_assist">Mock review</button>
+        </div>
+        <div id="ai-output" class="ai-output" aria-live="polite"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+
+  const aiOutput = document.getElementById("ai-output");
+  const aiModel = document.getElementById("ai-model");
+  let socket = null, currentBuf = "", currentTarget = null;
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(`${proto}://${location.host}/ws/research/`);
+    socket.addEventListener("message", (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "start") {
+        currentBuf = "";
+        aiOutput.innerHTML = '<div class="ai-output__head"><span class="badge">' + m.assist + '</span> <span class="badge">' + m.model + '</span></div><div class="ai-output__body bubble__content"><em>…</em></div>';
+        currentTarget = aiOutput.querySelector(".ai-output__body");
+      } else if (m.type === "chunk") {
+        currentBuf += m.delta;
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: false });
+        else currentTarget.textContent = currentBuf;
+      } else if (m.type === "end") {
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: true, copyButtons: true });
+        currentTarget = null;
+      } else if (m.type === "error") {
+        aiOutput.innerHTML = '<div class="alert alert--error">' + m.message + '</div>';
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+  connect();
+  document.querySelectorAll("[data-ai]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) { alert("Not connected"); return; }
+      aiOutput.innerHTML = '<em>Asking AI…</em>';
+      socket.send(JSON.stringify({
+        action: "ai_assist", assist: btn.dataset.ai, model: aiModel.value,
+        target_type: "proposal", target_id: "{{ proposal.id }}",
+      }));
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Projects · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Projects</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Build</p>
+    <h1 class="section__title">Research Projects</h1>
+    <p class="section__lead">Funded projects, milestones, deliverables.</p>
+  </div>
+  <ul class="card-list">
+    {% for p in projects %}
+    <li class="card">
+      <h3 class="card__title"><a href="/projects/{{ p.id }}/">{{ p.title }}</a></h3>
+      <p class="card__meta">
+        {{ p.lead_researcher.display_name }}
+        {% if p.institution %} · {{ p.institution.name }}{% endif %}
+        · <span class="badge">{{ p.get_state_display }}</span>
+        {% if p.start_date %} · {{ p.start_date|date:"Y-m" }}{% endif %}
+      </p>
+      {% if p.abstract %}<p style="font-size:.92rem;color:var(--text-muted)">{{ p.abstract|truncatechars:240 }}</p>{% endif %}
+    </li>
+    {% empty %}<li class="empty-state">No projects yet.{% if user.is_authenticated %} <a href="/projects/new/">Create one.</a>{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

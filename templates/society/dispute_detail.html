@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ dispute.title }} · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Society</a> › <a href="/justice/">Law &amp; Justice</a> › {{ dispute.title|truncatechars:60 }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ dispute.get_kind_display }} · {{ dispute.get_state_display }}</p>
+    <h1 class="section__title">{{ dispute.title }}</h1>
+    <p class="card__meta">Filed by {{ dispute.claimant.display_name }} · {{ dispute.created_at|timesince }} ago</p>
+  </div>
+
+  <div class="alert alert--info">
+    <strong>Important:</strong> AI-generated information on this page is not legal advice.
+    Consult a licensed professional for legal decisions.
+  </div>
+
+  <section class="wisdom-prose">
+    <script type="text/plain" class="bubble__source">{{ dispute.body }}</script>
+    <div class="bubble__content"></div>
+  </section>
+
+  {% if mediations %}
+  <h2 style="margin-top:var(--space-xl)">Mediations</h2>
+  {% for m in mediations %}
+  <article class="card">
+    <p class="card__meta">Mediator: {{ m.mediator.display_name }} · {{ m.created_at|timesince }} ago {% if m.resolved %}<span class="badge badge--accepted">Resolved</span>{% endif %}</p>
+    <script type="text/plain" class="bubble__source">{{ m.body }}</script>
+    <div class="bubble__content"></div>
+    {% if m.proposed_resolution %}
+    <div class="alert alert--info" style="margin-top:var(--space-sm)"><strong>Proposed resolution:</strong> {{ m.proposed_resolution }}</div>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My cohorts · TrustOpen Cohort{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Your communities</p>
+    <h1 class="section__title">My cohorts</h1>
+  </div>
+  <div class="cohort-tiles">
+    {% for m in memberships %}
+    <a href="{% url 'cohort-detail' m.cohort.slug %}" class="cohort-tile"
+       style="--tile-color: {{ m.cohort.cover_color }}">
+      <div class="cohort-tile__emoji">{{ m.cohort.emoji }}</div>
+      <div class="cohort-tile__body">
+        <h3 class="cohort-tile__name">{{ m.cohort.name }}</h3>
+        <p class="cohort-tile__role">{{ m.get_role_display }} · {{ m.cohort.member_count }} member{{ m.cohort.member_count|pluralize }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <p class="empty-state">You haven't joined any cohorts. <a href="{% url 'cohort-explore' %}">Explore communities</a>.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

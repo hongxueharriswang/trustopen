@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Edit your research profile</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="headline">Headline</label>
+      <input id="headline" name="headline" value="{{ profile.headline }}" placeholder="One-line summary of your research focus"></div>
+    <div class="form-field"><label for="affiliation">Affiliation</label>
+      <select id="affiliation" name="affiliation">
+        <option value="">—</option>
+        {% for inst in institutions %}<option value="{{ inst.id }}" {% if profile.affiliation_id == inst.id %}selected{% endif %}>{{ inst.name }}</option>{% endfor %}
+      </select></div>
+    <div class="form-field"><label for="expertise">Expertise (comma-separated)</label>
+      <input id="expertise" name="expertise" value="{{ profile.expertise|join:', ' }}"></div>
+    <div class="form-field"><label for="methods">Methods (comma-separated)</label>
+      <input id="methods" name="methods" value="{{ profile.methods|join:', ' }}"></div>
+    <div class="form-field"><label for="interests">Research interests (comma-separated)</label>
+      <input id="interests" name="interests" value="{{ profile.research_interests|join:', ' }}"></div>
+    <div class="form-field"><label for="orcid">ORCID</label><input id="orcid" name="orcid" value="{{ profile.orcid }}"></div>
+    <div class="form-field"><label for="homepage_url">Homepage URL</label><input id="homepage_url" name="homepage_url" type="url" value="{{ profile.homepage_url }}"></div>
+    <div class="form-field"><label for="google_scholar_url">Google Scholar URL</label><input id="google_scholar_url" name="google_scholar_url" type="url" value="{{ profile.google_scholar_url }}"></div>
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="is_accepting_collaborators" name="is_accepting_collaborators" {% if profile.is_accepting_collaborators %}checked{% endif %} style="width:auto">
+      <label for="is_accepting_collaborators" style="margin:0">Open to collaboration</label>
+    </div>
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="is_public" name="is_public" {% if profile.is_public %}checked{% endif %} style="width:auto">
+      <label for="is_public" style="margin:0">Public profile</label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <a class="btn btn--ghost" href="/team/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

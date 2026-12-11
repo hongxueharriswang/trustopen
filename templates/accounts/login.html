@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign in · TrustOpen Education{% endblock %}
+{% block content %}
+<section class="section"><div class="container container--narrow">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Welcome back</p>
+    <h1 class="section__title">Sign in</h1>
+  </div>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-field"><label>Username</label>{{ form.username }}</div>
+    <div class="form-field"><label>Password</label>{{ form.password }}</div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Sign in</button>
+      <a class="btn btn--ghost" href="{% url 'password_reset' %}">Forgot password?</a>
+    </div>
+    <p style="font-size:.9rem;color:var(--text-muted)">No account? <a href="{% url 'register' %}">Create one</a>.</p>
+  </form>
+</div></section>
+{% endblock %}

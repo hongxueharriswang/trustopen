@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Manage roles · TrustOpen{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:880px">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Account</p>
+    <h1>Roles across TrustOpen</h1>
+    <p class="section__lead">
+      Every zone has its own roles. You can request additional roles from
+      any zone. Roles marked
+      <span class="badge badge--accent">requires approval</span>
+      go through an administrator review.
+    </p>
+  </div>
+
+  {% if is_superuser %}
+  <div class="alert alert--info">
+    <strong>You are a platform administrator.</strong>
+    You have admin access to every zone automatically — no role requests
+    are necessary.
+  </div>
+  <div class="superuser-zones">
+    {% for z in superuser_zones %}
+    <div class="superuser-zone-card">
+      <h3>{{ z.label }}</h3>
+      <p>{{ z.tagline }}</p>
+      <span class="badge badge--accent">Admin</span>
+      <a class="btn btn--ghost btn--sm" href="{{ z.url }}">Visit →</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  {% for zone in by_zone %}
+  <section class="zone-section">
+    <header class="zone-section__head">
+      <h2>{{ zone.label }}</h2>
+      <p class="zone-section__tagline">{{ zone.tagline }}</p>
+    </header>
+
+    {% if zone.approved %}
+    <h3 class="zone-section__subhead">Active</h3>
+    <ul class="member-list">
+      {% for ur in zone.approved %}
+      <li class="member">
+        <div>
+          <strong>{{ ur.role_label }}</strong>
+          <span class="muted">· approved {{ ur.approved_at|date:"M j, Y" }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if zone.pending %}
+    <h3 class="zone-section__subhead">Pending approval</h3>
+    <ul class="member-list">
+      {% for ur in zone.pending %}
+      <li class="member">
+        <div>
+          <strong>{{ ur.role_label }}</strong>
+          <span class="muted">· requested {{ ur.created_at|timesince }} ago</span>
+          {% if ur.evidence %}
+          <p class="muted" style="margin:.25rem 0 0;font-size:.82rem">
+            <em>Your evidence:</em> {{ ur.evidence|truncatechars:200 }}
+          </p>
+          {% endif %}
+        </div>
+        <span class="badge badge--accent">Pending</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if zone.available %}
+    <details class="request-role">
+      <summary>Request additional roles in {{ zone.label }}</summary>
+      <form method="post" action="{% url 'root-request-role' %}"
+            class="form-stack" style="margin-top:var(--space-sm)">
+        {% csrf_token %}
+        <input type="hidden" name="zone" value="{{ zone.slug }}">
+
+        <div class="form-field">
+          <label>Role</label>
+          <select name="role" required>
+            {% for r in zone.available %}
+            <option value="{{ r.slug }}">
+              {{ r.label }}{% if r.requires_approval %} (requires approval){% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Evidence (optional)</label>
+          <textarea name="evidence" rows="2"
+                    placeholder="Credentials, background, rationale…"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn--primary btn--sm" type="submit">
+            Request role
+          </button>
+        </div>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% endif %}
+</div>
+
+<style>
+  .zone-section {
+    margin-top: var(--space-2xl);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--border);
+  }
+  .zone-section:last-child { border-bottom: 0; }
+  .zone-section__head { margin-bottom: var(--space-sm); }
+  .zone-section__head h2 { margin: 0; font-size: var(--step-2); }
+  .zone-section__tagline {
+    font-size: .88rem; color: var(--text-subtle); margin: .15rem 0 0;
+  }
+  .zone-section__subhead {
+    font-size: .78rem; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--text-subtle);
+    margin: var(--space-md) 0 .35rem;
+  }
+  .request-role {
+    margin-top: var(--space-md);
+    padding: var(--space-md);
+    background: var(--surface-alt);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .request-role summary {
+    cursor: pointer; font-weight: 600; font-size: .92rem;
+    list-style: none;
+  }
+  .request-role summary::-webkit-details-marker { display: none; }
+  .request-role summary::before {
+    content: "+ "; color: var(--primary);
+  }
+  .request-role[open] summary::before { content: "− "; }
+
+  .superuser-zones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+  .superuser-zone-card {
+    padding: var(--space-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .superuser-zone-card h3 { margin: 0 0 .15rem; font-size: 1rem; }
+  .superuser-zone-card p { margin: 0 0 .5rem; font-size: .82rem;
+                            color: var(--text-subtle); }
+</style>
+{% endblock %}

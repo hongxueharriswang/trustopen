@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Admin Portal</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">For institutional research offices</p>
+    <h1 class="section__title">Research Administration</h1>
+    <p class="section__lead">Ethics, grants, contracts, compliance, and performance — across all institutions.</p>
+  </div>
+
+  <h2>Institutions</h2>
+  <table class="review-criteria">
+    <thead><tr><th>Institution</th><th>Kind</th><th>Researchers</th><th>Projects</th></tr></thead>
+    <tbody>
+      {% for inst in institutions %}
+      <tr><td>{{ inst.name }}</td><td>{{ inst.get_kind_display }}</td><td>{{ inst.n_researchers }}</td><td>{{ inst.n_projects }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:var(--space-xl)">Open integrity checks</h2>
+  <ul class="reference-list">
+    {% for c in integrity_open %}
+    <li class="reference-item">
+      <span class="reference-item__num">[{{ forloop.counter }}]</span>
+      <div class="reference-item__body">
+        <strong>{{ c.target_type|capfirst }}</strong> · {{ c.created_at|timesince }} ago
+        {% if c.body %}<p class="reference-item__meta">{{ c.body|truncatechars:200 }}</p>{% endif %}
+      </div>
+    </li>
+    {% empty %}<li class="empty-state">No open integrity checks.</li>{% endfor %}
+  </ul>
+
+  <h2 style="margin-top:var(--space-xl)">Milestones at risk</h2>
+  <ul class="reference-list">
+    {% for m in milestones_at_risk %}
+    <li class="reference-item">
+      <span class="reference-item__num">[{{ forloop.counter }}]</span>
+      <div class="reference-item__body">
+        <strong>{{ m.title }}</strong>
+        <p class="reference-item__meta">{{ m.project.title }}{% if m.due_date %} · Due {{ m.due_date|date:"Y-m-d" }}{% endif %}</p>
+      </div>
+    </li>
+    {% empty %}<li class="empty-state">No milestones at risk.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

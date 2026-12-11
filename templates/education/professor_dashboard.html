@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Teaching · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  {% if not_professor %}
+    <div class="edu-section-head">
+      <h1>Teaching dashboard</h1>
+      <p class="edu-lead">This area is for professors. Contact an administrator to be upgraded.</p>
+    </div>
+  {% else %}
+    <div class="edu-section-head">
+      <p class="edu-kicker">Professor</p>
+      <h1>Teaching</h1>
+      <p class="edu-lead">Your deployed courses, with live service enablement and preview.</p>
+    </div>
+
+    <div style="margin-bottom:var(--space-lg)">
+      <a class="btn btn--primary btn--sm" href="{% url 'education-deploy-help' %}">How to deploy a course</a>
+    </div>
+
+    {% if courses %}
+    <ul class="edu-list">
+      {% for c in courses %}
+      <li>
+        <div>
+          <a href="{% url 'education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
+          <p class="edu-list__meta">
+            {{ c.asset_count }} files · {{ c.n_modules }} module{{ c.n_modules|pluralize }} ·
+            {% if c.is_published %}Published{% else %}Draft{% endif %}
+            · deployed {{ c.deployed_at|timesince }} ago
+          </p>
+        </div>
+        <a class="btn btn--outline btn--sm" href="/learn/{{ c.slug }}/">Preview</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">
+      No courses deployed yet. Deploy one with:
+      <pre style="margin-top:.5rem;padding:.75rem;background:var(--surface-alt);border-radius:6px;font-size:.85rem;overflow-x:auto"><code>deploy-course COMP328 --source ./my-course --enable ai_tutor,forum,analytics --publish</code></pre>
+    </p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

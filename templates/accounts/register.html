@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Create account · TrustOpen{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container container--narrow">
+    <div class="section__head section__head--left">
+      <p class="section__eyebrow">Create account</p>
+      <h1 class="section__title">One identity, many zones</h1>
+      <p class="section__lead">
+        Pick the roles you'd like in each zone. Roles marked
+        <span class="badge badge--accent">requires approval</span>
+        are reviewed by an administrator — you'll get email when they're
+        decided. Everything else takes effect immediately.
+      </p>
+    </div>
+
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert--error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <fieldset class="form-fieldset">
+        <legend>Account</legend>
+
+        <div class="form-field">
+          <label for="id_username">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<p class="form-error">{{ form.username.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_email">Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<p class="form-error">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_password1">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<p class="form-error">{{ form.password1.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_password2">Confirm password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<p class="form-error">{{ form.password2.errors.0 }}</p>{% endif %}
+        </div>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Roles across TrustOpen</legend>
+        <p class="form-help" style="margin-bottom:var(--space-md)">
+          Each zone has its own vocabulary. You can pick more than one role
+          per zone, and roles in as many zones as you like. Deselect
+          everything in a zone to skip it entirely.
+        </p>
+
+        {% for zone in zone_options %}
+        <details class="zone-block" {% if forloop.first %}open{% endif %}>
+          <summary class="zone-block__head">
+            <span class="zone-block__name">{{ zone.label }}</span>
+            <span class="zone-block__tag">{{ zone.tagline }}</span>
+          </summary>
+
+          <div class="zone-block__body">
+            {% with field_name="roles_"|add:zone.slug %}
+            {% if form|get_field_errors:field_name %}
+              <div class="alert alert--error">
+                {% for err in form|get_field_errors:field_name %}{{ err }}{% endfor %}
+              </div>
+            {% endif %}
+            {% endwith %}
+
+            {% for r in zone.roles %}
+            <label class="role-row">
+              <input type="checkbox"
+                     name="roles_{{ zone.slug }}"
+                     value="{{ r.slug }}"
+                     {% if r.slug == zone.default_role %}checked{% endif %}>
+              <div class="role-row__body">
+                <div class="role-row__head">
+                  <strong>{{ r.label }}</strong>
+                  {% if r.requires_approval %}
+                  <span class="badge badge--accent">requires approval</span>
+                  {% endif %}
+                </div>
+                <p class="role-row__desc">{{ r.description }}</p>
+              </div>
+            </label>
+            {% endfor %}
+
+            <details class="zone-evidence">
+              <summary>Supporting evidence (optional)</summary>
+              <p class="form-help">
+                For approval-required roles — credentials, professional
+                background, or rationale that helps the administrator
+                decide.
+              </p>
+              <textarea name="evidence_{{ zone.slug }}" rows="2"></textarea>
+            </details>
+          </div>
+        </details>
+        {% endfor %}
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Create account</button>
+        <a class="btn btn--ghost" href="{% url 'login' %}">Already registered?</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .zone-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: .75rem;
+    background: var(--surface);
+  }
+  .zone-block__head {
+    cursor: pointer;
+    padding: .75rem 1rem;
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    list-style: none;
+  }
+  .zone-block__head::-webkit-details-marker { display: none; }
+  .zone-block__head::before {
+    content: "▸";
+    margin-right: .35rem;
+    transition: transform .15s;
+    color: var(--text-subtle);
+  }
+  .zone-block[open] .zone-block__head::before { transform: rotate(90deg); }
+  .zone-block__name { font-weight: 700; font-size: .95rem; }
+  .zone-block__tag  { font-size: .82rem; color: var(--text-subtle); }
+  .zone-block__body { padding: .5rem 1rem 1rem; }
+
+  .role-row {
+    display: flex; align-items: flex-start; gap: .65rem;
+    padding: .55rem .65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    margin-bottom: .35rem;
+    cursor: pointer;
+  }
+  .role-row:hover { background: var(--surface-alt); }
+  .role-row input { margin-top: .3rem; width: auto; flex: none; }
+  .role-row__body { flex: 1; min-width: 0; }
+  .role-row__head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .role-row__desc { font-size: .84rem; color: var(--text-muted); margin: .15rem 0 0; }
+
+  .zone-evidence {
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px dashed var(--border);
+  }
+  .zone-evidence summary {
+    cursor: pointer;
+    font-size: .85rem;
+    color: var(--text-muted);
+    list-style: none;
+  }
+  .zone-evidence summary::-webkit-details-marker { display: none; }
+  .zone-evidence textarea {
+    width: 100%; margin-top: .35rem;
+    font-size: .88rem;
+  }
+</style>
+{% endblock %}

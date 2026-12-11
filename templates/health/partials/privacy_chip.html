@@ -1,0 +1,15 @@
+{% comment %}
+Renders a small privacy badge for a record's `visibility` field.
+Include as: {% include "health/partials/privacy_chip.html" with visibility=record.visibility %}
+{% endcomment %}
+{% if visibility == "private" %}
+  <span class="privacy-chip privacy-chip--private" title="Only you can see this">🔒 Private</span>
+{% elif visibility == "caregivers" %}
+  <span class="privacy-chip privacy-chip--caregivers" title="Shared with caregivers you authorize">👥 Caregivers</span>
+{% elif visibility == "providers" %}
+  <span class="privacy-chip privacy-chip--providers" title="Shared with providers you authorize">🩺 Providers</span>
+{% elif visibility == "research" %}
+  <span class="privacy-chip privacy-chip--research" title="May be used in research you consent to">🔬 Research</span>
+{% elif visibility == "public" %}
+  <span class="privacy-chip privacy-chip--public" title="Visible to everyone">🌐 Public</span>
+{% endif %}

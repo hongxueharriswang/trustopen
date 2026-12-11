@@ -1,0 +1,14 @@
+<nav class="cohort-nav" aria-label="Cohort navigation">
+  <a href="{% url 'cohort-detail' cohort.slug %}"
+     class="cohort-nav__item {% if section == 'dashboard' %}is-current{% endif %}">Dashboard</a>
+  <a href="{% url 'cohort-members' cohort.slug %}"
+     class="cohort-nav__item {% if section == 'members' %}is-current{% endif %}">Members</a>
+  <a href="{% url 'cohort-events' cohort.slug %}"
+     class="cohort-nav__item {% if section == 'events' %}is-current{% endif %}">Events</a>
+  <a href="{% url 'cohort-polls' cohort.slug %}"
+     class="cohort-nav__item {% if section == 'polls' %}is-current{% endif %}">Polls</a>
+  <a href="{% url 'cohort-projects' cohort.slug %}"
+     class="cohort-nav__item {% if section == 'projects' %}is-current{% endif %}">Projects</a>
+  <a href="{% url 'cohort-documents' cohort.slug %}"
+     class="cohort-nav__item {% if section == 'documents' %}is-current{% endif %}">Docs</a>
+</nav>

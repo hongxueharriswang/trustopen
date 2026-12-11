@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ proposal.title }} · TrustOpen Society{% endblock %}
+
+{% block extra_head %}
+<style>
+  .proposal-shell { display: grid; grid-template-columns: 1fr 400px;
+                    gap: var(--space-lg); padding-block: var(--space-lg); }
+  @media (max-width: 1200px) { .proposal-shell { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+
+<div class="container proposal-shell" data-proposal-id="{{ proposal.id }}">
+
+  <main>
+    <nav class="breadcrumb">
+      <a href="/">Society</a> ›
+      <a href="/{{ kind_slug }}/">{{ app.label|default:"Proposals" }}</a> ›
+      {{ proposal.title|truncatechars:60 }}
+    </nav>
+
+    <article class="proposal-header">
+      <p class="section__eyebrow">{{ proposal.get_kind_display }} · {{ proposal.get_state_display }}</p>
+      <h1 class="section__title">{{ proposal.title }}</h1>
+      <p class="card__meta">
+        {% if proposal.organization %}<strong>{{ proposal.organization.name }}</strong> · {% endif %}
+        {{ proposal.author.display_name }} · {{ proposal.created_at|timesince }} ago
+        {% if proposal.deadline %} · Deadline <strong>{{ proposal.deadline|date:"Y-m-d H:i" }}</strong>{% endif %}
+      </p>
+      {% if proposal.tags %}<div class="tags">{% for t in proposal.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+    </article>
+
+    {% if proposal.body %}
+    <section class="proposal-body wisdom-prose">
+      <script type="text/plain" class="bubble__source">{{ proposal.body }}</script>
+      <div class="bubble__content"></div>
+    </section>
+    {% endif %}
+
+    {% if proposal.metadata %}
+    <section class="proposal-body">
+      <h2>Kind-specific details</h2>
+      <dl class="metadata-grid">
+        {% for k, v in proposal.metadata.items %}
+        <div class="metadata-card">
+          <dt class="metadata-card__title">{{ k|title }}</dt>
+          <dd class="metadata-card__body">{{ v|default:"—" }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+
+    {# ---------- Structured debate ---------- #}
+    <section id="arguments">
+      <h2>Structured debate <span class="badge">{{ arguments_by_stance|length }}</span></h2>
+      <div class="argument-grid">
+        {% for stance, items in arguments_by_stance.items %}
+        {% if items %}
+        <div class="argument-column argument-column--{{ stance }}">
+          <h3 class="argument-column__head">
+            {% if stance == "for" %}For{% elif stance == "against" %}Against{% elif stance == "evidence" %}Evidence{% else %}Questions{% endif %}
+            <span class="badge">{{ items|length }}</span>
+          </h3>
+          {% for a in items %}
+          {% include "society/partials/argument.html" %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if user.is_authenticated and proposal.is_open %}
+      <form id="new-argument-form" class="form-stack" style="margin-top:var(--space-lg)">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="arg-stance">Stance</label>
+          <select id="arg-stance" name="stance">
+            <option value="for">For</option>
+            <option value="against">Against</option>
+            <option value="evidence">Evidence</option>
+            <option value="question">Question</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="arg-body">Your argument</label>
+          <textarea id="arg-body" rows="5" placeholder="Markdown supported. Cite evidence where relevant."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">Post argument</button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+
+    {# ---------- Amendments ---------- #}
+    {% if amendments %}
+    <section>
+      <h2>Amendments <span class="badge">{{ amendments|length }}</span></h2>
+      {% for m in amendments %}
+      <article class="amendment-card">
+        <h3 class="card__title">{{ m.title }}</h3>
+        <p class="card__meta">{{ m.author.display_name }} · {{ m.created_at|timesince }} ago · <span class="badge">{{ m.get_status_display }}</span></p>
+        <script type="text/plain" class="bubble__source">{{ m.body }}</script>
+        <div class="bubble__content"></div>
+        {% if m.rationale %}<p style="font-size:.9rem;color:var(--text-muted)"><strong>Rationale:</strong> {{ m.rationale }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {# ---------- Ballots ---------- #}
+    {% if ballots %}
+    <section>
+      <h2>Ballots</h2>
+      {% for b in ballots %}
+      {% include "society/partials/ballot.html" with ballot=b %}
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {# ---------- Evidence ---------- #}
+    {% if evidence %}
+    <section>
+      <h2>Evidence <span class="badge">{{ evidence|length }}</span></h2>
+      <ul class="card-list">
+        {% for e in evidence %}
+        <li class="card">
+          <h3 class="card__title">{% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}</h3>
+          <p class="card__meta">{{ e.author.display_name }} · credibility {{ e.credibility }}/5</p>
+          {% if e.body %}<p style="font-size:.9rem">{{ e.body }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+
+  <aside class="proposal-aside">
+    {# ---------- Endorsement ---------- #}
+    <div class="aside-panel">
+      <h3>Endorsements</h3>
+      <div class="endorse-bars">
+        <div class="endorse-bar endorse-bar--support" style="--pct: {{ tally.support|default:0 }}">
+          <span class="endorse-bar__label">Support</span>
+          <span class="endorse-bar__count">{{ tally.support|default:0 }}</span>
+        </div>
+        <div class="endorse-bar endorse-bar--oppose" style="--pct: {{ tally.oppose|default:0 }}">
+          <span class="endorse-bar__label">Oppose</span>
+          <span class="endorse-bar__count">{{ tally.oppose|default:0 }}</span>
+        </div>
+        <div class="endorse-bar endorse-bar--critical" style="--pct: {{ tally.critical|default:0 }}">
+          <span class="endorse-bar__label">Critical</span>
+          <span class="endorse-bar__count">{{ tally.critical|default:0 }}</span>
+        </div>
+      </div>
+      {% if user.is_authenticated %}
+      <div class="endorse-actions">
+        <button class="btn btn--sm {% if my_endorsement.stance == 'support' %}btn--primary{% else %}btn--outline{% endif %}" data-endorse="support">Support</button>
+        <button class="btn btn--sm {% if my_endorsement.stance == 'oppose' %}btn--primary{% else %}btn--outline{% endif %}" data-endorse="oppose">Oppose</button>
+        <button class="btn btn--sm {% if my_endorsement.stance == 'critical' %}btn--primary{% else %}btn--outline{% endif %}" data-endorse="critical">Critical</button>
+      </div>
+      {% endif %}
+    </div>
+
+    {# ---------- AI assistance panel ---------- #}
+    <div class="aside-panel">
+      <h3>AI assistance</h3>
+      <p style="font-size:.85rem;color:var(--text-subtle)">
+        Get a neutral analysis. AI output is informational — it is not legal advice and does not replace human judgment.
+      </p>
+      <label for="ai-model" class="visually-hidden">Model</label>
+      <select id="ai-model">
+        {% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+      </select>
+      <div class="ai-actions">
+        <button class="btn btn--outline btn--sm" data-ai="summarize">Summarize</button>
+        <button class="btn btn--outline btn--sm" data-ai="impact">Impact analysis</button>
+        <button class="btn btn--outline btn--sm" data-ai="consensus">Consensus</button>
+        <button class="btn btn--outline btn--sm" data-ai="explain">Explain in plain terms</button>
+        <button class="btn btn--outline btn--sm" data-ai="compare">Compare</button>
+        <button class="btn btn--outline btn--sm" data-ai="draft">Draft</button>
+      </div>
+      <div id="ai-output" class="ai-output" aria-live="polite"></div>
+
+      {% if ai_history %}
+      <h4 style="margin-top:var(--space-md);font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-subtle)">Recent AI contributions</h4>
+      {% for h in ai_history %}
+      <details class="ai-history">
+        <summary>{{ h.get_action_display|default:h.action }} · {{ h.created_at|timesince }} ago</summary>
+        <p class="card__meta">model {{ h.model }} · invoked by {{ h.invoked_by.display_name|default:"—" }}</p>
+        <script type="text/plain" class="bubble__source">{{ h.body }}</script>
+        <div class="bubble__content"></div>
+      </details>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  const proposalId = "{{ proposal.id }}";
+
+  // Hydrate all markdown sources
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+
+  // ---- Post argument ----
+  const argForm = document.getElementById("new-argument-form");
+  if (argForm) {
+    argForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = document.getElementById("arg-body").value.trim();
+      const stance = document.getElementById("arg-stance").value;
+      if (!body) return;
+      const r = await fetch("/api/v1/arguments/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({ proposal: proposalId, body, stance }),
+      });
+      if (r.ok) location.reload();
+      else alert("Failed: " + (await r.text()));
+    });
+  }
+
+  // ---- Endorsement ----
+  document.querySelectorAll("[data-endorse]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const stance = btn.dataset.endorse;
+      const r = await fetch("/api/v1/endorsements/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({ proposal: proposalId, stance }),
+      });
+      if (r.ok) location.reload();
+      else alert("Failed: " + (await r.text()));
+    });
+  });
+
+  // ---- AI assist (WebSocket) ----
+  const aiOutput = document.getElementById("ai-output");
+  const aiModel = document.getElementById("ai-model");
+  let socket = null, currentBuf = "", currentTarget = null;
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(`${proto}://${location.host}/ws/society/`);
+    socket.addEventListener("message", (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "start") {
+        currentBuf = "";
+        aiOutput.innerHTML = '<div class="ai-output__head">'
+          + '<span class="badge">' + m.assist + '</span> '
+          + '<span class="badge">' + m.model + '</span></div>'
+          + '<div class="ai-output__body bubble__content"><em>…</em></div>';
+        currentTarget = aiOutput.querySelector(".ai-output__body");
+      } else if (m.type === "chunk") {
+        currentBuf += m.delta;
+        if (window.TOMarkdown) {
+          TOMarkdown.render(currentTarget, currentBuf, { highlight: false });
+        } else {
+          currentTarget.textContent = currentBuf;
+        }
+      } else if (m.type === "end") {
+        if (window.TOMarkdown) {
+          TOMarkdown.render(currentTarget, currentBuf, { highlight: true, copyButtons: true });
+        }
+        currentTarget = null;
+      } else if (m.type === "error") {
+        aiOutput.innerHTML = '<div class="alert alert--error">' + m.message + '</div>';
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+  connect();
+
+  document.querySelectorAll("[data-ai]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        alert("Not connected"); return;
+      }
+      aiOutput.innerHTML = '<em>Asking AI…</em>';
+      socket.send(JSON.stringify({
+        action: "ai_assist",
+        assist: btn.dataset.ai,
+        model: aiModel.value,
+        proposal_id: proposalId,
+      }));
+    });
+  });
+})();
+</script>
+{% endblock %}

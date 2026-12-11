@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Role approvals · TrustOpen{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:920px">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Admin</p>
+    <h1>Role approvals</h1>
+    <p class="section__lead">
+      Pending role requests across the platform. You see only the requests
+      you're authorized to act on.
+    </p>
+  </div>
+
+  {% if not grouped %}
+  <div class="empty-state">
+    No pending role requests{% if total is not None %} for the zones you can approve{% endif %}.
+  </div>
+  {% else %}
+  <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:var(--space-lg)">
+    {{ total }} request{{ total|pluralize }} awaiting your review.
+  </p>
+
+  {% for zone_slug, zone_label, requests in grouped %}
+  <section class="approval-zone">
+    <h2 class="approval-zone__head">
+      {{ zone_label }}
+      <span class="badge">{{ requests|length }}</span>
+    </h2>
+
+    <ul class="card-list">
+      {% for ur in requests %}
+      <li class="card">
+        <h3 class="card__title">
+          {{ ur.user.display_name }} — {{ ur.role_label }}
+        </h3>
+        <p class="card__meta">
+          Requested {{ ur.created_at|timesince }} ago ·
+          member since {{ ur.user.created_at|date:"M j, Y" }} ·
+          username <code>{{ ur.user.username }}</code>
+        </p>
+        {% if ur.evidence %}
+        <div style="margin-top:.75rem;padding:.75rem;background:var(--surface-alt);border-radius:var(--radius-sm)">
+          <strong>Evidence provided:</strong>
+          <p style="margin:.35rem 0 0;white-space:pre-wrap">{{ ur.evidence }}</p>
+        </div>
+        {% endif %}
+        <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+          <form method="post"
+                action="{% url 'root-role-action' ur.id 'approve' %}"
+                style="margin:0">
+            {% csrf_token %}
+            <button class="btn btn--primary btn--sm" type="submit">
+              Approve
+            </button>
+          </form>
+          <form method="post"
+                action="{% url 'root-role-action' ur.id 'reject' %}"
+                style="margin:0;display:flex;gap:.35rem;align-items:center">
+            {% csrf_token %}
+            <input type="text" name="reason"
+                   placeholder="Reason (shown to the applicant)"
+                   style="width:auto;min-width:16rem">
+            <button class="btn btn--outline btn--sm" type="submit">
+              Reject
+            </button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  {% endif %}
+</div>
+
+<style>
+  .approval-zone { margin-top: var(--space-2xl); }
+  .approval-zone__head {
+    display: flex; align-items: baseline; gap: .5rem;
+    font-size: var(--step-2); margin-bottom: var(--space-md);
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New project · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New research project</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="title">Title</label><input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="abstract">Abstract</label><textarea id="abstract" name="abstract" rows="5"></textarea></div>
+    <div class="form-field"><label for="institution">Institution</label>
+      <select id="institution" name="institution">
+        <option value="">—</option>
+        {% for inst in institutions %}<option value="{{ inst.id }}">{{ inst.name }}</option>{% endfor %}
+      </select></div>
+    <div class="form-field"><label for="proposal">Linked proposal</label>
+      <select id="proposal" name="proposal">
+        <option value="">—</option>
+        {% for p in proposals %}<option value="{{ p.id }}">{{ p.title }}</option>{% endfor %}
+      </select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="start_date">Start date</label><input id="start_date" name="start_date" type="date"></div>
+      <div class="form-field"><label for="end_date">End date</label><input id="end_date" name="end_date" type="date"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create project</button>
+      <a class="btn btn--ghost" href="/projects/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

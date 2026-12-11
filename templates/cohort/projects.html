@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Projects · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="{% url 'cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Projects</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Projects</h1>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort-project-create' cohort.slug %}">+ New project</a></p>
+  <ul class="review-list">
+    {% for p in projects %}
+    <li class="review-item">
+      <div>
+        <h3 style="font-size:var(--step-1);margin:0"><a href="{% url 'cohort-project-detail' cohort.slug p.id %}">{{ p.name }}</a></h3>
+        <p class="muted">{{ p.n_tasks }} task{{ p.n_tasks|pluralize }} · Created {{ p.created_at|timesince }} ago</p>
+      </div>
+    </li>
+    {% empty %}
+    <li class="empty-state">No projects yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

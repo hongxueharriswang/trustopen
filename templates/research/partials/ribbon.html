@@ -1,0 +1,48 @@
+{% comment %}
+14-app ribbon for TrustOpen Research.
+Grouped by lifecycle stage: Discover | Build | Do | Share | Portals.
+The `active_slug` context var controls the highlight.
+{% endcomment %}
+<nav class="research-ribbon" aria-label="Research applications">
+  {% with stage="discover" %}
+  <span class="research-ribbon__label">Discover</span>
+  <a href="/opportunities/" class="research-app {% if active_slug == 'opportunities' %}is-current{% endif %}" data-stage="{{ stage }}" style="--app-accent:#4338CA">Opportunities</a>
+  <a href="/literature/"    class="research-app {% if active_slug == 'literature' %}is-current{% endif %}"    data-stage="{{ stage }}" style="--app-accent:#0891B2">Literature</a>
+  <a href="/funding/"       class="research-app {% if active_slug == 'funding' %}is-current{% endif %}"       data-stage="{{ stage }}" style="--app-accent:#7C3AED">Funding</a>
+  {% endwith %}
+
+  <span class="research-ribbon__sep"></span>
+
+  {% with stage="build" %}
+  <span class="research-ribbon__label">Build</span>
+  <a href="/team/"          class="research-app {% if active_slug == 'team' %}is-current{% endif %}"          data-stage="{{ stage }}" style="--app-accent:#4338CA">Team</a>
+  <a href="/proposals/"     class="research-app {% if active_slug == 'proposals' %}is-current{% endif %}"     data-stage="{{ stage }}" style="--app-accent:#7C3AED">Proposals</a>
+  <a href="/projects/"      class="research-app {% if active_slug == 'projects' %}is-current{% endif %}"      data-stage="{{ stage }}" style="--app-accent:#0891B2">Projects</a>
+  {% endwith %}
+
+  <span class="research-ribbon__sep"></span>
+
+  {% with stage="do" %}
+  <span class="research-ribbon__label">Do</span>
+  <a href="/data/"          class="research-app {% if active_slug == 'data' %}is-current{% endif %}"          data-stage="{{ stage }}" style="--app-accent:#0891B2">Data</a>
+  <a href="/ai/"            class="research-app {% if active_slug == 'ai' %}is-current{% endif %}"            data-stage="{{ stage }}" style="--app-accent:#7C3AED">AI Assistants</a>
+  <a href="/integrity/"     class="research-app {% if active_slug == 'integrity' %}is-current{% endif %}"     data-stage="{{ stage }}" style="--app-accent:#4338CA">Integrity</a>
+  {% endwith %}
+
+  <span class="research-ribbon__sep"></span>
+
+  {% with stage="share" %}
+  <span class="research-ribbon__label">Share</span>
+  <a href="/publications/"  class="research-app {% if active_slug == 'publications' %}is-current{% endif %}"  data-stage="{{ stage }}" style="--app-accent:#7C3AED">Publications</a>
+  <a href="/review/"        class="research-app {% if active_slug == 'review' %}is-current{% endif %}"        data-stage="{{ stage }}" style="--app-accent:#4338CA">Peer Review</a>
+  <a href="/impact/"        class="research-app {% if active_slug == 'impact' %}is-current{% endif %}"        data-stage="{{ stage }}" style="--app-accent:#0891B2">Impact</a>
+  {% endwith %}
+
+  <span class="research-ribbon__sep"></span>
+
+  {% with stage="portals" %}
+  <span class="research-ribbon__label">Portals</span>
+  <a href="/portals/funding/" class="research-app {% if active_slug == 'funding_portal' %}is-current{% endif %}" data-stage="{{ stage }}" style="--app-accent:#CA8A04">Funding Portal</a>
+  <a href="/portals/admin/"   class="research-app {% if active_slug == 'admin_portal' %}is-current{% endif %}"   data-stage="{{ stage }}" style="--app-accent:#B91C1C">Admin Portal</a>
+  {% endwith %}
+</nav>

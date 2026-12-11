@@ -1,0 +1,32 @@
+{% comment %}
+Five-app ribbon for TrustOpen Wisdom.
+Included at the top of {% block content %} by each Wisdom template.
+The active tab is highlighted via `kind_slug` from the view context.
+{% endcomment %}
+<nav class="wisdom-apps" aria-label="Wisdom applications">
+  <a href="/truth/"
+     class="wisdom-app {% if kind_slug == 'truth' %}is-current{% endif %}"
+     style="--app-accent:#7C2D12">
+    <span class="wisdom-app__dot"></span> The Truth
+  </a>
+  <a href="/answers/"
+     class="wisdom-app {% if kind_slug == 'answers' %}is-current{% endif %}"
+     style="--app-accent:#B45309">
+    <span class="wisdom-app__dot"></span> The Best Answer
+  </a>
+  <a href="/design/"
+     class="wisdom-app {% if kind_slug == 'design' %}is-current{% endif %}"
+     style="--app-accent:#D97706">
+    <span class="wisdom-app__dot"></span> The Best Design
+  </a>
+  <a href="/speeches/"
+     class="wisdom-app {% if kind_slug == 'speeches' %}is-current{% endif %}"
+     style="--app-accent:#8B5CF6">
+    <span class="wisdom-app__dot"></span> The Best Speech
+  </a>
+  <a href="/solutions/"
+     class="wisdom-app {% if kind_slug == 'solutions' %}is-current{% endif %}"
+     style="--app-accent:#EF4444">
+    <span class="wisdom-app__dot"></span> The Best Solution
+  </a>
+</nav>

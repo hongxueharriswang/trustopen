@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Publish dataset · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Publish dataset / method</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        <option value="dataset">Dataset</option>
+        <option value="instrument">Instrument</option>
+        <option value="survey">Survey</option>
+        <option value="protocol">Protocol</option>
+        <option value="model">Model</option>
+        <option value="software">Software</option>
+        <option value="workflow">Workflow</option>
+      </select></div>
+    <div class="form-field"><label for="title">Title</label><input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="description">Description</label><textarea id="description" name="description" rows="5"></textarea></div>
+    <div class="form-field"><label for="institution">Institution</label>
+      <select id="institution" name="institution">
+        <option value="">—</option>
+        {% for inst in institutions %}<option value="{{ inst.id }}">{{ inst.name }}</option>{% endfor %}
+      </select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="doi">DOI</label><input id="doi" name="doi"></div>
+      <div class="form-field"><label for="url">URL</label><input id="url" name="url" type="url"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="version">Version</label><input id="version" name="version" value="1.0"></div>
+      <div class="form-field"><label for="licence">Licence</label><input id="licence" name="licence" placeholder="e.g. CC-BY-4.0"></div>
+    </div>
+    <div class="form-field"><label for="access_level">Access level</label>
+      <select id="access_level" name="access_level">
+        <option value="public">Public</option>
+        <option value="institutional">Institutional</option>
+        <option value="restricted">Restricted</option>
+      </select></div>
+    <div class="form-field"><label for="tags">Tags (comma separated)</label><input id="tags" name="tags"></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Publish</button>
+      <a class="btn btn--ghost" href="/data/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

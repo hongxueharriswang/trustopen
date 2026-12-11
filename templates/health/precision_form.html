@@ -1,0 +1,26 @@
+    {% extends "base.html" %}
+    {% block title %}Precision Health Settings · TrustOpen Health{% endblock %}
+    {% block content %}
+    {% include "health/partials/ribbon.html" %}
+    <div class="container container--narrow" style="padding-block:var(--space-xl)">
+      <h1 class="section__title">Precision Health Settings</h1>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+          <input type="checkbox" id="consented" name="consented" {% if profile.consented %}checked{% endif %} style="width:auto">
+          <label for="consented" style="margin:0">I consent to precision analytics using my health data</label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+          <div class="form-field"><label>Wearable source</label><input name="wearable_source" value="{{ profile.wearable_data.source }}"></div>
+          <div class="form-field"><label>Wearable notes</label><input name="wearable_notes" value="{{ profile.wearable_data.notes }}"></div>
+        </div>
+        <div class="form-field"><label>Environmental factors (one per line)</label>
+          <textarea name="environmental_factors" rows="4">{{ profile.environmental_factors|join:'
+' }}</textarea></div>
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">Save</button>
+          <a class="btn btn--ghost" href="{% url 'health-precision' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+    {% endblock %}

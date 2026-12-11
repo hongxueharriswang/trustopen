@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ journal.name }} · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<section class="press-section-head">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Press</a> › <a href="/journals/">Journals</a> › {{ journal.name }}</nav>
+    <h1 class="press-section-title">{{ journal.name }}</h1>
+    <p class="press-section-sub">
+      {{ journal.review_model|title }} review
+      {% if journal.open_access %}· Open Access{% endif %}
+      {% if journal.issn %}· ISSN {{ journal.issn }}{% endif %}
+      {% if journal.founded_year %}· Founded {{ journal.founded_year }}{% endif %}
+    </p>
+  </div>
+</section>
+<div class="container" style="padding-block:var(--space-lg) var(--space-2xl)">
+  {% if journal.description %}
+  <div class="publication-prose">
+    <p>{{ journal.description }}</p>
+  </div>
+  {% endif %}
+
+  <h2 style="margin-top:var(--space-xl)">Publications</h2>
+  <div class="press-feed">
+    {% for p in publications %}
+    <article class="press-feed__item">
+      <a href="{% url 'press-publication-detail' p.slug %}" class="press-feed__link">
+        <p class="press-feed__kicker">{{ p.get_kind_display }}</p>
+        <h3 class="press-feed__headline">{{ p.title }}</h3>
+        {% if p.abstract %}<p class="press-feed__lede">{{ p.abstract|truncatechars:200 }}</p>{% endif %}
+        <div class="press-feed__chips">{% include "press/partials/trust_chips.html" with pub=p %}</div>
+      </a>
+    </article>
+    {% empty %}
+    <p class="empty-state">No publications yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Precision Health · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Precision</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Precision Health</h1>
+    <p class="section__lead">Personalized risk prediction from your history, lifestyle, and wearables.</p>
+  </div>
+
+  {% if not profile.consented %}
+  <div class="alert alert--info">
+    <strong>Consent required.</strong> Precision analytics uses your
+    health data in combination to generate personalized risk scores.
+    You must explicitly consent before this is enabled.
+    <p style="margin-top:var(--space-sm)"><a class="btn btn--primary btn--sm" href="{% url 'health-precision-edit' %}">Enable precision analytics</a></p>
+  </div>
+  {% else %}
+  <p class="card__meta">Precision analytics enabled.
+    <a class="btn btn--ghost btn--sm" href="{% url 'health-precision-edit' %}">Manage</a></p>
+
+  {% if profile.risk_scores %}
+  <h2 style="margin-top:var(--space-xl)">Risk scores</h2>
+  <div class="impact-grid">
+    {% for cat, score in profile.risk_scores.items %}
+    <div class="impact-card">
+      <p class="impact-card__cat">{{ cat|title }}</p>
+      <p class="impact-card__value">{{ score }}</p>
+      <p class="impact-card__meta">0–1</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if profile.environmental_factors %}
+  <h2 style="margin-top:var(--space-xl)">Environmental factors</h2>
+  <div class="tags">{% for f in profile.environmental_factors %}<span class="tag">{{ f }}</span>{% endfor %}</div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

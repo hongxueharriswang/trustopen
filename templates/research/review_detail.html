@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Review · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/review/">Peer Review</a> › Review</nav>
+  <h1 class="section__title">Review</h1>
+  <p class="card__meta">{{ review.reviewer.display_name }} · {{ review.created_at|timesince }} ago</p>
+  {% if review.criteria %}
+  <table class="review-criteria">
+    <thead><tr><th>Criterion</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for k, v in review.criteria.items %}
+      <tr><td>{{ k|capfirst }}</td><td>{{ v }}/5</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if review.body %}
+  <section class="wisdom-prose">
+    <script type="text/plain" class="bubble__source">{{ review.body }}</script>
+    <div class="bubble__content"></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

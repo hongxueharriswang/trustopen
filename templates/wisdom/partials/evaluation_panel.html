@@ -1,0 +1,58 @@
+{% if panel == "truth" %}
+  <h3>Consensus</h3>
+  {% if consensus.0 %}
+    <p><strong>{{ consensus.0|capfirst }}</strong> · confidence {{ consensus.1|floatformat:0 }}%</p>
+  {% else %}<p style="color:var(--text-subtle)">No verdicts yet.</p>{% endif %}
+  <h3>Verdicts</h3>
+  {% for k, v in tally.items %}
+  <div class="tally-row"><span>{{ k|capfirst }}</span><span>{{ v }}</span></div>
+  {% empty %}<p style="color:var(--text-subtle);font-size:.9rem">—</p>{% endfor %}
+  {% if user.is_authenticated %}
+  <form id="verdict-form" class="form-stack" style="margin-top:var(--space-md)">
+    {% csrf_token %}
+    <h3 style="margin-top:0">Your verdict</h3>
+    <select id="verdict-value">
+      <option value="true"         {% if my_verdict.verdict == "true" %}selected{% endif %}>True</option>
+      <option value="false"        {% if my_verdict.verdict == "false" %}selected{% endif %}>False</option>
+      <option value="partial"      {% if my_verdict.verdict == "partial" %}selected{% endif %}>Partially True</option>
+      <option value="undetermined" {% if my_verdict.verdict == "undetermined" %}selected{% endif %}>Undetermined</option>
+      <option value="insufficient" {% if my_verdict.verdict == "insufficient" %}selected{% endif %}>Insufficient Evidence</option>
+    </select>
+    <label for="verdict-confidence" style="font-size:.85rem">Confidence (1–5)</label>
+    <input type="number" id="verdict-confidence" min="1" max="5" value="{{ my_verdict.confidence|default:3 }}">
+    <input type="url" id="verdict-evidence" placeholder="Evidence URL (optional)" value="{{ my_verdict.evidence_url|default:'' }}">
+    <textarea id="verdict-note" rows="2" placeholder="Note (optional)">{{ my_verdict.note|default:'' }}</textarea>
+    <button class="btn btn--primary btn--sm" type="submit">Record verdict</button>
+  </form>
+  <script>
+  (function(){
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
+    document.getElementById("verdict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const r = await fetch("/api/v1/verdicts/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({
+          subject: "{{ subject.id }}",
+          verdict: document.getElementById("verdict-value").value,
+          confidence: parseInt(document.getElementById("verdict-confidence").value, 10),
+          evidence_url: document.getElementById("verdict-evidence").value,
+          note: document.getElementById("verdict-note").value,
+        }),
+      });
+      if (r.ok) location.reload(); else alert(await r.text());
+    });
+  })();
+  </script>
+  {% endif %}
+{% else %}
+  <h3>Evaluation criteria</h3>
+  <ul class="criteria-list">
+    {% for c in criteria %}
+      <li><span>{{ c.name }}</span><span style="color:var(--text-subtle)">× {{ c.weight|floatformat:1 }}</span></li>
+    {% empty %}<li style="color:var(--text-subtle)">No criteria defined.</li>{% endfor %}
+  </ul>
+  <p style="font-size:.82rem;color:var(--text-subtle);margin-top:var(--space-sm)">
+    Rate contributions per criterion (1–5). Ratings feed into reputation.
+  </p>
+{% endif %}

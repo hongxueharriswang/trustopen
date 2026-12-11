@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Literature · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Literature</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Discover</p>
+    <h1 class="section__title">Literature Intelligence</h1>
+    <p class="section__lead">Papers, reviews, evidence maps, and preprints — searchable, with AI-assisted synthesis.</p>
+  </div>
+  <div class="research-filters">
+    <a class="research-filter {% if not filter_kind %}is-active{% endif %}" href="?">All</a>
+    <a class="research-filter {% if filter_kind == 'paper' %}is-active{% endif %}" href="?kind=paper">Papers</a>
+    <a class="research-filter {% if filter_kind == 'review' %}is-active{% endif %}" href="?kind=review">Reviews</a>
+    <a class="research-filter {% if filter_kind == 'evidence_map' %}is-active{% endif %}" href="?kind=evidence_map">Evidence maps</a>
+    <a class="research-filter {% if filter_kind == 'preprint' %}is-active{% endif %}" href="?kind=preprint">Preprints</a>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search…" style="flex:1">
+    <button class="btn btn--primary btn--sm" type="submit">Search</button>
+    {% if user.is_authenticated %}<a class="btn btn--outline btn--sm" href="/literature/new/" style="margin-left:auto">+ Add</a>{% endif %}
+  </form>
+  <ul class="reference-list">
+    {% for l in literature %}
+    <li class="reference-item">
+      <span class="reference-item__num">[{{ forloop.counter }}]</span>
+      <div class="reference-item__body">
+        <a href="/literature/{{ l.id }}/">{{ l.title }}</a>
+        <p class="reference-item__meta">
+          {{ l.get_kind_display }} · {{ l.authors|join:", "|truncatechars:80 }}{% if l.year %} ({{ l.year }}){% endif %}{% if l.venue %} · <em>{{ l.venue }}</em>{% endif %}
+          {% if l.is_ai_generated %}· <span class="badge badge--ai">AI</span>{% endif %}
+        </p>
+        {% if l.abstract %}<p style="font-size:.9rem;color:var(--text-muted)">{{ l.abstract|truncatechars:240 }}</p>{% endif %}
+      </div>
+    </li>
+    {% empty %}
+    <li class="empty-state">No literature yet.{% if user.is_authenticated %} <a href="/literature/new/">Add the first entry.</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

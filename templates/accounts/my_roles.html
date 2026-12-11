@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}My Roles · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:820px">
+  <div class="edu-section-head">
+    <p class="edu-kicker">Account</p>
+    <h1>My roles</h1>
+    <p class="edu-lead">
+      Request additional roles or check the status of pending requests.
+    </p>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Active roles</h2>
+  <ul class="member-list">
+    {% for ur in approved %}
+    <li class="member">
+      <div>
+        <strong>{{ ur.get_role_display }}</strong>
+        <span class="muted">
+          Approved {{ ur.approved_at|date:"M j, Y" }}
+        </span>
+      </div>
+    </li>
+    {% empty %}
+    <li class="empty-state">No active roles.</li>
+    {% endfor %}
+  </ul>
+
+  {% if pending %}
+  <h2 style="margin-top:var(--space-xl)">Pending approval</h2>
+  <ul class="member-list">
+    {% for ur in pending %}
+    <li class="member">
+      <div>
+        <strong>{{ ur.get_role_display }}</strong>
+        <span class="muted">
+          Requested {{ ur.created_at|timesince }} ago
+        </span>
+        {% if ur.evidence %}
+        <p class="muted" style="margin:.25rem 0 0">
+          Evidence: {{ ur.evidence|truncatechars:200 }}
+        </p>
+        {% endif %}
+      </div>
+      <span class="badge badge--accent">Pending</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if rejected %}
+  <h2 style="margin-top:var(--space-xl)">Rejected requests</h2>
+  <ul class="member-list">
+    {% for ur in rejected %}
+    <li class="member">
+      <div>
+        <strong>{{ ur.get_role_display }}</strong>
+        <span class="muted">
+          {{ ur.rejection_reason|default:"No reason given" }}
+        </span>
+      </div>
+      <span class="badge">Rejected</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if available_roles %}
+  <h2 style="margin-top:var(--space-xl)">Request additional roles</h2>
+  <form method="post" action="{% url 'request-role' %}"
+        class="form-stack" style="max-width:520px">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="role">Role</label>
+      <select id="role" name="role" required>
+        {% for r in available_roles %}
+        <option value="{{ r.value }}">
+          {{ r.label }}{% if r.requires_approval %} (requires approval){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="evidence">Evidence (optional)</label>
+      <textarea id="evidence" name="evidence" rows="3"
+                placeholder="Credentials, professional background, rationale…"></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Request role</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}New {{ kind_label }} · TrustOpen Wisdom{% endblock %}
+{% block content %}
+  {% include "wisdom/partials/apps_nav.html" %}
+<div class="container container--narrow" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Wisdom</a> › <a href="/{{ kind_slug }}/">{{ kind_label }}</a> › New</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">New {{ kind_label }}</h1>
+  </div>
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" required maxlength="300"
+             value="{{ form_data.title }}" placeholder="Short, clear headline">
+    </div>
+    <div class="form-field">
+      <label for="body">Details</label>
+      <textarea id="body" name="body" rows="8" placeholder="Full description (Markdown supported)">{{ form_data.body }}</textarea>
+    </div>
+    {% if kind == "truth" %}
+    <div class="form-field">
+      <label for="domain">Domain</label>
+      <select id="domain" name="domain">
+        <option value="fact">Fact</option><option value="claim">Claim</option>
+        <option value="hypothesis">Hypothesis</option><option value="opinion">Opinion</option>
+        <option value="theory">Theory</option><option value="proposition">Proposition</option>
+      </select>
+    </div>
+    {% endif %}
+    {% if kind == "best_design" %}
+    <div class="form-field"><label for="requirements">Requirements</label>
+      <textarea id="requirements" name="requirements" rows="5">{{ form_data.requirements }}</textarea></div>
+    <div class="form-field"><label for="constraints">Constraints (one per line)</label>
+      <textarea id="constraints" name="constraints" rows="4">{{ form_data.constraints }}</textarea></div>
+    {% endif %}
+    {% if kind == "best_speech" %}
+    <div class="form-field"><label for="audience">Audience</label><input id="audience" name="audience" value="{{ form_data.audience }}"></div>
+    <div class="form-field"><label for="occasion">Occasion</label><input id="occasion" name="occasion" value="{{ form_data.occasion }}"></div>
+    <div class="form-field"><label for="tone">Tone</label><input id="tone" name="tone" value="{{ form_data.tone }}" placeholder="inspiring, formal, humorous…"></div>
+    <div class="form-field"><label for="duration_min">Duration (min)</label>
+      <input type="number" id="duration_min" name="duration_min" min="1" max="120" value="{{ form_data.duration_min|default:5 }}"></div>
+    {% endif %}
+    {% if kind == "best_solution" %}
+    <div class="form-field"><label for="constraints">Constraints (one per line)</label>
+      <textarea id="constraints" name="constraints" rows="4">{{ form_data.constraints }}</textarea></div>
+    <div class="form-field"><label for="success_criteria">Success criteria (one per line)</label>
+      <textarea id="success_criteria" name="success_criteria" rows="4">{{ form_data.success_criteria }}</textarea></div>
+    {% endif %}
+    <div class="form-field"><label for="tags">Tags (comma separated)</label>
+      <input id="tags" name="tags" value="{{ form_data.tags }}" placeholder="ai, education, research"></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Publish</button>
+      <a class="btn btn--ghost" href="/{{ kind_slug }}/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

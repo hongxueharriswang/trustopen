@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="{% url 'cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › <a href="{% url 'cohort-projects' cohort.slug %}">Projects</a> › {{ project.name }}</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">{{ project.name }}</h1>
+    {% if project.description %}<p class="section__lead">{{ project.description }}</p>{% endif %}
+  </div>
+
+  <form method="post" action="{% url 'cohort-task-create' cohort.slug project.id %}" class="form-stack" style="grid-template-columns:1fr 1fr auto;display:grid;margin-bottom:var(--space-lg)">
+    {% csrf_token %}
+    <input name="title" placeholder="New task…" required>
+    <select name="state">
+      <option value="backlog">Backlog</option>
+      <option value="todo" selected>To do</option>
+      <option value="doing">In progress</option>
+      <option value="review">In review</option>
+      <option value="done">Done</option>
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Add</button>
+  </form>
+
+  <div class="kanban">
+    {% for state, tasks in tasks_by_state.items %}
+    <div class="kanban-column">
+      <h3 class="kanban-column__head">{{ state|title }} <span class="badge">{{ tasks|length }}</span></h3>
+      {% for t in tasks %}
+      <div class="kanban-card">
+        <strong>{{ t.title }}</strong>
+        {% if t.description %}<p class="muted">{{ t.description|truncatechars:80 }}</p>{% endif %}
+        {% if t.due_date %}<p class="muted">Due {{ t.due_date|date:"M j" }}</p>{% endif %}
+      </div>
+      {% empty %}
+      <p class="muted" style="font-size:.82rem;padding:.5rem">No tasks</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

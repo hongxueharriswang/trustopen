@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New oversight request · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container container--narrow" style="padding-block: var(--space-xl)">
+  <h1 class="section__title">New oversight request</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="kind">Type</label>
+      <select id="kind" name="kind">
+        <option value="explanation">Request for Explanation</option>
+        <option value="commitment">Commitment Tracking</option>
+        <option value="report">Accountability Report</option>
+        <option value="outcome">Outcome Measurement</option>
+      </select>
+    </div>
+    <div class="form-field"><label for="organization">Organization</label>
+      <select id="organization" name="organization">
+        {% for o in orgs %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}
+      </select></div>
+    <div class="form-field"><label for="title">Title</label>
+      <input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="body">Details</label>
+      <textarea id="body" name="body" rows="8" required></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Submit</button>
+      <a class="btn btn--ghost" href="/oversight/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

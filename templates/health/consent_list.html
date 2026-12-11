@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Consent & Privacy · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Consent &amp; Privacy</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Consent &amp; Privacy</h1>
+    <p class="section__lead">You control exactly who can see what. Revoke any consent instantly.</p>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'health-consent-create' %}">+ Grant consent</a></p>
+
+  <h2 style="margin-top:var(--space-xl)">Consent I have granted</h2>
+  {% if given %}
+  <ul class="member-list">
+    {% for c in given %}
+    <li class="member">
+      <div>
+        <strong>{{ c.grantee.display_name }}</strong>
+        <span class="muted">{{ c.get_scope_display }}{% if c.revoked_at %} · <strong>Revoked</strong>{% endif %}</span>
+      </div>
+      {% if not c.revoked_at %}
+      <form method="post" action="{% url 'health-consent-revoke' c.id %}" style="margin:0">
+        {% csrf_token %}
+        <button class="btn btn--ghost btn--sm" type="submit">Revoke</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No consents granted.</p>{% endif %}
+
+  <h2 style="margin-top:var(--space-xl)">Consent granted to me</h2>
+  {% if received %}
+  <ul class="member-list">
+    {% for c in received %}
+    <li class="member">
+      <div>
+        <strong>{{ c.granter.display_name }}</strong>
+        <span class="muted">{{ c.get_scope_display }}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No consents received.</p>{% endif %}
+</div>
+{% endblock %}

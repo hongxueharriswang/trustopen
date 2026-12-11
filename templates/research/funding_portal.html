@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Funding Portal · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Funding Portal</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">For funding agencies</p>
+    <h1 class="section__title">Funding Portal</h1>
+    <p class="section__lead">Manage calls, review proposals, track funding decisions.</p>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div class="stat"><p class="stat__value">{{ calls|length }}</p><p class="stat__label">Calls</p></div>
+    <div class="stat"><p class="stat__value">{{ proposals_pending|length }}</p><p class="stat__label">Pending proposals</p></div>
+    <div class="stat"><p class="stat__value">{{ funded|length }}</p><p class="stat__label">Funded</p></div>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Open calls</h2>
+  <ul class="card-list">
+    {% for c in calls %}
+    <li class="card">
+      <h3 class="card__title"><a href="/funding/{{ c.id }}/">{{ c.title }}</a></h3>
+      <p class="card__meta">{{ c.institution.name }}{% if c.deadline %} · Deadline {{ c.deadline|date:"Y-m-d" }}{% endif %} · <span class="badge">{{ c.get_state_display }}</span></p>
+    </li>
+    {% empty %}<li class="empty-state">No calls yet.</li>{% endfor %}
+  </ul>
+
+  <h2 style="margin-top:var(--space-xl)">Pending proposals</h2>
+  <ul class="reference-list">
+    {% for p in proposals_pending %}
+    <li class="reference-item">
+      <span class="reference-item__num">[{{ forloop.counter }}]</span>
+      <div class="reference-item__body">
+        <a href="/proposals/{{ p.id }}/">{{ p.title }}</a>
+        <p class="reference-item__meta">{{ p.lead_researcher.display_name }} · {{ p.get_state_display }}</p>
+      </div>
+    </li>
+    {% empty %}<li class="empty-state">No pending proposals.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

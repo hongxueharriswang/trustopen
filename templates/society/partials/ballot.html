@@ -1,0 +1,23 @@
+<article class="ballot-card">
+  <h3 class="card__title">{{ ballot.title }}</h3>
+  <p class="card__meta">
+    Voting system: <strong>{{ ballot.get_voting_system_display }}</strong>
+    · {{ ballot.votes.count }} vote{{ ballot.votes.count|pluralize }}
+    {% if ballot.closes_at %} · Closes {{ ballot.closes_at|date:"Y-m-d H:i" }}{% endif %}
+    {% if ballot.is_open %}<span class="badge badge--accent">Open</span>{% else %}<span class="badge">Closed</span>{% endif %}
+  </p>
+  {% if ballot.description %}<p style="font-size:.92rem">{{ ballot.description }}</p>{% endif %}
+  <ul class="ballot-options">
+    {% for o in ballot.options.all %}
+    <li class="ballot-option">
+      <span class="ballot-option__label">{{ o.label }}</span>
+      {% if o.description %}<span class="ballot-option__desc">{{ o.description }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if ballot.is_open and user.is_authenticated %}
+  <p style="font-size:.82rem;color:var(--text-subtle)">
+    Cast your vote via the API at <code>/api/v1/ballot-votes/</code>.
+  </p>
+  {% endif %}
+</article>

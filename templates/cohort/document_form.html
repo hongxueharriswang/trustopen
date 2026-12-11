@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New document · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New document</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Title</label><input name="title" required maxlength="300"></div>
+    <div class="form-field"><label>Body (Markdown)</label><textarea name="body" rows="15"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <a class="btn btn--ghost" href="{% url 'cohort-documents' cohort.slug %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

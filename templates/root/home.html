@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen — one identity, many zones{% endblock %}
+{% block content %}
+
+<section class="root-hero">
+  <div class="container root-hero__inner">
+    <div>
+      <p class="root-hero__eyebrow">
+        <span class="dot"></span>TrustOpen Platform
+      </p>
+      <h1 class="root-hero__title">
+        One identity.<br>
+        <span class="root-hero__accent">Nine zones.</span>
+      </h1>
+      <p class="root-hero__sub">
+        A unified account across chat, education, health, research,
+        press, wisdom, society, and cohort. Pick the roles you need in
+        each — our admins verify the ones that require credentials.
+      </p>
+      <div class="root-hero__actions">
+        {% if user.is_authenticated %}
+          <a class="btn btn--primary" href="{% url 'root-zones' %}">
+            Go to your zones
+          </a>
+          <a class="btn btn--outline" href="{% url 'root-roles' %}">
+            Manage roles
+          </a>
+        {% else %}
+          <a class="btn btn--primary" href="{% url 'register' %}">
+            Create account
+          </a>
+          <a class="btn btn--outline" href="{% url 'login' %}">
+            Sign in
+          </a>
+        {% endif %}
+      </div>
+      {% if stats %}
+      <div class="root-hero__stats">
+        {% if stats.members %}
+          <div><strong>{{ stats.members }}</strong><span>members</span></div>
+        {% endif %}
+        {% if stats.courses %}
+          <div><strong>{{ stats.courses }}</strong><span>courses</span></div>
+        {% endif %}
+        {% if stats.publications %}
+          <div><strong>{{ stats.publications }}</strong><span>publications</span></div>
+        {% endif %}
+        {% if stats.proposals %}
+          <div><strong>{{ stats.proposals }}</strong><span>civic proposals</span></div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <p class="section__eyebrow">Zones</p>
+      <h2 class="section__title">Enter a service</h2>
+      <p class="section__lead">
+        Each zone has its own role vocabulary. You choose what to hold
+        — role requests are reviewed where they need to be.
+      </p>
+    </div>
+
+    <div class="root-zone-grid">
+      {% for zone in zones %}
+      {% if zone.slug != 'root' %}
+      <article class="root-zone-card {% if zone.can_enter %}is-available{% endif %}">
+        <header class="root-zone-card__head">
+          <span class="root-zone-card__slug">{{ zone.slug }}</span>
+          {% if zone.current_role %}
+            <span class="badge badge--accent">{{ zone.current_role }}</span>
+          {% elif zone.can_enter %}
+            <span class="badge">Entered</span>
+          {% endif %}
+        </header>
+        <h3 class="root-zone-card__title">{{ zone.name }}</h3>
+        <p class="root-zone-card__tagline">{{ zone.tagline }}</p>
+        <footer class="root-zone-card__foot">
+          <span class="root-zone-card__meta">{{ zone.n_roles }} roles</span>
+          <a class="btn btn--outline btn--sm"
+             href="{{ zone.url }}"
+             {% if not zone.can_enter %}aria-disabled="true"{% endif %}>
+            {% if zone.can_enter %}Enter →{% else %}Explore{% endif %}
+          </a>
+        </footer>
+      </article>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+  .root-hero {
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2rem, 4vw, 3rem);
+    background:
+      radial-gradient(60ch 40ch at 15% 20%, rgba(124,58,237,.10), transparent 70%),
+      radial-gradient(46ch 34ch at 85% 30%, rgba(8,145,178,.08), transparent 70%),
+      radial-gradient(38ch 30ch at 60% 90%, rgba(245,158,11,.06), transparent 70%);
+  }
+  .root-hero__inner { display: grid; grid-template-columns: 1fr; }
+  .root-hero__eyebrow {
+    display: inline-flex; align-items: center; gap: .55rem;
+    padding: .35rem .85rem; font-size: .78rem; font-weight: 650;
+    letter-spacing: .04em; color: var(--text-muted);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; margin-bottom: var(--space-md);
+  }
+  .root-hero__eyebrow .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--secondary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--secondary) 22%, transparent);
+  }
+  .root-hero__title {
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    line-height: 1.05; letter-spacing: -.035em;
+    margin: 0 0 var(--space-md);
+  }
+  .root-hero__accent { color: var(--primary); }
+  .root-hero__sub {
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    color: var(--text-muted); max-width: 52ch;
+    margin: 0 0 var(--space-lg);
+  }
+  .root-hero__actions {
+    display: flex; gap: var(--space-sm); flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
+  }
+  .root-hero__stats {
+    display: flex; flex-wrap: wrap;
+    gap: var(--space-md) var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border);
+  }
+  .root-hero__stats > div {
+    display: flex; flex-direction: column;
+    line-height: 1.1;
+  }
+  .root-hero__stats strong {
+    font-size: var(--step-3); font-weight: 800; color: var(--primary);
+    letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+  }
+  .root-hero__stats span {
+    font-size: .78rem; font-weight: 650;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-subtle); margin-top: .25rem;
+  }
+
+  .root-zone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-md);
+  }
+  .root-zone-card {
+    display: flex; flex-direction: column;
+    padding: var(--space-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .root-zone-card.is-available {
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  }
+  .root-zone-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .root-zone-card__head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--space-sm);
+  }
+  .root-zone-card__slug {
+    font-family: var(--font-mono);
+    font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .root-zone-card__title {
+    font-size: var(--step-1); margin: 0 0 .35rem;
+  }
+  .root-zone-card__tagline {
+    font-size: .9rem; color: var(--text-muted);
+    margin: 0 0 var(--space-md); flex: 1;
+  }
+  .root-zone-card__foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--border);
+  }
+  .root-zone-card__meta {
+    font-size: .78rem; color: var(--text-subtle);
+  }
+</style>
+{% endblock %}

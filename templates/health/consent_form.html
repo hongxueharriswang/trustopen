@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Grant consent · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Grant consent</h1>
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Grantee username</label><input name="grantee_username" required></div>
+    <div class="form-field"><label>Scope</label>
+      <select name="scope">
+        <option value="read_records">Read my records</option>
+        <option value="write_records">Write records on my behalf</option>
+        <option value="wellness">Access my wellness data</option>
+        <option value="mental_health">Access my mental health data</option>
+        <option value="research">Use my data in research</option>
+        <option value="precision">Use my data for precision analytics</option>
+      </select></div>
+    <div class="form-field"><label>Notes</label><textarea name="notes" rows="3"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Grant consent</button>
+      <a class="btn btn--ghost" href="{% url 'health-consent-list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

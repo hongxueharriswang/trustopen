@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ publication.title|truncatechars:60 }}{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:900px">
+  <h1 class="section__title">Edit manuscript</h1>
+  <p class="card__meta">Current version <strong>{{ publication.version }}</strong>. Editing will bump to the next minor version and preserve a snapshot.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Title</label><input name="title" value="{{ publication.title }}" required></div>
+    <div class="form-field"><label>Subtitle</label><input name="subtitle" value="{{ publication.subtitle }}"></div>
+    <div class="form-field"><label>Abstract</label><textarea name="abstract" rows="4">{{ publication.abstract }}</textarea></div>
+    <div class="form-field"><label>Body (Markdown)</label><textarea name="body" rows="18">{{ publication.body }}</textarea></div>
+    <div class="form-field"><label>Keywords</label><input name="keywords" value="{{ publication.keywords|join:', ' }}"></div>
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="is_ai_assisted" name="is_ai_assisted" {% if publication.is_ai_assisted %}checked{% endif %} style="width:auto">
+      <label for="is_ai_assisted" style="margin:0">AI was used in authoring this work</label>
+    </div>
+    <div class="form-field"><label>AI disclosure</label><textarea name="ai_disclosure" rows="3">{{ publication.ai_disclosure }}</textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save revision</button>
+      <a class="btn btn--ghost" href="{% url 'press-publication-detail' publication.slug %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

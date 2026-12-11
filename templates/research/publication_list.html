@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Publications · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Publications</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Share</p>
+    <h1 class="section__title">Publications</h1>
+    <p class="section__lead">Journal articles, conference papers, reports, white papers, policy briefs, educational materials.</p>
+  </div>
+  <div class="research-filters">
+    <a class="research-filter {% if not filter_kind %}is-active{% endif %}" href="?">All</a>
+    <a class="research-filter {% if filter_kind == 'journal_article' %}is-active{% endif %}" href="?kind=journal_article">Journal</a>
+    <a class="research-filter {% if filter_kind == 'conference_paper' %}is-active{% endif %}" href="?kind=conference_paper">Conference</a>
+    <a class="research-filter {% if filter_kind == 'technical_report' %}is-active{% endif %}" href="?kind=technical_report">Reports</a>
+    <a class="research-filter {% if filter_kind == 'policy_brief' %}is-active{% endif %}" href="?kind=policy_brief">Policy briefs</a>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search…" style="flex:1">
+    <button class="btn btn--primary btn--sm" type="submit">Search</button>
+    {% if user.is_authenticated %}<a class="btn btn--outline btn--sm" href="/publications/new/" style="margin-left:auto">+ New publication</a>{% endif %}
+  </form>
+  <ul class="reference-list">
+    {% for p in publications %}
+    <li class="reference-item">
+      <span class="reference-item__num">[{{ forloop.counter }}]</span>
+      <div class="reference-item__body">
+        <a href="/publications/{{ p.id }}/">{{ p.title }}</a>
+        <p class="reference-item__meta">
+          {{ p.authors|join:", "|truncatechars:80 }}{% if p.year %} ({{ p.year }}){% endif %}
+          · {{ p.get_kind_display }}
+          {% if p.venue %} · <em>{{ p.venue }}</em>{% endif %}
+          · <span class="badge">{{ p.get_state_display }}</span>
+        </p>
+        {% if p.abstract %}<p style="font-size:.9rem;color:var(--text-muted);margin-top:.25rem">{{ p.abstract|truncatechars:240 }}</p>{% endif %}
+      </div>
+    </li>
+    {% empty %}<li class="empty-state">No publications yet.{% if user.is_authenticated %} <a href="/publications/new/">Add the first one.</a>{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

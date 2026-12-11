@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log wellness · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Log wellness entry</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        <option value="fitness">Fitness</option>
+        <option value="nutrition">Nutrition</option>
+        <option value="sleep">Sleep</option>
+        <option value="stress">Stress</option>
+        <option value="mood">Mood</option>
+        <option value="substance">Substance Use</option>
+      </select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label>Value</label><input name="value" type="number" step="any"></div>
+      <div class="form-field"><label>Unit</label><input name="unit" placeholder="min / hours / rating"></div>
+    </div>
+    <div class="form-field"><label>Notes</label><textarea name="notes" rows="3"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <a class="btn btn--ghost" href="{% url 'health-wellness' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

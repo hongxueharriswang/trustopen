@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Virtual Care · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Virtual Care</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Virtual Care</h1>
+    <p class="section__lead">Book appointments, see your upcoming visits, and connect with your care team.</p>
+  </div>
+
+  <h2 style="font-size:var(--step-2)">Upcoming appointments</h2>
+  {% if upcoming %}
+  <ul class="card-list">
+    {% for a in upcoming %}
+    <li class="card">
+      <h3 class="card__title"><a href="{% url 'health-appointment-detail' a.id %}">
+        {{ a.provider.display_name }} · {{ a.get_kind_display }}
+      </a></h3>
+      <p class="card__meta">
+        {{ a.scheduled_for|date:"l, M d, Y · H:i" }} ·
+        <span class="badge">{{ a.get_state_display }}</span>
+      </p>
+      {% if a.reason_for_visit %}<p style="font-size:.92rem;color:var(--text-muted)">{{ a.reason_for_visit }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No upcoming appointments.</p>
+  {% endif %}
+
+  <h2 style="font-size:var(--step-2);margin-top:var(--space-xl)">Available providers</h2>
+  <div class="researcher-grid">
+    {% for p in providers %}
+    <article class="researcher-card">
+      <h3 class="card__title">{{ p.user.display_name }}</h3>
+      <p class="card__meta">
+        {{ p.specialty|default:"General Practice" }}
+        {% if p.telemedicine %} · <span class="badge badge--accepted">Telemedicine</span>{% endif %}
+      </p>
+      {% if p.headline %}<p style="font-size:.92rem;color:var(--text-muted)">{{ p.headline }}</p>{% endif %}
+      <a class="btn btn--primary btn--sm" href="{% url 'health-appointment-request' p.user.id %}">Book →</a>
+    </article>
+    {% empty %}
+    <div class="empty-state" style="grid-column:1/-1">No providers available yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

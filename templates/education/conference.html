@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ room.name }} · {{ course.code }} · Conference{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/conference.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="conference-app"
+     data-course="{{ course.code }}"
+     data-room="{{ room.name }}"
+     data-room-id="{{ room.id }}"
+     data-display="{{ user_display }}"
+     data-csrf="{{ csrf_token }}">
+
+  <header class="conf-bar">
+    <div class="conf-bar__left">
+      <a href="/catalog/main/{{ course.catalog.course_path }}/"
+         class="conf-bar__back" title="Back to course">
+        ←
+      </a>
+      <div>
+        <h1 class="conf-bar__title">{{ room.name|title }}</h1>
+        <p class="conf-bar__sub">
+          {{ course.code }} — {{ course.title }}
+          {% if room.description %}· {{ room.description }}{% endif %}
+        </p>
+      </div>
+    </div>
+    <div class="conf-bar__center">
+      <span class="conf-status" id="conf-status">Connecting…</span>
+      <span class="conf-count" id="conf-count">1</span>
+    </div>
+    <div class="conf-bar__right">
+      <button class="conf-ctrl" id="btn-cam" title="Toggle camera">📷</button>
+      <button class="conf-ctrl" id="btn-mic" title="Toggle microphone">🎤</button>
+      <button class="conf-ctrl" id="btn-screen" title="Share screen">🖥</button>
+      <button class="conf-ctrl conf-ctrl--danger" id="btn-leave" title="Leave">Leave</button>
+    </div>
+  </header>
+
+  <main class="conf-stage">
+    <div class="conf-grid" id="conf-grid">
+      <!-- Local tile injected by JS -->
+    </div>
+    <aside class="conf-sidebar" id="conf-sidebar">
+      <h2 class="conf-sidebar__head">Participants</h2>
+      <ul class="conf-members" id="conf-members"></ul>
+      <div class="conf-invite">
+        <p class="conf-invite__label">Invite link</p>
+        <div class="conf-invite__row">
+          <input id="invite-url" type="text" readonly>
+          <button class="conf-ctrl" id="btn-copy" title="Copy link">Copy</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="conf-error" id="conf-error" hidden></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/conference.js' %}"></script>
+{% endblock %}
+

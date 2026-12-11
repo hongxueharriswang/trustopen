@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New knowledge post · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New knowledge post</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Title</label><input name="title" required maxlength="300"></div>
+    <div class="form-field"><label>Body (Markdown)</label><textarea name="body" rows="10" required></textarea></div>
+    <div class="form-field"><label>Tags</label><input name="tags" placeholder="diabetes, nutrition, mental-health"></div>
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="is_evidence_summary" name="is_evidence_summary" style="width:auto">
+      <label for="is_evidence_summary" style="margin:0">This is an evidence summary (cites studies or guidelines)</label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Post</button>
+      <a class="btn btn--ghost" href="{% url 'health-knowledge' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

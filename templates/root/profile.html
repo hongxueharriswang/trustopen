@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}My profile · TrustOpen{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:880px">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Account</p>
+    <h1>My profile</h1>
+    <p class="section__lead">
+      Your identity across TrustOpen. Your display name and bio appear on
+      every zone you participate in.
+    </p>
+  </div>
+
+  {# ---- Profile edit form ---- #}
+  <form method="post" class="form-stack" style="margin-bottom:var(--space-2xl)">
+    {% csrf_token %}
+
+    <div class="form-row">
+      <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+      <div class="form-field" style="flex:1;margin:0">
+        <label for="display_name">Display name</label>
+        <input id="display_name" name="display_name"
+               value="{{ user.display_name }}" maxlength="100">
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="tagline">Tagline</label>
+      <input id="tagline" name="tagline"
+             value="{{ user.tagline }}" maxlength="200"
+             placeholder="One line about you">
+    </div>
+
+    <div class="form-field">
+      <label for="institution_name">Institution or affiliation</label>
+      <input id="institution_name" name="institution_name"
+             value="{{ user.institution_name }}" maxlength="200">
+    </div>
+
+    <div class="form-field">
+      <label for="bio">Bio</label>
+      <textarea id="bio" name="bio" rows="4">{{ user.bio }}</textarea>
+    </div>
+
+    <div class="form-field">
+      <label for="home_zone">Default zone after login</label>
+      <select id="home_zone" name="home_zone">
+        {% for z in zones %}
+        <option value="{{ z.value }}" {% if home_zone == z.value %}selected{% endif %}>
+          {{ z.label }}
+        </option>
+        {% endfor %}
+      </select>
+      <p class="form-help">
+        When you sign in, you'll be taken to this zone's site. You can
+        switch at any time from
+        <a href="{% url 'root-zones' %}">the zone picker</a>.
+      </p>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save changes</button>
+      <a class="btn btn--ghost" href="{% url 'root-roles' %}">
+        Manage roles
+      </a>
+    </div>
+  </form>
+
+  {# ---- Roles summary ---- #}
+  <h2>Your roles</h2>
+  {% if zone_summary %}
+  <div class="profile-zone-grid">
+    {% for z in zone_summary %}
+    <article class="profile-zone-card {% if z.home_zone_here %}is-home{% endif %}">
+      <header class="profile-zone-card__head">
+        <h3>{{ z.label }}</h3>
+        {% if z.home_zone_here %}
+        <span class="badge badge--accent">Default</span>
+        {% endif %}
+      </header>
+      <p class="profile-zone-card__tagline">{{ z.tagline }}</p>
+
+      {% if z.approved_labels %}
+      <div class="profile-zone-card__roles">
+        {% for r in z.approved_labels %}
+        <span class="tag">{{ r }}</span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="profile-zone-card__empty">No active roles</p>
+      {% endif %}
+
+      {% if z.pending_count %}
+      <p class="profile-zone-card__pending">
+        {{ z.pending_count }} pending approval
+      </p>
+      {% endif %}
+
+      <footer>
+        <a class="btn btn--ghost btn--sm" href="{{ z.url }}">Visit →</a>
+      </footer>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    You don't have any roles yet.
+    <a href="{% url 'root-roles' %}">Request one →</a>
+  </div>
+  {% endif %}
+
+  {# ---- Rejected requests (if any) ---- #}
+  {% if rejected_by_zone %}
+  <h2 style="margin-top:var(--space-2xl)">Recent rejected requests</h2>
+  <ul class="member-list">
+    {% for zone_slug, items in rejected_by_zone.items %}
+      {% for ur in items %}
+      <li class="member">
+        <div>
+          <strong>{{ ur.role_label }}</strong>
+          <span class="muted">
+            · {{ zone_labels|default:zone_slug }} · rejected
+            {% if ur.rejection_reason %} — {{ ur.rejection_reason }}{% endif %}
+          </span>
+        </div>
+      </li>
+      {% endfor %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+<style>
+  .form-row {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: var(--space-md);
+  }
+  .profile-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 800;
+    flex: none;
+  }
+  .profile-zone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+  .profile-zone-card {
+    padding: var(--space-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex; flex-direction: column; gap: .5rem;
+  }
+  .profile-zone-card.is-home {
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  }
+  .profile-zone-card__head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .5rem;
+  }
+  .profile-zone-card__head h3 {
+    margin: 0; font-size: 1rem;
+  }
+  .profile-zone-card__tagline {
+    font-size: .82rem; color: var(--text-subtle); margin: 0;
+  }
+  .profile-zone-card__roles {
+    display: flex; flex-wrap: wrap; gap: .35rem;
+  }
+  .profile-zone-card__empty {
+    font-size: .85rem; color: var(--text-subtle); margin: 0;
+  }
+  .profile-zone-card__pending {
+    font-size: .78rem; color: #92400E; margin: .25rem 0 0;
+  }
+  .profile-zone-card footer {
+    margin-top: auto; padding-top: .35rem;
+  }
+</style>
+{% endblock %}

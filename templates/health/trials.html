@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Clinical Trials · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Clinical Trials</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Clinical Trials</h1>
+    <p class="section__lead">Recruiting studies aligned with your conditions and interests.</p>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="condition" value="{{ filter_condition }}" placeholder="Condition…" style="flex:1">
+    <button class="btn btn--primary btn--sm" type="submit">Search</button>
+  </form>
+  <ul class="card-list">
+    {% for t in trials %}
+    <li class="card">
+      <h3 class="card__title">{{ t.title }}</h3>
+      <p class="card__meta">
+        {{ t.condition }} · {{ t.get_state_display }}
+        {% if t.sponsor %} · {{ t.sponsor }}{% endif %}
+        {% if t.region %} · {{ t.region }}{% endif %}
+      </p>
+      {% if t.description %}<p style="font-size:.92rem;color:var(--text-muted)">{{ t.description|truncatechars:300 }}</p>{% endif %}
+      {% if t.registry_url %}<p><a class="btn btn--outline btn--sm" href="{{ t.registry_url }}" target="_blank" rel="noopener">Registry ↗</a></p>{% endif %}
+    </li>
+    {% empty %}<li class="empty-state">No trials listed.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }} — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/catalog/">Catalog</a> › {{ course.code }}</nav>
+  <div class="edu-course-hero">
+    <div class="edu-course-hero__emoji">{{ course.cover_emoji }}</div>
+    <div class="edu-course-hero__text">
+      <p class="edu-kicker">{{ course.code }} · {{ course.get_difficulty_display }}</p>
+      <h1>{{ course.title }}</h1>
+      {% if course.tagline %}<p class="edu-course-hero__tagline">{{ course.tagline }}</p>{% endif %}
+      {% if course.professor %}<p class="edu-course-hero__prof">Taught by {{ course.professor.display_name }}</p>{% endif %}
+    </div>
+    <div class="edu-course-hero__actions">
+      {% if enrolled %}
+        <a class="btn btn--primary" href="/learn/{{ course.slug }}/">Continue learning →</a>
+      {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'education-enroll' course.slug %}" style="margin:0">
+          {% csrf_token %}
+          <button class="btn btn--primary" type="submit">Enroll →</button>
+        </form>
+      {% else %}
+        <a class="btn btn--primary" href="{% url 'login' %}?next={% url 'education-course' course.slug %}">Sign in to enroll</a>
+      {% endif %}
+      <a class="btn btn--outline" href="/learn/{{ course.slug }}/">Preview course</a>
+    </div>
+  </div>
+
+  <div class="edu-course-body">
+    <main>
+      {% if course.description %}
+      <section class="edu-section">
+        <h2>About this course</h2>
+        <script type="text/plain" class="bubble__source">{{ course.description }}</script>
+        <div class="bubble__content"></div>
+      </section>
+      {% endif %}
+
+      {% if modules %}
+      <section class="edu-section">
+        <h2>Course structure</h2>
+        <div class="edu-modules">
+          {% for m in modules %}
+          <article class="edu-module">
+            <p class="edu-module__num">Module {{ m.number }}</p>
+            <h3>{{ m.title }}</h3>
+            {% if m.description %}<p class="edu-module__desc">{{ m.description }}</p>{% endif %}
+            <ul class="edu-module__units">
+              {% for u in m.units.all %}
+              <li>
+                <span class="edu-module__unit-num">U{{ u.number }}</span>
+                <span>{{ u.title }}</span>
+                <span class="edu-module__topic-count">{{ u.topics.count }} topic{{ u.topics.count|pluralize }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if assessments %}
+      <section class="edu-section">
+        <h2>Assessments</h2>
+        <table class="edu-table">
+          <thead><tr><th>Code</th><th>Title</th><th>Kind</th><th>Weight</th></tr></thead>
+          <tbody>
+            {% for a in assessments %}
+            <tr>
+              <td><code>{{ a.code }}</code></td>
+              <td>{{ a.title }}</td>
+              <td>{{ a.get_kind_display }}</td>
+              <td>{{ a.weight|floatformat:0 }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      {% endif %}
+    </main>
+
+    <aside class="edu-course-aside">
+      {% if enabled_services %}
+      <div class="edu-aside-panel">
+        <h3>Enabled services</h3>
+        <ul class="edu-service-list">
+          {% for s in enabled_services %}<li>{{ s }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if course.estimated_hours %}
+      <div class="edu-aside-panel">
+        <h3>Effort</h3>
+        <p style="font-size:var(--step-2);font-weight:800;color:var(--primary);margin:0">{{ course.estimated_hours }}h</p>
+        <p style="font-size:.85rem;color:var(--text-muted);margin:0">estimated</p>
+      </div>
+      {% endif %}
+
+      {% if course.learning_outcomes %}
+      <div class="edu-aside-panel">
+        <h3>Learning outcomes</h3>
+        <script type="text/plain" class="bubble__source">{{ course.learning_outcomes }}</script>
+        <div class="bubble__content"></div>
+      </div>
+      {% endif %}
+
+      {% if offerings %}
+      <div class="edu-aside-panel">
+        <h3>Offerings</h3>
+        <ul class="edu-service-list">
+          {% for o in offerings %}
+          <li>{{ o.term.code }} · §{{ o.section }} · {{ o.get_mode_display }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

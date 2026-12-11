@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Opportunities · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Opportunities</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Discover</p>
+    <h1 class="section__title">Research Opportunities</h1>
+    <p class="section__lead">Gaps, emerging topics, societal challenges, and interdisciplinary openings.</p>
+  </div>
+  <div class="research-filters">
+    <a class="research-filter {% if not filter_kind %}is-active{% endif %}" href="?">All</a>
+    <a class="research-filter {% if filter_kind == 'gap' %}is-active{% endif %}" href="?kind=gap">Gaps</a>
+    <a class="research-filter {% if filter_kind == 'emerging_topic' %}is-active{% endif %}" href="?kind=emerging_topic">Emerging</a>
+    <a class="research-filter {% if filter_kind == 'societal' %}is-active{% endif %}" href="?kind=societal">Societal</a>
+    <a class="research-filter {% if filter_kind == 'conflict' %}is-active{% endif %}" href="?kind=conflict">Conflicts</a>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search…">
+    <select name="discipline">
+      <option value="">All disciplines</option>
+      {% for d in disciplines %}<option value="{{ d.slug }}">{{ d.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+    {% if user.is_authenticated %}<a class="btn btn--outline btn--sm" href="/opportunities/new/" style="margin-left:auto">+ New</a>{% endif %}
+  </form>
+  <ul class="card-list">
+    {% for o in opportunities %}
+    <li class="card">
+      <h3 class="card__title"><a href="/opportunities/{{ o.id }}/">{{ o.title }}</a></h3>
+      <p class="card__meta">
+        {{ o.get_kind_display }}{% if o.discipline %} · {{ o.discipline.name }}{% endif %}
+        · Confidence {{ o.confidence }}/5 · {{ o.get_state_display }}
+        {% if o.is_ai_generated %}· <span class="badge badge--ai">AI · {{ o.ai_model }}</span>{% endif %}
+      </p>
+      {% if o.body %}<p style="font-size:.92rem;color:var(--text-muted)">{{ o.body|truncatechars:240 }}</p>{% endif %}
+      {% if o.tags %}<div class="tags">{% for t in o.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+    </li>
+    {% empty %}
+    <li class="empty-state">No opportunities yet.{% if user.is_authenticated %} <a href="/opportunities/new/">Create the first one.</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

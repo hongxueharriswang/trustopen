@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New dispute · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container container--narrow" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Society</a> › <a href="/justice/">Law &amp; Justice</a> › New dispute</nav>
+  <h1 class="section__title">Submit a dispute</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="kind">Dispute type</label>
+      <select id="kind" name="kind">
+        <option value="community">Community</option>
+        <option value="contractual">Contractual</option>
+        <option value="restorative">Restorative Justice</option>
+        <option value="landlord_tenant">Landlord-Tenant</option>
+      </select>
+    </div>
+    <div class="form-field"><label for="title">Title</label>
+      <input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="body">Description</label>
+      <textarea id="body" name="body" rows="8" required></textarea></div>
+    <div class="form-field"><label for="jurisdiction">Jurisdiction (optional)</label>
+      <input id="jurisdiction" name="jurisdiction" placeholder="e.g. Toronto, ON"></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Submit dispute</button>
+      <a class="btn btn--ghost" href="/justice/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

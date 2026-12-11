@@ -1,0 +1,25 @@
+<article class="argument-card argument-card--{{ a.stance }}">
+  <header class="argument-card__meta">
+    {% if a.is_ai %}
+      <span class="badge badge--ai">✦ AI · {{ a.ai_model }}</span>
+      <span>invoked by {{ a.invoked_by.display_name|default:"—" }}</span>
+    {% else %}
+      <strong>{{ a.author.display_name }}</strong>
+    {% endif %}
+    <span>{{ a.created_at|timesince }} ago</span>
+    <span class="argument-card__score">▲ {{ a.score }}</span>
+  </header>
+  <script type="text/plain" class="bubble__source">{{ a.body }}</script>
+  <div class="bubble__content"></div>
+  {% if user.is_authenticated %}
+  <div class="argument-card__actions">
+    <button class="btn btn--ghost btn--xs" data-arg-vote="1" data-arg-id="{{ a.id }}">▲</button>
+    <button class="btn btn--ghost btn--xs" data-arg-vote="-1" data-arg-id="{{ a.id }}">▼</button>
+    {% if user == proposal.author or user.role in "staff,admin" %}
+    {% if not a.is_accepted %}
+    <button class="btn btn--ghost btn--xs" data-accept-arg="{{ a.id }}">✓ Mark accepted</button>
+    {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+</article>

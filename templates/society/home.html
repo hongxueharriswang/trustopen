@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="container hero__inner" style="grid-template-columns:1fr">
+    <div>
+      <span class="hero__eyebrow"><span class="dot"></span>TrustOpen Society</span>
+      <h1 class="hero__title">Participatory <span class="hero__title-accent">governance</span>, built on evidence</h1>
+      <p class="hero__sub">Where citizens, institutions, and AI systems collaborate on public policy, law, budgets, justice, and accountability.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <p class="section__eyebrow">Nine applications</p>
+      <h2 class="section__title">Enter a civic space</h2>
+    </div>
+    <div class="module-grid">
+      <article class="module-card" style="--module-accent:#15803D">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/consultations/">Public Consultations</a></h3>
+          <p class="module-card__desc">Structured consultation on policies, regulations, and community projects before decisions are made.</p>
+          <a class="btn btn--module" href="/consultations/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#0369A1">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/policies/">Policy Development</a></h3>
+          <p class="module-card__desc">Draft, amend, and compare public policies. AI-assisted comparative analysis and impact assessment.</p>
+          <a class="btn btn--module" href="/policies/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#7C3AED">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/legislation/">Legislative Participation</a></h3>
+          <p class="module-card__desc">Review bills, propose amendments, and understand legal language in plain terms.</p>
+          <a class="btn btn--module" href="/legislation/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#CA8A04">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/budgets/">Participatory Budgeting</a></h3>
+          <p class="module-card__desc">Propose, debate, and vote on spending priorities for municipalities, universities, and community organizations.</p>
+          <a class="btn btn--module" href="/budgets/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#0891B2">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/universities/">University Governance</a></h3>
+          <p class="module-card__desc">Shared governance across faculties, students, staff, and boards — senates, councils, program reviews.</p>
+          <a class="btn btn--module" href="/universities/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#15803D">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/organizations/">Organizational Governance</a></h3>
+          <p class="module-card__desc">Board consultations, member resolutions, and strategic planning for corporations, NGOs, and co-ops.</p>
+          <a class="btn btn--module" href="/organizations/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#B91C1C">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/justice/">Law &amp; Justice</a></h3>
+          <p class="module-card__desc">Community justice, mediation, restorative practices, and a legal knowledge commons. AI-generated legal information is not legal advice.</p>
+          <a class="btn btn--module" href="/justice/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#0F766E">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/oversight/">Public Oversight</a></h3>
+          <p class="module-card__desc">Track commitments, measure outcomes, and hold institutions accountable with transparent reports.</p>
+          <a class="btn btn--module" href="/oversight/">Enter →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#7C3AED">
+        <div class="module-card__body">
+          <h3 class="module-card__title"><a href="/innovation/">Civic Innovation Lab</a></h3>
+          <p class="module-card__desc">Propose new governance models, electoral reforms, and democratic innovations — with AI-assisted simulation and modeling.</p>
+          <a class="btn btn--module" href="/innovation/">Enter →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--stats">
+  <div class="container">
+    <div class="stats">
+      <div class="stat"><p class="stat__value">{{ stats.organizations }}</p><p class="stat__label">Organizations</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.proposals }}</p><p class="stat__label">Active proposals</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.arguments }}</p><p class="stat__label">Arguments</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.disputes }}</p><p class="stat__label">Open disputes</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

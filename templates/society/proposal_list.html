@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ app.label }} · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Society</a> › {{ app.label }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ app.label }}</p>
+    <h1 class="section__title">{{ app.label }}</h1>
+  </div>
+
+  <div class="society-filters">
+    <a class="society-filter {% if not filter_state %}is-active{% endif %}" href="?">All</a>
+    <a class="society-filter {% if filter_state == 'open' %}is-active{% endif %}" href="?state=open">Open</a>
+    <a class="society-filter {% if filter_state == 'review' %}is-active{% endif %}" href="?state=review">Under Review</a>
+    <a class="society-filter {% if filter_state == 'adopted' %}is-active{% endif %}" href="?state=adopted">Adopted</a>
+    <a class="society-filter {% if filter_state == 'archived' %}is-active{% endif %}" href="?state=archived">Archived</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search proposals…" aria-label="Search">
+    <select name="org" aria-label="Organization">
+      <option value="">All organizations</option>
+      {% for o in orgs %}<option value="{{ o.slug }}">{{ o.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+    {% if user.is_authenticated %}
+    <a class="btn btn--outline btn--sm" href="/{{ kind_slug }}/new/" style="margin-left:auto">+ New proposal</a>
+    {% endif %}
+  </form>
+
+  <ul class="card-list">
+    {% for p in proposals %}
+    <li class="card proposal-card">
+      <h3 class="card__title"><a href="/proposals/{{ p.id }}/">{{ p.title }}</a></h3>
+      <p class="card__meta">
+        {% if p.organization %}By <strong>{{ p.organization.name }}</strong> · {% endif %}
+        {{ p.author.display_name }} · {{ p.created_at|timesince }} ago ·
+        <span class="badge">{{ p.get_state_display }}</span>
+        {% if p.deadline %} · Deadline: {{ p.deadline|date:"Y-m-d" }}{% endif %}
+      </p>
+      {% if p.body %}<p style="font-size:.92rem;color:var(--text-muted)">{{ p.body|truncatechars:240 }}</p>{% endif %}
+      <div class="proposal-card__stats">
+        <span>{{ p.n_args }} argument{{ p.n_args|pluralize }}</span>
+        <span>{{ p.n_amd }} amendment{{ p.n_amd|pluralize }}</span>
+        <span>{{ p.views_count }} view{{ p.views_count|pluralize }}</span>
+      </div>
+      {% if p.tags %}<div class="tags">{% for t in p.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+    </li>
+    {% empty %}
+    <li class="empty-state">
+      No proposals yet.{% if user.is_authenticated %}
+      <a href="/{{ kind_slug }}/new/">Create the first one →</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

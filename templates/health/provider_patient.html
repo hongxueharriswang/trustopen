@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.display_name }} · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › <a href="{% url 'health-provider' %}">Provider Portal</a> › {{ patient.display_name }}</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">{{ patient.display_name }}</h1>
+    <p class="card__meta">Access logged · shared with you under consent</p>
+  </div>
+
+  <h2>Records (shared with you)</h2>
+  {% if records %}
+  <ul class="card-list">
+    {% for r in records %}
+    <li class="card">
+      <h3 class="card__title">{{ r.title }}</h3>
+      <p class="card__meta">{{ r.get_kind_display }} · {{ r.recorded_on }}</p>
+      {% if r.summary %}<p style="font-size:.92rem">{{ r.summary|truncatechars:300 }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No records shared.</p>{% endif %}
+
+  <h2 style="margin-top:var(--space-xl)">Medications</h2>
+  {% if meds %}
+  <ul class="portal-list">
+    {% for m in meds %}
+    <li><div>
+      <strong>{{ m.name }}</strong>
+      <span class="portal-list__meta">{{ m.dose }} · {{ m.frequency }}</span>
+    </div></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No medications shared.</p>{% endif %}
+</div>
+{% endblock %}

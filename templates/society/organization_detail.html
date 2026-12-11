@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ org.name }} · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Society</a> › <a href="/organizations/">Organizations</a> › {{ org.name }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ org.get_kind_display }}{% if org.jurisdiction %} · {{ org.jurisdiction }}{% endif %}</p>
+    <h1 class="section__title">{{ org.name }}</h1>
+    {% if org.description %}<p class="section__lead">{{ org.description }}</p>{% endif %}
+  </div>
+
+  <h2 style="font-size:var(--step-2)">Proposals</h2>
+  <ul class="card-list">
+    {% for p in proposals %}
+    <li class="card">
+      <h3 class="card__title"><a href="/proposals/{{ p.id }}/">{{ p.title }}</a></h3>
+      <p class="card__meta">{{ p.get_kind_display }} · {{ p.get_state_display }} · {{ p.created_at|timesince }} ago</p>
+    </li>
+    {% empty %}
+    <li class="empty-state">No proposals yet.</li>
+    {% endfor %}
+  </ul>
+
+  {% if members %}
+  <h2 style="margin-top:var(--space-xl);font-size:var(--step-2)">Members</h2>
+  <ul class="member-list">
+    {% for m in members %}
+    <li class="member">
+      <strong>{{ m.user.display_name }}</strong>
+      <span class="muted">{{ m.get_role_display }}</span>
+      {% if m.verified %}<span class="badge badge--accepted">Verified</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

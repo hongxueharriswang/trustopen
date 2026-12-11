@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Mental Health · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Mental Health</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Mental Health</h1>
+    <p class="section__lead">Screenings, self-help tools, and care navigation. In a crisis, call 911 or reach a crisis line.</p>
+  </div>
+
+  <div class="emergency-banner">
+    <strong>Crisis support:</strong> If you are in immediate danger or having
+    thoughts of suicide, call <a href="tel:911">911</a> or contact a local
+    crisis line now.
+  </div>
+
+  {% if urgent %}
+  <div class="health-alert health-alert--red" style="margin-top:var(--space-md)">
+    <strong>Recent screening flagged high risk.</strong>
+    Please consider contacting a healthcare professional soon.
+    <a class="btn btn--outline btn--sm" href="{% url 'health-clinic' %}">Book a visit</a>
+  </div>
+  {% endif %}
+
+  <p style="margin-top:var(--space-lg)"><a class="btn btn--primary btn--sm" href="{% url 'health-screening-create' %}">+ Take a screening</a></p>
+
+  <h2 style="margin-top:var(--space-xl)">Past screenings</h2>
+  {% if screens %}
+  <ul class="card-list">
+    {% for s in screens %}
+    <li class="card">
+      <h3 class="card__title">{{ s.get_instrument_display }}</h3>
+      <p class="card__meta">
+        Score {{ s.score }} ·
+        {% if s.risk_level == "red" %}<span class="badge badge--accent">Urgent</span>
+        {% elif s.risk_level == "yellow" %}<span class="badge">Monitor</span>
+        {% else %}<span class="badge badge--accepted">Low risk</span>{% endif %}
+        · {{ s.created_at|timesince }} ago
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No screenings yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+<article class="contribution{% if c.is_accepted %} contribution--accepted{% endif %}{% if c.is_ai %} contribution--ai{% endif %}"
+         data-contribution-id="{{ c.id }}">
+  <div class="contribution__meta">
+    {% if c.is_ai %}
+      <span class="badge badge--ai">✦ AI · {{ c.ai_model }}</span>
+      <span>invoked by {{ c.invoked_by.display_name|default:"—" }}</span>
+      <span>{{ c.generated_at|timesince }} ago</span>
+    {% else %}
+      <strong>{{ c.author.display_name }}</strong>
+      <span>{{ c.created_at|timesince }} ago</span>
+    {% endif %}
+    {% if c.is_accepted %}<span class="badge badge--accepted">Accepted</span>{% endif %}
+    <span>Score: {{ c.vote_score }}</span>
+    {% if c.rating_average %}<span>Avg rating: {{ c.rating_average|floatformat:1 }}/5</span>{% endif %}
+  </div>
+  <script type="text/plain" class="bubble__source">{{ c.body }}</script>
+  <div class="bubble__content"></div>
+  {% if user.is_authenticated %}
+  <div class="contribution__actions">
+    <button class="btn btn--ghost btn--xs" data-vote="1">▲ Upvote</button>
+    <button class="btn btn--ghost btn--xs" data-vote="-1">▼ Downvote</button>
+    {% if user == subject.author or user.role == "staff" or user.role == "admin" %}
+      {% if not c.is_accepted %}
+      <button class="btn btn--ghost btn--xs" data-accept>✓ Accept</button>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+</article>
+<script>
+(function(){
+  const row = document.querySelector('[data-contribution-id="{{ c.id }}"]');
+  if (!row) return;
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  row.querySelectorAll("[data-vote]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const value = parseInt(btn.dataset.vote, 10);
+      const r = await fetch("/api/v1/votes/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({ contribution: "{{ c.id }}", value }),
+      });
+      if (r.ok) location.reload();
+    });
+  });
+  const acceptBtn = row.querySelector("[data-accept]");
+  if (acceptBtn) acceptBtn.addEventListener("click", async () => {
+    const r = await fetch("/api/v1/contributions/{{ c.id }}/accept/", {
+      method: "POST", headers: { "X-CSRFToken": csrf },
+    });
+    if (r.ok) location.reload();
+  });
+})();
+</script>

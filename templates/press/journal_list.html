@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Journals · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Press</a> › Journals</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Section I</p>
+    <h1 class="section__title">Journals</h1>
+    <p class="section__lead">Peer-reviewed scholarly journals across every discipline.</p>
+  </div>
+  <div class="press-feed">
+    {% for j in journals %}
+    <article class="press-feed__item">
+      <a href="{% url 'press-journal-detail' j.slug %}" class="press-feed__link">
+        <p class="press-feed__kicker">{{ j.review_model|title }} · {% if j.open_access %}Open Access{% else %}Subscription{% endif %}</p>
+        <h3 class="press-feed__headline">{{ j.name }}</h3>
+        {% if j.description %}<p class="press-feed__lede">{{ j.description|truncatechars:200 }}</p>{% endif %}
+        <div class="press-feed__byline">{{ j.n_publications }} publication{{ j.n_publications|pluralize }}{% if j.editor_in_chief %} · Edited by {{ j.editor_in_chief.display_name }}{% endif %}</div>
+      </a>
+    </article>
+    {% empty %}
+    <p class="empty-state">No journals yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

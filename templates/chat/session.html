@@ -1,0 +1,755 @@
+{% extends "base.html" %}
+{% block title %}{{ session.title }} · TrustOpen Chat{% endblock %}
+
+{% block extra_head %}
+<style>
+  .session-shell { display:grid; grid-template-columns: 320px 1fr 320px; gap: var(--space-lg); padding-block: var(--space-lg); }
+  @media (max-width: 1200px) { .session-shell { grid-template-columns: 280px 1fr; } .metadata-panel{display:none;} }
+  @media (max-width: 800px)  { .session-shell { grid-template-columns: 1fr; } }
+  .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-md); }
+  .session-list { list-style: none; padding:0; margin:0; display:grid; gap:.35rem; }
+  .session-item { display:block; padding:.65rem .8rem; border-radius: var(--radius-sm); text-decoration:none; color: var(--text); }
+  .session-item:hover, .session-item--active { background: var(--surface-alt); }
+  .session-item__title { font-weight:650; font-size:.92rem; display:block; }
+  .session-item__meta  { font-size:.75rem; color: var(--text-subtle); }
+
+  .main-pane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); display:flex; flex-direction:column; overflow:hidden; height: calc(100dvh - var(--header-h) - var(--space-lg)*2); }
+  .main-pane__head { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--border); display:flex; gap: var(--space-sm); align-items:center; }
+  .main-pane__head h1 { font-size: var(--step-1); margin:0; flex:1; }
+
+  .session-title { display: flex; align-items: center; gap: .35rem; flex: 1; min-width: 0; }
+  .session-title__text { padding: .15rem .35rem; border-radius: 4px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .session-title__text:hover { background: var(--surface-alt); }
+  .session-title__input { flex: 1; font-size: var(--step-1); font-weight: 700; padding: .25rem .5rem; }
+  .session-title__btn { background: transparent; border: 1px solid transparent; color: var(--text-subtle); padding: .15rem .45rem; border-radius: 4px; cursor: pointer; font-size: .85rem; }
+  .session-title__btn:hover { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+
+  .messages { flex:1; overflow-y:auto; padding: var(--space-lg); display:grid; gap: var(--space-md); align-content:start; }
+  .message-row { display:flex; gap: var(--space-sm); }
+  .message-row--user { flex-direction: row-reverse; }
+  .bubble { max-width: 78%; padding: var(--space-md); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-alt); position: relative; }
+  .message-row--user .bubble { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+  .bubble__meta { font-size:.72rem; color: var(--text-subtle); margin-top:.5rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+  .bubble__keywords { display:flex; flex-wrap:wrap; gap:.25rem; margin-top:.5rem; }
+
+  .bubble__actions { display: flex; gap: .25rem; margin-top: .4rem; opacity: 0; transition: opacity 120ms; }
+  .bubble:hover .bubble__actions { opacity: 1; }
+  .btn--xs { padding: .15rem .45rem; font-size: .72rem; border-radius: 4px; }
+
+  .bubble__editor { margin-top: .5rem; display: grid; gap: .4rem; }
+  .bubble__editor-textarea {
+    width: 100%; min-height: 120px; max-height: 420px;
+    font-family: var(--font-mono); font-size: .85rem;
+    padding: .5rem; resize: vertical;
+  }
+  .bubble__editor-actions { display: flex; gap: .4rem; align-items: center; }
+  .bubble__editor-status { font-size: .78rem; color: var(--text-subtle); }
+  .bubble__editor-status[data-kind="error"] { color: #B91C1C; }
+  .bubble__editor-status[data-kind="ok"]    { color: #065F46; }
+
+  .bubble__keywords-edit { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-top: .5rem; }
+  .bubble__keywords-edit input { min-width: 100px; max-width: 220px; padding: .2rem .4rem; font-size: .8rem; }
+  .keyword-chip-remove { background: transparent; border: 0; color: var(--text-subtle); cursor: pointer; padding: 0 .15rem; margin-left: .1rem; font-size: .9rem; line-height: 1; }
+
+  .composer { border-top: 1px solid var(--border); padding: var(--space-md) var(--space-lg); display:flex; gap: var(--space-sm); align-items:end; }
+  .composer textarea { flex:1; resize:none; min-height: 60px; max-height: 200px; }
+
+  .metadata-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-lg); align-self:start; }
+  .metadata-panel h3 { font-size:.9rem; text-transform:uppercase; letter-spacing:.08em; color: var(--text-subtle); margin:0 0 var(--space-sm); }
+  .metadata-panel dl { display:grid; grid-template-columns:100px 1fr; gap:.35rem .75rem; font-size:.9rem; margin:0 0 var(--space-md); }
+  .metadata-panel dt { color: var(--text-subtle); }
+  .metadata-panel dd { margin:0; }
+  .session-category-select { width: 100%; padding: .35rem .5rem; }
+
+  .badge--edited { font-size: .68rem; padding: .05rem .35rem; background: var(--surface); border: 1px solid var(--border); color: var(--text-subtle); }
+  .badge--flash  { animation: flash-bg 1.2s ease-out; }
+  @keyframes flash-bg { 0% { background: color-mix(in srgb, var(--secondary) 40%, var(--surface)); } 100% { background: var(--surface-alt); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container session-shell"
+     data-session-id="{{ session.id }}"
+     data-session-title="{{ session.title }}">
+
+  <aside class="sidebar">
+    <a class="btn btn--primary btn--sm" href="{% url 'chat-home' %}"
+       style="width:100%;margin-bottom:var(--space-sm)">+ New chat</a>
+    <ul class="session-list">
+      {% for s in sessions %}
+      <li><a class="session-item {% if s.id == session.id %}session-item--active{% endif %}"
+             href="/sessions/{{ s.id }}/">
+        <span class="session-item__title">{{ s.title }}</span>
+        <span class="session-item__meta">{{ s.ai_model }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="main-pane">
+    <div class="main-pane__head">
+      <div class="session-title">
+        <span class="session-title__text" id="session-title-text"
+              title="Click to edit title">{{ session.title }}</span>
+        <input class="session-title__input" id="session-title-input"
+               type="text" value="{{ session.title }}" maxlength="255" hidden>
+        <button class="session-title__btn" id="session-title-edit"
+                title="Edit title" aria-label="Edit session title">✎</button>
+        <button class="session-title__btn" id="session-title-save"
+                title="Save title" aria-label="Save title" hidden>✓</button>
+        <button class="session-title__btn" id="session-title-cancel"
+                title="Cancel" aria-label="Cancel edit" hidden>✕</button>
+      </div>
+      <span class="badge badge--accent">{{ session.ai_model }}</span>
+      <select id="model-picker">
+        {% for m in models %}
+        <option value="{{ m }}" {% if m == session.ai_model %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="messages" id="messages">
+      {% for e in entries %}
+        <div class="message-row message-row--user">
+          <div class="bubble">
+            <div class="bubble__content" style="white-space:pre-wrap">{{ e.prompt }}</div>
+            {% with atts=e.attachments.all %}
+              {% if atts %}
+              <div class="bubble__attachments">
+                {% for att in atts %}
+                <a class="attachment-chip attachment-chip--small"
+                   href="/api/v1/attachments/{{ att.id }}/"
+                   target="_blank" rel="noopener noreferrer">
+                  <span class="attachment-chip__name">{{ att.original_name }}</span>
+                </a>
+                {% endfor %}
+              </div>
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
+
+        <div class="message-row" data-entry-id="{{ e.id }}">
+          <div class="bubble" data-bubble>
+            {% if e.response %}
+              <script type="text/plain" class="bubble__source">{{ e.response }}</script>
+              <div class="bubble__content"></div>
+            {% else %}
+              <div class="bubble__content"><em>(no response)</em></div>
+            {% endif %}
+
+            <div class="bubble__editor" hidden>
+              <textarea class="bubble__editor-textarea"
+                        aria-label="Edit response markdown"></textarea>
+              <div class="bubble__editor-actions">
+                <button class="btn btn--primary btn--sm" data-action="save-edit">Save</button>
+                <button class="btn btn--ghost btn--sm" data-action="cancel-edit">Cancel</button>
+                <span class="bubble__editor-status" data-status></span>
+              </div>
+            </div>
+
+            <div class="bubble__actions">
+              <button class="btn btn--ghost btn--xs" data-action="edit-response" title="Edit response">✎ Edit</button>
+              <button class="btn btn--ghost btn--xs" data-action="regenerate" title="Regenerate response">↻ Regenerate</button>
+              <button class="btn btn--ghost btn--xs" data-action="edit-keywords" title="Edit keywords"># Keywords</button>
+            </div>
+
+            <div class="bubble__meta">
+              <span>{{ e.model_name }}</span>
+              <span>&middot;</span>
+              <span>{{ e.processing_time|floatformat:2 }}s</span>
+              <span>&middot;</span>
+              <span>{{ e.timestamp|date:"Y-m-d H:i" }}</span>
+              {% if e.edited_by_user %}
+              <span class="badge badge--edited" title="Last edited {{ e.last_modified|date:'Y-m-d H:i' }}">Edited</span>
+              {% endif %}
+            </div>
+
+            <div class="bubble__keywords" data-keywords>
+              {% for k in e.keywords %}<span class="tag" data-keyword="{{ k }}">{{ k }}</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state">No messages yet — send the first one below.</div>
+      {% endfor %}
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="composer__inner">
+        <div class="composer__attachments" id="composer-attachments" aria-live="polite"></div>
+        <textarea id="prompt" placeholder="Message… (Enter to send, Shift+Enter for newline)"></textarea>
+        <div class="composer__actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="attach-btn"
+                  title="Attach a document" aria-label="Attach a document">📎 Attach</button>
+          <input type="file" id="file-input" hidden multiple
+                 accept=".pdf,.docx,.txt,.md,.markdown,.rst,.csv,.tsv,.json,.jsonl,.html,.htm,.xml,.py,.js,.ts,.jsx,.tsx,.java,.go,.rs,.c,.h,.cpp,.hpp,.cs,.rb,.php,.sql,.sh,.bash,.yaml,.yml,.toml,.ini,.cfg,.log,.css,.scss,.vue,.svelte">
+          <button class="btn btn--primary" type="submit">Send</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <aside class="metadata-panel">
+    <h3>Session</h3>
+    <dl>
+      <dt>Category</dt>
+      <dd>
+        <select id="session-category" class="session-category-select"
+                aria-label="Session category">
+          <option value="">—</option>
+          {% for c in categories %}
+          <option value="{{ c.slug }}" {% if session.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </dd>
+      <dt>Model</dt><dd>{{ session.ai_model }}</dd>
+      <dt>Created</dt><dd>{{ session.created_at|date:"Y-m-d H:i" }}</dd>
+      <dt>Updated</dt><dd id="session-updated">{{ session.updated_at|timesince }} ago</dd>
+      <dt>Entries</dt><dd>{{ entries|length }}</dd>
+    </dl>
+
+    <h3>Summary</h3>
+    <div id="session-summary">
+      <p id="session-summary-text"
+         style="font-size:.9rem;color:var(--text-muted);cursor:pointer">{{ session.summary|default:"No summary yet. Click to add." }}</p>
+      <textarea id="session-summary-input" class="bubble__editor-textarea"
+                style="min-height:60px;margin-bottom:.4rem" hidden>{{ session.summary }}</textarea>
+      <div id="session-summary-actions" hidden style="display:flex;gap:.4rem">
+        <button class="btn btn--primary btn--sm" id="session-summary-save">Save</button>
+        <button class="btn btn--ghost btn--sm" id="session-summary-cancel">Cancel</button>
+      </div>
+    </div>
+
+    <h3 style="margin-top:var(--space-lg)">Export</h3>
+    <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+      <a class="btn btn--outline btn--sm" href="/api/v1/sessions/{{ session.id }}/export/?fmt=json">JSON</a>
+      <a class="btn btn--outline btn--sm" href="/api/v1/sessions/{{ session.id }}/export/?fmt=md">Markdown</a>
+      <a class="btn btn--outline btn--sm" href="/api/v1/sessions/{{ session.id }}/export/?fmt=html">HTML</a>
+      <a class="btn btn--outline btn--sm" href="/api/v1/sessions/{{ session.id }}/export/?fmt=csv">CSV</a>
+      <a class="btn btn--outline btn--sm" href="/api/v1/sessions/{{ session.id }}/export/?fmt=pdf">PDF</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  "use strict";
+
+  const csrfMeta   = document.querySelector('meta[name="csrf-token"]');
+  const csrf       = csrfMeta ? csrfMeta.getAttribute("content") : "{{ csrf_token }}";
+  const shell      = document.querySelector(".session-shell");
+  const sessionId  = shell.dataset.sessionId;
+
+  const messagesEl  = document.getElementById("messages");
+  const promptEl    = document.getElementById("prompt");
+  const composer    = document.getElementById("composer");
+  const modelPicker = document.getElementById("model-picker");
+
+  /* ---------- generic API helper ---------- */
+  async function apiPatch(path, body) {
+    const r = await fetch(path, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrf,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.detail || data.error || ("HTTP " + r.status));
+    return data;
+  }
+
+  /* ============================================================
+     SESSION TITLE
+     ============================================================ */
+  const titleText   = document.getElementById("session-title-text");
+  const titleInput  = document.getElementById("session-title-input");
+  const titleEdit   = document.getElementById("session-title-edit");
+  const titleSave   = document.getElementById("session-title-save");
+  const titleCancel = document.getElementById("session-title-cancel");
+
+  function enterTitleEdit() {
+    titleInput.value = titleText.textContent.trim();
+    titleText.hidden = true;
+    titleEdit.hidden = true;
+    titleInput.hidden = false;
+    titleSave.hidden = false;
+    titleCancel.hidden = false;
+    titleInput.focus();
+    titleInput.select();
+  }
+
+  function exitTitleEdit() {
+    titleInput.hidden = true;
+    titleSave.hidden = true;
+    titleCancel.hidden = true;
+    titleText.hidden = false;
+    titleEdit.hidden = false;
+  }
+
+  async function saveTitle() {
+    const newTitle = titleInput.value.trim();
+    if (!newTitle) { exitTitleEdit(); return; }
+    if (newTitle === titleText.textContent.trim()) { exitTitleEdit(); return; }
+    titleSave.disabled = true;
+    try {
+      await apiPatch(`/api/v1/sessions/${sessionId}/`, { title: newTitle });
+      titleText.textContent = newTitle;
+      document.title = newTitle + " · TrustOpen Chat";
+      const item = document.querySelector(".session-item--active .session-item__title");
+      if (item) item.textContent = newTitle;
+      exitTitleEdit();
+    } catch (err) {
+      alert("Could not save title: " + err.message);
+    } finally {
+      titleSave.disabled = false;
+    }
+  }
+
+  titleEdit.addEventListener("click", enterTitleEdit);
+  titleText.addEventListener("click", enterTitleEdit);
+  titleSave.addEventListener("click", saveTitle);
+  titleCancel.addEventListener("click", exitTitleEdit);
+  titleInput.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") { ev.preventDefault(); saveTitle(); }
+    if (ev.key === "Escape") { ev.preventDefault(); exitTitleEdit(); }
+  });
+
+  /* ============================================================
+     SESSION CATEGORY
+     ============================================================ */
+  const categorySelect = document.getElementById("session-category");
+  categorySelect.addEventListener("change", async () => {
+    const slug = categorySelect.value;
+    try {
+      await apiPatch(`/api/v1/sessions/${sessionId}/`,
+                     { category_slug: slug || null });
+      categorySelect.classList.add("badge--flash");
+      setTimeout(() => categorySelect.classList.remove("badge--flash"), 1200);
+    } catch (err) {
+      alert("Could not save category: " + err.message);
+    }
+  });
+
+  /* ============================================================
+     SESSION SUMMARY
+     ============================================================ */
+  const summaryText    = document.getElementById("session-summary-text");
+  const summaryInput   = document.getElementById("session-summary-input");
+  const summaryActions = document.getElementById("session-summary-actions");
+  const summarySave    = document.getElementById("session-summary-save");
+  const summaryCancel  = document.getElementById("session-summary-cancel");
+
+  summaryText.addEventListener("click", () => {
+    summaryInput.value = summaryText.textContent.startsWith("No summary")
+      ? "" : summaryText.textContent;
+    summaryText.hidden = true;
+    summaryInput.hidden = false;
+    summaryActions.hidden = false;
+    summaryInput.focus();
+  });
+
+  function exitSummaryEdit() {
+    summaryInput.hidden = true;
+    summaryActions.hidden = true;
+    summaryText.hidden = false;
+  }
+
+  summarySave.addEventListener("click", async () => {
+    summarySave.disabled = true;
+    try {
+      const val = summaryInput.value.trim();
+      await apiPatch(`/api/v1/sessions/${sessionId}/`, { summary: val });
+      summaryText.textContent = val || "No summary yet. Click to add.";
+      exitSummaryEdit();
+    } catch (err) {
+      alert("Could not save summary: " + err.message);
+    } finally {
+      summarySave.disabled = false;
+    }
+  });
+  summaryCancel.addEventListener("click", exitSummaryEdit);
+
+  /* ============================================================
+     ENTRY: response edit / regenerate / keywords
+     ============================================================ */
+  function entryRow(el) { return el.closest("[data-entry-id]"); }
+
+  function showEditor(row) {
+    const src = row.querySelector(".bubble__source");
+    const content = row.querySelector(".bubble__content");
+    const editor = row.querySelector(".bubble__editor");
+    const ta = editor.querySelector("textarea");
+    ta.value = src ? src.textContent : (content ? content.textContent : "");
+    content.hidden = true;
+    editor.hidden = false;
+    ta.focus();
+  }
+
+  function hideEditor(row) {
+    const content = row.querySelector(".bubble__content");
+    const editor = row.querySelector(".bubble__editor");
+    editor.hidden = true;
+    content.hidden = false;
+  }
+
+  function renderInto(contentEl, text) {
+    contentEl.innerHTML = "";
+    delete contentEl.dataset.mdRendered;
+    if (window.TOChatMarkdown) {
+      TOChatMarkdown.render(contentEl, text, { highlight: true, copyButtons: true });
+    } else {
+      contentEl.textContent = text;
+    }
+    contentEl.dataset.mdRendered = "1";
+  }
+
+  function markEdited(row) {
+    const meta = row.querySelector(".bubble__meta");
+    if (meta && !meta.querySelector(".badge--edited")) {
+      const b = document.createElement("span");
+      b.className = "badge badge--edited";
+      b.textContent = "Edited";
+      meta.appendChild(b);
+    }
+  }
+
+  async function saveEdit(row) {
+    const entryId = row.dataset.entryId;
+    const ta = row.querySelector(".bubble__editor textarea");
+    const statusEl = row.querySelector(".bubble__editor-status");
+    const saveBtn = row.querySelector('[data-action="save-edit"]');
+
+    saveBtn.disabled = true;
+    statusEl.textContent = "Saving…";
+    statusEl.dataset.kind = "";
+
+    try {
+      const data = await apiPatch(`/api/v1/entries/${entryId}/`,
+                                  { response: ta.value });
+      const src = row.querySelector(".bubble__source");
+      if (src) src.textContent = data.response;
+      renderInto(row.querySelector(".bubble__content"), data.response);
+      markEdited(row);
+      statusEl.textContent = "Saved.";
+      statusEl.dataset.kind = "ok";
+      setTimeout(() => hideEditor(row), 400);
+    } catch (err) {
+      statusEl.textContent = "Error: " + err.message;
+      statusEl.dataset.kind = "error";
+    } finally {
+      saveBtn.disabled = false;
+    }
+  }
+
+  /* ---- keyword editing ---- */
+  function openKeywordEditor(row) {
+    const wrap = row.querySelector("[data-keywords]");
+    if (wrap.dataset.editing === "1") return;
+    wrap.dataset.editing = "1";
+
+    const current = Array.from(wrap.querySelectorAll("[data-keyword]"))
+      .map(el => el.getAttribute("data-keyword"));
+
+    function paint(list) {
+      wrap.innerHTML = "";
+      list.forEach((k, i) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.innerHTML = k + `<button class="keyword-chip-remove" data-i="${i}" aria-label="Remove">×</button>`;
+        wrap.appendChild(tag);
+      });
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "add keyword…";
+      input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          const v = input.value.trim();
+          if (v && !list.includes(v)) list.push(v);
+          input.value = "";
+          paint(list);
+        }
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          closeEditor();
+        }
+      });
+      wrap.appendChild(input);
+      wrap.querySelectorAll(".keyword-chip-remove").forEach(btn => {
+        btn.onclick = () => {
+          list.splice(parseInt(btn.dataset.i, 10), 1);
+          paint(list);
+        };
+      });
+
+      // Controls
+      if (!wrap.querySelector(".keyword-actions")) {
+        const actions = document.createElement("div");
+        actions.className = "keyword-actions";
+        actions.style.cssText = "display:flex;gap:.4rem;margin-top:.4rem;width:100%";
+        actions.innerHTML =
+          '<button class="btn btn--primary btn--xs" data-kw="save">Save</button>' +
+          '<button class="btn btn--ghost btn--xs" data-kw="cancel">Cancel</button>';
+        wrap.appendChild(actions);
+        actions.querySelector('[data-kw="save"]').onclick = () => saveKeywords(row, list);
+        actions.querySelector('[data-kw="cancel"]').onclick = () => closeEditor();
+      }
+    }
+
+    function closeEditor() {
+      delete wrap.dataset.editing;
+      // Re-render the read-only view
+      wrap.innerHTML = "";
+      current.forEach(k => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.setAttribute("data-keyword", k);
+        tag.textContent = k;
+        wrap.appendChild(tag);
+      });
+    }
+
+    paint(current.slice());
+  }
+
+  async function saveKeywords(row, list) {
+    const entryId = row.dataset.entryId;
+    try {
+      const data = await apiPatch(`/api/v1/entries/${entryId}/`, { keywords: list });
+      const wrap = row.querySelector("[data-keywords]");
+      wrap.innerHTML = "";
+      (data.keywords || []).forEach(k => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.setAttribute("data-keyword", k);
+        tag.textContent = k;
+        wrap.appendChild(tag);
+      });
+      delete wrap.dataset.editing;
+      markEdited(row);
+    } catch (err) {
+      alert("Could not save keywords: " + err.message);
+    }
+  }
+
+  /* ---- delegation for entry buttons ---- */
+  messagesEl.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-action]");
+    if (!btn) return;
+    const row = entryRow(btn);
+    if (!row) return;
+    const action = btn.dataset.action;
+
+    if (action === "edit-response")     showEditor(row);
+    else if (action === "cancel-edit")  hideEditor(row);
+    else if (action === "save-edit")    saveEdit(row);
+    else if (action === "edit-keywords") openKeywordEditor(row);
+    else if (action === "regenerate") {
+      if (!window.confirm("Regenerate this response? The current text will be replaced (the original is preserved in the audit log)."))
+        return;
+      const bubble = row.querySelector(".bubble");
+      const content = row.querySelector(".bubble__content");
+      content.innerHTML = '<em>Regenerating…</em>';
+      bubble.classList.add("bubble--streaming");
+      currentStreams.set(row.dataset.entryId,
+        TOChatMarkdown.createStreamRenderer(content));
+      // Clear existing content BEFORE the stream starts writing into it
+      content.innerHTML = "";
+      socket.send(JSON.stringify({
+        action: "regenerate",
+        entry_id: row.dataset.entryId,
+        model: modelPicker.value,
+      }));
+    }
+  });
+
+  /* ============================================================
+     COMPOSER + WEBSOCKET
+     ============================================================ */
+  let socket = null;
+  const currentStreams = new Map();   // entry_id -> stream renderer
+
+  function escapeHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+  function fmtSize(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+    return (b / 1048576).toFixed(1) + " MB";
+  }
+
+  function appendBubble(kind, text, entryId) {
+    const row = document.createElement("div");
+    row.className = "message-row" + (kind === "user" ? " message-row--user" : "");
+    if (entryId) row.dataset.entryId = entryId;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.setAttribute("data-bubble", "");
+    const content = document.createElement("div");
+    content.className = "bubble__content";
+    if (kind === "user") {
+      content.style.whiteSpace = "pre-wrap";
+      content.textContent = text;
+    }
+    bubble.appendChild(content);
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return { row, bubble, content };
+  }
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(proto + "://" + location.host + "/ws/chat/");
+    socket.addEventListener("message", (e) => {
+      const m = JSON.parse(e.data);
+
+      if (m.type === "stream_start") {
+        const b = appendBubble("assistant", "", m.entry_id);
+        b.bubble.classList.add("bubble--streaming");
+        currentStreams.set(m.entry_id, TOChatMarkdown.createStreamRenderer(b.content));
+      } else if (m.type === "regenerate_start") {
+        // bubble already created client-side; nothing to do
+      } else if (m.type === "stream_chunk") {
+        const stream = currentStreams.get(m.entry_id);
+        if (stream) stream.append(m.delta);
+      } else if (m.type === "stream_end") {
+        const stream = currentStreams.get(m.entry_id);
+        if (stream) {
+          stream.finalize();
+          currentStreams.delete(m.entry_id);
+        }
+        const row = messagesEl.querySelector(`[data-entry-id="${m.entry_id}"]`);
+        if (row) {
+          row.querySelector(".bubble").classList.remove("bubble--streaming");
+          // For regenerated entries, mark as edited
+          markEdited(row);
+        }
+      } else if (m.type === "error") {
+        const active = Array.from(currentStreams.values())[0];
+        if (active) { active.finalize(); }
+        currentStreams.clear();
+        const b = appendBubble("assistant", "⚠ " + m.message);
+        b.bubble.classList.remove("bubble--streaming");
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+
+  /* ---------- attachments ---------- */
+  let pendingAttachments = [];
+  const attachBtn   = document.getElementById("attach-btn");
+  const fileInput   = document.getElementById("file-input");
+  const attachStrip = document.getElementById("composer-attachments");
+
+  function renderAttachments() {
+    attachStrip.innerHTML = "";
+    pendingAttachments.forEach((att, i) => {
+      const chip = document.createElement("div");
+      chip.className = "attachment-chip attachment-chip--" + att.status;
+      const label = att.status === "uploading" ? "Uploading…"
+                  : att.status === "error"     ? (att.error || "Failed")
+                  : fmtSize(att.size) + (att.chars ? " · " + att.chars + " chars" : "");
+      chip.innerHTML =
+        '<span class="attachment-chip__name">' + escapeHtml(att.name) + '</span>' +
+        '<span class="attachment-chip__meta">' + escapeHtml(label) + '</span>' +
+        '<button type="button" class="attachment-chip__remove" aria-label="Remove" data-i="' + i + '">×</button>';
+      attachStrip.appendChild(chip);
+    });
+    attachStrip.querySelectorAll(".attachment-chip__remove").forEach(b => {
+      b.onclick = () => { pendingAttachments.splice(+b.dataset.i, 1); renderAttachments(); };
+    });
+  }
+
+  attachBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const files = Array.from(fileInput.files || []);
+    for (const file of files) {
+      const rec = { name: file.name, size: file.size, status: "uploading" };
+      pendingAttachments.push(rec); renderAttachments();
+      const fd = new FormData(); fd.append("file", file);
+      try {
+        const r = await fetch("{% url 'attachment-upload' %}", {
+          method: "POST", headers: { "X-CSRFToken": csrf }, body: fd,
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || ("Upload failed (" + r.status + ")"));
+        rec.id = data.id; rec.chars = data.chars;
+        rec.status = data.status === "ready" ? "ready" : "error";
+        rec.error = data.error || "";
+      } catch (err) {
+        rec.status = "error"; rec.error = err.message || "Upload failed";
+      }
+      renderAttachments();
+    }
+    fileInput.value = "";
+  });
+
+  /* ---------- send ---------- */
+  composer.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = promptEl.value.trim();
+    const ready = pendingAttachments.filter(a => a.status === "ready");
+    if (!text && !ready.length) return;
+    if (pendingAttachments.some(a => a.status === "uploading")) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+
+    const empty = messagesEl.querySelector(".empty-state");
+    if (empty) empty.remove();
+
+    const displayText = text || "(attached documents)";
+    const ub = appendBubble("user", displayText);
+    if (ready.length) {
+      const chips = document.createElement("div");
+      chips.className = "bubble__attachments";
+      ready.forEach(a => {
+        const chip = document.createElement("a");
+        chip.className = "attachment-chip attachment-chip--small";
+        chip.href = "/api/v1/attachments/" + a.id + "/";
+        chip.target = "_blank"; chip.rel = "noopener noreferrer";
+        chip.innerHTML = '<span class="attachment-chip__name">' + escapeHtml(a.name) + '</span>';
+        chips.appendChild(chip);
+      });
+      ub.bubble.appendChild(chips);
+    }
+
+    promptEl.value = "";
+    socket.send(JSON.stringify({
+      action: "send_message",
+      session_id: sessionId,
+      prompt: displayText,
+      model: modelPicker.value,
+      attachment_ids: ready.map(a => a.id),
+    }));
+    pendingAttachments = []; renderAttachments();
+  });
+
+  promptEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); composer.requestSubmit(); }
+  });
+
+  /* ---------- hydrate past messages ---------- */
+  function hydratePastMessages() {
+    if (!window.TOChatMarkdown) return;
+    document.querySelectorAll(".bubble__source").forEach((src) => {
+      const bubble = src.closest(".bubble");
+      const content = bubble && bubble.querySelector(".bubble__content");
+      if (!content || content.dataset.mdRendered) return;
+      TOChatMarkdown.render(content, src.textContent || "",
+                            { highlight: true, copyButtons: true });
+      content.dataset.mdRendered = "1";
+    });
+  }
+  hydratePastMessages();
+
+  connect();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ program.name }} — Program Editor{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb">
+    <a href="{% url 'education-programs-dashboard' %}">Programs</a> ›
+    {{ program.name }}
+  </nav>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg);flex-wrap:wrap;gap:1rem">
+    <div>
+      <p class="edu-kicker">{{ program.get_kind_display }} · {{ program.get_state_display }}</p>
+      <h1 style="margin:0">{{ program.name }}</h1>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn--outline btn--sm" id="btn-ai-design">✨ AI program design</button>
+      <button class="btn btn--primary btn--sm" id="btn-deploy-program">🚀 Deploy program</button>
+    </div>
+  </div>
+
+  <div id="ai-panel" style="display:none;padding:var(--space-md);background:var(--surface-alt);border-left:4px solid var(--accent);border-radius:var(--radius);margin-bottom:var(--space-lg)">
+    <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
+      <strong>AI Output</strong>
+      <button class="btn btn--ghost btn--sm" id="ai-close">✕</button>
+    </div>
+    <div id="ai-output" class="bubble__content"><em>…</em></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-xl)">
+    <section>
+      <h2>Program learning outcomes</h2>
+      <button class="btn btn--outline btn--sm" id="add-plo" style="margin-bottom:var(--space-sm)">+ Add PLO</button>
+      <ul id="plo-list" style="list-style:none;padding:0">
+        {% for o in outcomes %}
+        <li style="padding:var(--space-sm);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.25rem">
+          <strong>{{ o.code }}</strong>: {{ o.description }}
+        </li>
+        {% empty %}
+        <li class="empty-state">No PLOs yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Course sequence</h2>
+      <button class="btn btn--outline btn--sm" id="add-course-btn" style="margin-bottom:var(--space-sm)">+ Add course</button>
+      <ul style="list-style:none;padding:0">
+        {% for pc in program_courses %}
+        <li style="padding:var(--space-sm);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.25rem">
+          <strong>#{{ pc.sequence }}</strong>
+          {% if pc.draft_course %}{{ pc.draft_course.code }} — {{ pc.draft_course.title }}
+          {% else %}{{ pc.external_code }}{% endif %}
+          {% if pc.term_hint %}<em>({{ pc.term_hint }})</em>{% endif %}
+          <div style="font-size:.8rem;color:var(--text-subtle)">
+            Outcomes: {{ pc.outcome_links.all|length }}
+          </div>
+        </li>
+        {% empty %}
+        <li class="empty-state">No courses yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const PROGRAM_ID = "{{ program.id }}";
+const PROGRAM_SLUG = "{{ program.slug }}";
+const CSRF = "{{ csrf_token }}";
+const WS_URL = (location.protocol === "https:" ? "wss" : "ws")
+             + "://" + location.host + "/ws/education/";
+
+async function post(url, body) {
+  const r = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {"Content-Type": "application/json", "X-CSRFToken": CSRF},
+    body: JSON.stringify(body || {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+document.getElementById("add-plo").onclick = async () => {
+  const desc = prompt("PLO description:");
+  if (!desc) return;
+  await post(`/programs-dev/${PROGRAM_SLUG}/outcomes/add/`, { description: desc });
+  location.reload();
+};
+
+document.getElementById("add-course-btn").onclick = async () => {
+  const code = prompt("Course code (must match an existing draft course or a deployed one):");
+  if (!code) return;
+  await post(`/programs-dev/${PROGRAM_SLUG}/courses/add/`,
+             { external_code: code });
+  location.reload();
+};
+
+document.getElementById("btn-ai-design").onclick = () => {
+  const panel = document.getElementById("ai-panel");
+  const output = document.getElementById("ai-output");
+  panel.style.display = "block";
+  output.innerHTML = "<em>Designing…</em>";
+
+  const ws = new WebSocket(WS_URL);
+  let buf = "";
+  ws.onopen = () => ws.send(JSON.stringify({
+    action: "ai_assist",
+    assist: "program_design",
+    model: "llama3",
+    extra: `Program: ${PROGRAM_SLUG}\nName: {{ program.name|escapejs }}`,
+  }));
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.type === "start") { buf = ""; output.innerHTML = ""; }
+    else if (m.type === "chunk") { buf += m.delta; output.textContent = buf; }
+    else if (m.type === "end") ws.close();
+    else if (m.type === "error") { output.textContent = "⚠ " + m.message; ws.close(); }
+  };
+};
+
+document.getElementById("btn-deploy-program").onclick = async () => {
+  if (!confirm("Deploy this program?")) return;
+  try {
+    const res = await post(`/programs-dev/${PROGRAM_SLUG}/deploy/`, {});
+    alert("Deployed to: " + res.report.program_path);
+    location.reload();
+  } catch (e) { alert("Deploy failed: " + e.message); }
+};
+
+document.getElementById("ai-close").onclick = () => {
+  document.getElementById("ai-panel").style.display = "none";
+};
+</script>
+{% endblock %}

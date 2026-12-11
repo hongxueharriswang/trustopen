@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Your zones · TrustOpen{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Platform</p>
+    <h1>Your zones</h1>
+    <p class="section__lead">
+      Every TrustOpen zone. Set one as your default landing zone after
+      login — you can switch at any time.
+    </p>
+  </div>
+
+  <div class="root-zone-grid">
+    {% for zone in zones %}
+    {% if zone.slug != 'root' %}
+    <article class="root-zone-card {% if zone.can_enter %}is-available{% endif %} {% if zone.is_home %}is-home{% endif %}">
+      <header class="root-zone-card__head">
+        <span class="root-zone-card__slug">{{ zone.slug }}</span>
+        {% if zone.is_home %}
+        <span class="badge badge--accent">Default</span>
+        {% elif zone.current_role %}
+        <span class="badge">{{ zone.current_role }}</span>
+        {% endif %}
+      </header>
+      <h3 class="root-zone-card__title">{{ zone.label }}</h3>
+      <p class="root-zone-card__tagline">{{ zone.tagline }}</p>
+      <footer class="root-zone-card__foot" style="flex-wrap:wrap;gap:.35rem">
+        {% if zone.can_enter %}
+          <a class="btn btn--primary btn--sm" href="{{ zone.url }}">Open</a>
+          {% if not zone.is_home %}
+          <form method="post" action="{% url 'root-set-home-zone' %}"
+                style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="zone" value="{{ zone.slug }}">
+            <button class="btn btn--ghost btn--sm" type="submit">
+              Set as default
+            </button>
+          </form>
+          {% endif %}
+        {% else %}
+          <a class="btn btn--outline btn--sm" href="{% url 'root-roles' %}">
+            Request a role →
+          </a>
+        {% endif %}
+      </footer>
+    </article>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .root-zone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+  .root-zone-card {
+    display: flex; flex-direction: column;
+    padding: var(--space-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .root-zone-card.is-available {
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  }
+  .root-zone-card.is-home {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+  .root-zone-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .root-zone-card__head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--space-sm);
+  }
+  .root-zone-card__slug {
+    font-family: var(--font-mono);
+    font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .root-zone-card__title { font-size: var(--step-1); margin: 0 0 .35rem; }
+  .root-zone-card__tagline {
+    font-size: .9rem; color: var(--text-muted);
+    margin: 0 0 var(--space-md); flex: 1;
+  }
+  .root-zone-card__foot {
+    display: flex; align-items: center;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--border);
+  }
+</style>
+{% endblock %}

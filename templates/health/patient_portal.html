@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}My Health · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="portal-header">
+    <div>
+      <p class="section__eyebrow">Your health home</p>
+      <h1 class="section__title">{{ user.display_name }}</h1>
+      {% if profile.preferred_name or profile.pronouns %}
+      <p class="card__meta">
+        {% if profile.preferred_name %}Prefers <strong>{{ profile.preferred_name }}</strong>{% endif %}
+        {% if profile.pronouns %} · {{ profile.pronouns }}{% endif %}
+      </p>
+      {% endif %}
+    </div>
+    <div class="vitals-strip">
+      {% if profile.blood_type %}
+      <div class="vital"><span class="vital__label">Blood</span><span class="vital__value">{{ profile.blood_type }}</span></div>
+      {% endif %}
+      {% if profile.bmi %}
+      <div class="vital"><span class="vital__label">BMI</span><span class="vital__value">{{ profile.bmi }}</span></div>
+      {% endif %}
+      {% if profile.height_cm %}
+      <div class="vital"><span class="vital__label">Height</span><span class="vital__value">{{ profile.height_cm }}<small>cm</small></span></div>
+      {% endif %}
+      {% if profile.weight_kg %}
+      <div class="vital"><span class="vital__label">Weight</span><span class="vital__value">{{ profile.weight_kg }}<small>kg</small></span></div>
+      {% endif %}
+    </div>
+    <a class="btn btn--outline btn--sm" href="{% url 'health-profile-edit' %}">Edit profile</a>
+  </div>
+
+  {% if profile.allergies_summary %}
+  <div class="health-alert health-alert--red" style="margin-top:var(--space-md)">
+    <strong>Known allergies:</strong> {{ profile.allergies_summary|join:", " }}
+  </div>
+  {% endif %}
+
+  <div class="portal-grid">
+    <section class="portal-card">
+      <header class="portal-card__head">
+        <h2>Health Records</h2>
+        <a class="btn btn--ghost btn--sm" href="{% url 'health-record-create' %}">+ Add</a>
+      </header>
+      {% if records %}
+      <ul class="portal-list">
+        {% for r in records %}
+        <li>
+          <div>
+            <strong>{{ r.title }}</strong>
+            <span class="portal-list__meta">{{ r.get_kind_display }} · {{ r.recorded_on }}</span>
+          </div>
+          {% include "health/partials/privacy_chip.html" with visibility=r.visibility %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No records yet.</p>{% endif %}
+    </section>
+
+    <section class="portal-card">
+      <header class="portal-card__head">
+        <h2>Medications</h2>
+        <a class="btn btn--ghost btn--sm" href="{% url 'health-medication-create' %}">+ Add</a>
+      </header>
+      {% if meds %}
+      <ul class="portal-list">
+        {% for m in meds %}
+        <li>
+          <div>
+            <strong>{{ m.name }}</strong>
+            <span class="portal-list__meta">{{ m.dose }} · {{ m.frequency }}</span>
+          </div>
+          {% include "health/partials/privacy_chip.html" with visibility=m.visibility %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No medications yet.</p>{% endif %}
+    </section>
+
+    <section class="portal-card">
+      <header class="portal-card__head"><h2>Chronic Conditions</h2></header>
+      {% if chronic %}
+      <ul class="portal-list">
+        {% for c in chronic %}
+        <li>
+          <div>
+            <strong>{{ c.get_kind_display }}</strong>
+            {% if c.label %}<span class="portal-list__meta">{{ c.label }}</span>{% endif %}
+          </div>
+          {% include "health/partials/privacy_chip.html" with visibility=c.visibility %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No conditions recorded.</p>{% endif %}
+    </section>
+
+    <section class="portal-card">
+      <header class="portal-card__head"><h2>Caregivers</h2></header>
+      {% if caregivers %}
+      <ul class="portal-list">
+        {% for c in caregivers %}
+        <li>
+          <div>
+            <strong>{{ c.caregiver.display_name }}</strong>
+            <span class="portal-list__meta">{{ c.relationship|default:"Caregiver" }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No caregivers linked.</p>{% endif %}
+    </section>
+
+    <section class="portal-card">
+      <header class="portal-card__head">
+        <h2>Consent &amp; Sharing</h2>
+        <a class="btn btn--ghost btn--sm" href="{% url 'health-consent-list' %}">Manage</a>
+      </header>
+      {% if consents %}
+      <ul class="portal-list">
+        {% for c in consents %}
+        <li><div>
+          <strong>{{ c.grantee.display_name }}</strong>
+          <span class="portal-list__meta">{{ c.get_scope_display }}</span>
+        </div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No active consents.</p>{% endif %}
+    </section>
+
+    <section class="portal-card">
+      <header class="portal-card__head"><h2>Recent Access</h2></header>
+      {% if access_log %}
+      <ul class="portal-list">
+        {% for a in access_log %}
+        <li>
+          <div>
+            <strong>{{ a.accessed_by.display_name|default:"System" }}</strong>
+            <span class="portal-list__meta">{{ a.get_access_kind_display }} · {{ a.record_type }} · {{ a.created_at|timesince }} ago</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No access logged yet.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

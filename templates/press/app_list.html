@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+
+<section class="press-section-head">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Press</a> › {{ label }}</nav>
+    <h1 class="press-section-title">{{ label }}</h1>
+  </div>
+</section>
+
+<div class="container" style="padding-block:var(--space-lg) var(--space-2xl)">
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search title or abstract…" style="flex:1">
+    <button class="btn btn--primary btn--sm" type="submit">Search</button>
+    {% if user.is_authenticated %}
+    <a class="btn btn--outline btn--sm" href="{% url 'press-publication-create' kind_slug %}" style="margin-left:auto">+ New</a>
+    {% endif %}
+  </form>
+
+  <div class="press-feed">
+    {% for p in publications %}
+    <article class="press-feed__item">
+      <a href="{% url 'press-publication-detail' p.slug %}" class="press-feed__link">
+        <p class="press-feed__kicker">
+          {% if p.journal %}{{ p.journal.name }}{% elif p.conference %}{{ p.conference.name }}{% endif %}
+        </p>
+        <h3 class="press-feed__headline">{{ p.title }}</h3>
+        {% if p.abstract %}<p class="press-feed__lede">{{ p.abstract|truncatechars:240 }}</p>{% endif %}
+        <div class="press-feed__byline">
+          {% with authors=p.authors|slice:":2" %}
+            {% for a in authors %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            {% if p.authors|length > 2 %} et al.{% endif %}
+          {% endwith %}
+          {% if p.publication_date %} · {{ p.publication_date|date:"M j, Y" }}{% endif %}
+        </div>
+        <div class="press-feed__chips">{% include "press/partials/trust_chips.html" with pub=p %}</div>
+      </a>
+    </article>
+    {% empty %}
+    <p class="empty-state">No publications yet.{% if user.is_authenticated %} <a href="{% url 'press-publication-create' kind_slug %}">Publish the first one.</a>{% endif %}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

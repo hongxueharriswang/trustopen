@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}New {{ label }} · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:900px">
+  <nav class="breadcrumb"><a href="/">Press</a> › <a href="/{{ kind_slug }}/">{{ label }}</a> › New</nav>
+  <h1 class="section__title">New {{ label|lower }}</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Title</label><input name="title" required maxlength="500"></div>
+    <div class="form-field"><label>Subtitle (optional)</label><input name="subtitle"></div>
+    <div class="form-field"><label>Abstract / Summary</label><textarea name="abstract" rows="4"></textarea></div>
+    <div class="form-field"><label>Body (Markdown)</label><textarea name="body" rows="15" placeholder="Full text. Markdown supported."></textarea></div>
+    <div class="form-field"><label>Co-authors (comma-separated)</label><input name="co_authors" placeholder="Jane Doe, John Smith"></div>
+
+    {% if journals or conferences %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      {% if journals %}
+      <div class="form-field"><label>Journal (optional)</label>
+        <select name="journal">
+          <option value="">—</option>
+          {% for j in journals %}<option value="{{ j.id }}">{{ j.name }}</option>{% endfor %}
+        </select></div>
+      {% endif %}
+      {% if conferences %}
+      <div class="form-field"><label>Conference (optional)</label>
+        <select name="conference">
+          <option value="">—</option>
+          {% for c in conferences %}<option value="{{ c.id }}">{{ c.name }} ({{ c.year }})</option>{% endfor %}
+        </select></div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label>Language</label>
+        <select name="language">
+          <option value="en">English</option>
+          <option value="fr">French</option>
+          <option value="es">Spanish</option>
+          <option value="de">German</option>
+          <option value="pt">Portuguese</option>
+          <option value="zh">Chinese</option>
+          <option value="ar">Arabic</option>
+        </select></div>
+      <div class="form-field"><label>License</label>
+        <select name="license">
+          <option value="CC-BY-4.0">CC BY 4.0</option>
+          <option value="CC-BY-SA-4.0">CC BY-SA 4.0</option>
+          <option value="CC-BY-NC-4.0">CC BY-NC 4.0</option>
+          <option value="CC0-1.0">CC0</option>
+          <option value="all-rights-reserved">All Rights Reserved</option>
+        </select></div>
+    </div>
+
+    <div class="form-field"><label>Keywords (comma-separated)</label><input name="keywords"></div>
+
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="is_ai_assisted" name="is_ai_assisted" style="width:auto">
+      <label for="is_ai_assisted" style="margin:0">AI was used in authoring this work</label>
+    </div>
+    <div class="form-field"><label>If yes, describe how AI was used (required by our disclosure policy)</label>
+      <textarea name="ai_disclosure" rows="3" placeholder="e.g. Used Claude to suggest structural edits; all content reviewed and rewritten by author."></textarea></div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save draft</button>
+      <a class="btn btn--ghost" href="/{{ kind_slug }}/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

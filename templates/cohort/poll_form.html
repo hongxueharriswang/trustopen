@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}New poll · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New poll</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Question</label><input name="question" required maxlength="400"></div>
+    <div class="form-field"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+    <div class="form-field"><label>Kind</label>
+      <select name="kind">
+        <option value="single">Single choice</option>
+        <option value="multiple">Multiple choice</option>
+        <option value="ranked">Ranked choice</option>
+        <option value="rating">Rating scale</option>
+        <option value="approval">Approval voting</option>
+      </select></div>
+    <div class="form-field"><label>Options (one per line)</label>
+      <textarea name="options" rows="5" required placeholder="Option A&#10;Option B&#10;Option C"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create poll</button>
+      <a class="btn btn--ghost" href="{% url 'cohort-polls' cohort.slug %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

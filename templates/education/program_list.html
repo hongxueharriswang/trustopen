@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Programs · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="edu-section-head">
+    <p class="edu-kicker">Programs</p>
+    <h1>Academic programs</h1>
+  </div>
+  <ul class="edu-list">
+    {% for p in programs %}
+    <li>
+      <div>
+        <a href="{% url 'education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
+        <p class="edu-list__meta">{{ p.get_kind_display }} · {{ p.institution.name }}{% if p.director %} · Directed by {{ p.director.display_name }}{% endif %}</p>
+      </div>
+    </li>
+    {% empty %}
+    <li class="empty-state">No programs yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

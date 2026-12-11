@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Analytics · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Society</a> › Analytics</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Civic analytics</h1>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="stat"><p class="stat__value">{{ total_proposals }}</p><p class="stat__label">Proposals</p></div>
+    <div class="stat"><p class="stat__value">{{ total_arguments }}</p><p class="stat__label">Arguments</p></div>
+    <div class="stat"><p class="stat__value">{{ total_evidence }}</p><p class="stat__label">Evidence</p></div>
+    <div class="stat"><p class="stat__value">{{ total_disputes }}</p><p class="stat__label">Disputes</p></div>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Proposals by application</h2>
+  <ul class="card-list">
+    {% for row in proposals_by_kind %}
+    <li class="card">
+      <strong>{{ row.kind|capfirst }}</strong>
+      <span style="float:right">{{ row.n }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2 style="margin-top:var(--space-xl)">Top contributors</h2>
+  <ul class="member-list">
+    {% for c in top_contributors %}
+    <li class="member">
+      <strong>{{ c.user.display_name }}</strong>
+      <span class="muted">{{ c.n }} argument{{ c.n|pluralize }}</span>
+    </li>
+    {% empty %}
+    <li class="empty-state">No arguments yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

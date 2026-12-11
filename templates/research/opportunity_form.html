@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}New opportunity · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/opportunities/">Opportunities</a> › New</nav>
+  <h1 class="section__title">New research opportunity</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        <option value="gap">Research Gap</option>
+        <option value="emerging_topic">Emerging Topic</option>
+        <option value="societal">Societal Challenge</option>
+        <option value="conflict">Conflicting Findings</option>
+        <option value="interdisciplinary">Interdisciplinary Opportunity</option>
+      </select>
+    </div>
+    <div class="form-field"><label for="title">Title</label><input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="body">Description</label>
+      <textarea id="body" name="body" rows="8" placeholder="Markdown supported"></textarea></div>
+    <div class="form-field"><label for="discipline">Discipline</label>
+      <select id="discipline" name="discipline">
+        <option value="">—</option>
+        {% for d in disciplines %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create</button>
+      <a class="btn btn--ghost" href="/opportunities/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

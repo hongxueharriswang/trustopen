@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Wellness · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Wellness</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Wellness</h1>
+    <p class="section__lead">Track nutrition, activity, sleep, stress, mood, and substance use — private by default.</p>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'health-wellness-create' %}">+ Log entry</a></p>
+
+  <div class="stats" style="margin-top:var(--space-lg);grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    {% for kind in "fitness,nutrition,sleep,stress,mood"|split_by_comma_str %}
+    {% endfor %}
+    {% if goals %}
+    <div class="stat"><p class="stat__value">{{ goals|length }}</p><p class="stat__label">Goals</p></div>
+    {% endif %}
+    <div class="stat"><p class="stat__value">{{ entries|length }}</p><p class="stat__label">Recent entries</p></div>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Recent entries</h2>
+  {% if entries %}
+  <ul class="portal-list">
+    {% for e in entries %}
+    <li>
+      <div>
+        <strong>{{ e.get_kind_display }}</strong>
+        <span class="portal-list__meta">{{ e.occurred_on }}{% if e.value %} · {{ e.value }} {{ e.unit }}{% endif %}</span>
+      </div>
+      {% include "health/partials/privacy_chip.html" with visibility=e.visibility %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No wellness entries yet.</p>{% endif %}
+</div>
+{% endblock %}

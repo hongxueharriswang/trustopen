@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Events · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="{% url 'cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Events</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Events</h1>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort-event-create' cohort.slug %}">+ New event</a></p>
+
+  <h2 style="margin-top:var(--space-xl)">Upcoming</h2>
+  <div class="event-grid">
+    {% for e in upcoming %}
+    <article class="event-card">
+      <p class="press-feed__kicker">{{ e.get_kind_display }}</p>
+      <h3 class="event-card__title">{{ e.title }}</h3>
+      <p class="event-card__when">{{ e.starts_at|date:"l, F j · H:i" }}</p>
+      {% if e.location %}<p class="muted">{{ e.location }}</p>{% endif %}
+      {% if e.description %}<p style="font-size:.9rem">{{ e.description|truncatechars:140 }}</p>{% endif %}
+      <p class="muted">{{ e.attendance.count }} attending</p>
+    </article>
+    {% empty %}
+    <p class="empty-state">No upcoming events. <a href="{% url 'cohort-event-create' cohort.slug %}">Plan one →</a></p>
+    {% endfor %}
+  </div>
+
+  {% if past %}
+  <h2 style="margin-top:var(--space-xl)">Past events</h2>
+  <ul class="review-list">
+    {% for e in past %}
+    <li class="review-item">
+      <div>
+        <strong>{{ e.title }}</strong>
+        <p class="muted">{{ e.starts_at|date:"M j, Y" }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

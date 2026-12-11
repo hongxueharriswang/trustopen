@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New review · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New peer review</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="target_type">Target type</label>
+      <select id="target_type" name="target_type">
+        <option value="publication">Publication</option>
+        <option value="proposal">Proposal</option>
+      </select></div>
+    <div class="form-field"><label for="target_id">Target UUID</label><input id="target_id" name="target_id" required></div>
+    <fieldset class="form-fieldset">
+      <legend>Scorecard (1–5)</legend>
+      <div class="form-field"><label for="c_novelty">Novelty</label><input id="c_novelty" name="c_novelty" type="number" min="1" max="5" value="3"></div>
+      <div class="form-field"><label for="c_rigour">Methodological rigour</label><input id="c_rigour" name="c_rigour" type="number" min="1" max="5" value="3"></div>
+      <div class="form-field"><label for="c_reproducibility">Reproducibility</label><input id="c_reproducibility" name="c_reproducibility" type="number" min="1" max="5" value="3"></div>
+      <div class="form-field"><label for="c_significance">Significance</label><input id="c_significance" name="c_significance" type="number" min="1" max="5" value="3"></div>
+      <div class="form-field"><label for="c_impact">Impact</label><input id="c_impact" name="c_impact" type="number" min="1" max="5" value="3"></div>
+    </fieldset>
+    <div class="form-field"><label for="body">Review text</label><textarea id="body" name="body" rows="8"></textarea></div>
+    <div class="form-field"><label for="recommendation">Recommendation</label>
+      <select id="recommendation" name="recommendation">
+        <option value="">—</option>
+        <option value="accept">Accept</option>
+        <option value="minor">Minor Revision</option>
+        <option value="major">Major Revision</option>
+        <option value="reject">Reject</option>
+      </select></div>
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="complete" name="complete" style="width:auto">
+      <label for="complete" style="margin:0">Mark as complete</label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save review</button>
+      <a class="btn btn--ghost" href="/review/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
