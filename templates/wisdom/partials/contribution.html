@@ -35,7 +35,7 @@
   row.querySelectorAll("[data-vote]").forEach(btn => {
     btn.addEventListener("click", async () => {
       const value = parseInt(btn.dataset.vote, 10);
-      const r = await fetch("/api/v1/votes/", {
+      const r = await fetch("/wisdom/api/v1/votes/", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
         body: JSON.stringify({ contribution: "{{ c.id }}", value }),
@@ -45,7 +45,7 @@
   });
   const acceptBtn = row.querySelector("[data-accept]");
   if (acceptBtn) acceptBtn.addEventListener("click", async () => {
-    const r = await fetch("/api/v1/contributions/{{ c.id }}/accept/", {
+    const r = await fetch("/wisdom/api/v1/contributions/{{ c.id }}/accept/", {
       method: "POST", headers: { "X-CSRFToken": csrf },
     });
     if (r.ok) location.reload();

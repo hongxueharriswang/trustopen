@@ -146,8 +146,8 @@
 
   <main class="lesson-editor">
     <nav class="breadcrumb" style="margin:0">
-      <a href="{% url 'education-authoring-dashboard' %}">Authoring</a> ›
-      <a href="{% url 'education-authoring-edit' course.slug %}">{{ course.code }}</a> ›
+      <a href="{% url 'education:education-authoring-dashboard' %}">Authoring</a> ›
+      <a href="{% url 'education:education-authoring-edit' course.slug %}">{{ course.code }}</a> ›
       M{{ module.number }} · U{{ unit.number }} · Lesson {{ lesson.number }}
     </nav>
 

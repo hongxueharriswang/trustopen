@@ -8,7 +8,7 @@
   </div>
   <div class="cohort-tiles">
     {% for m in memberships %}
-    <a href="{% url 'cohort-detail' m.cohort.slug %}" class="cohort-tile"
+    <a href="{% url 'cohort:cohort-detail' m.cohort.slug %}" class="cohort-tile"
        style="--tile-color: {{ m.cohort.cover_color }}">
       <div class="cohort-tile__emoji">{{ m.cohort.emoji }}</div>
       <div class="cohort-tile__body">
@@ -17,7 +17,7 @@
       </div>
     </a>
     {% empty %}
-    <p class="empty-state">You haven't joined any cohorts. <a href="{% url 'cohort-explore' %}">Explore communities</a>.</p>
+    <p class="empty-state">You haven't joined any cohorts. <a href="{% url 'cohort:cohort-explore' %}">Explore communities</a>.</p>
     {% endfor %}
   </div>
 </div>

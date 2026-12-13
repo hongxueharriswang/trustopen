@@ -13,9 +13,9 @@
     <div class="form-field"><label>Password</label>{{ form.password }}</div>
     <div class="form-actions">
       <button type="submit" class="btn btn--primary">Sign in</button>
-      <a class="btn btn--ghost" href="{% url 'password_reset' %}">Forgot password?</a>
+      <a class="btn btn--ghost" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
     </div>
-    <p style="font-size:.9rem;color:var(--text-muted)">No account? <a href="{% url 'register' %}">Create one</a>.</p>
+    <p style="font-size:.9rem;color:var(--text-muted)">No account? <a href="{% url 'accounts:register' %}">Create one</a>.</p>
   </form>
 </div></section>
 {% endblock %}

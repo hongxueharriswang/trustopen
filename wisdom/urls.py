@@ -1,7 +1,8 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-from . import views, api
+from rest_framework.routers import DefaultRouter
+
+from . import api, views
 
 router = DefaultRouter()
 router.register(r"subjects",      api.SubjectViewSet,      basename="api-subject")
@@ -11,6 +12,8 @@ router.register(r"verdicts",      api.VerdictViewSet,      basename="api-verdict
 router.register(r"ratings",       api.RatingViewSet,       basename="api-rating")
 router.register(r"comments",      api.CommentViewSet,      basename="api-comment")
 router.register(r"criteria",      api.CriterionViewSet,    basename="api-criterion")
+
+app_name = "wisdom"
 
 urlpatterns = [
     path("", views.home, name="wisdom-home"),

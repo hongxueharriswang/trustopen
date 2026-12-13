@@ -2,11 +2,11 @@
 {% block title %}Events · {{ cohort.name }}{% endblock %}
 {% block content %}
 <div class="container" style="padding-block:var(--space-xl)">
-  <nav class="breadcrumb"><a href="{% url 'cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Events</nav>
+  <nav class="breadcrumb"><a href="{% url 'cohort:cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Events</nav>
   <div class="section__head section__head--left">
     <h1 class="section__title">Events</h1>
   </div>
-  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort-event-create' cohort.slug %}">+ New event</a></p>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort:cohort-event-create' cohort.slug %}">+ New event</a></p>
 
   <h2 style="margin-top:var(--space-xl)">Upcoming</h2>
   <div class="event-grid">
@@ -20,7 +20,7 @@
       <p class="muted">{{ e.attendance.count }} attending</p>
     </article>
     {% empty %}
-    <p class="empty-state">No upcoming events. <a href="{% url 'cohort-event-create' cohort.slug %}">Plan one →</a></p>
+    <p class="empty-state">No upcoming events. <a href="{% url 'cohort:cohort-event-create' cohort.slug %}">Plan one →</a></p>
     {% endfor %}
   </div>
 

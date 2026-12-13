@@ -16,6 +16,8 @@ router.register(r"tasks",         api.TaskViewSet,         basename="api-task")
 router.register(r"documents",     api.DocumentViewSet,     basename="api-document")
 router.register(r"announcements", api.AnnouncementViewSet, basename="api-announcement")
 
+app_name = "cohort"
+
 urlpatterns = [
     path("", views.home, name="cohort-home"),
     path("explore/", views.explore, name="cohort-explore"),

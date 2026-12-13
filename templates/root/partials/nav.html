@@ -1,0 +1,15 @@
+{# templates/root/partials/nav.html #}
+<nav class="to-subnav" aria-label="Root sections">
+    <a href="{% url 'root:home' %}"
+       class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">Home</a>
+    <a href="{% url 'root:zones' %}"
+       class="{% if request.resolver_match.url_name == 'zones' %}is-active{% endif %}">Zones</a>
+    <a href="{% url 'root:roles' %}"
+       class="{% if request.resolver_match.url_name == 'roles' %}is-active{% endif %}">Roles</a>
+    <a href="{% url 'accounts:profile' %}"
+       class="{% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">Profile</a>
+    {% if user.is_authenticated and user.is_platform_admin %}
+        <a href="{% url 'root:approvals' %}"
+           class="{% if request.resolver_match.url_name == 'approvals' %}is-active{% endif %}">Approvals</a>
+    {% endif %}
+</nav>

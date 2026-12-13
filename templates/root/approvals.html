@@ -1,83 +1,83 @@
 {% extends "base.html" %}
-{% block title %}Role approvals · TrustOpen{% endblock %}
+{% load static %}
+
+{% block title %}Approvals · {{ TO_SERVICE_NAME|default:"TrustOpen" }}{% endblock %}
+
+{% block zone_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/zones/root.css' %}">
+{% endblock %}
+
+{% block body_class %}root-approvals{% endblock %}
+
+{% block zone_nav %}{% include "root/partials/nav.html" %}{% endblock %}
+
 {% block content %}
-<div class="container" style="padding-block:var(--space-xl);max-width:920px">
-  <div class="section__head section__head--left">
-    <p class="section__eyebrow">Admin</p>
-    <h1>Role approvals</h1>
-    <p class="section__lead">
-      Pending role requests across the platform. You see only the requests
-      you're authorized to act on.
-    </p>
-  </div>
-
-  {% if not grouped %}
-  <div class="empty-state">
-    No pending role requests{% if total is not None %} for the zones you can approve{% endif %}.
-  </div>
-  {% else %}
-  <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:var(--space-lg)">
-    {{ total }} request{{ total|pluralize }} awaiting your review.
-  </p>
-
-  {% for zone_slug, zone_label, requests in grouped %}
-  <section class="approval-zone">
-    <h2 class="approval-zone__head">
-      {{ zone_label }}
-      <span class="badge">{{ requests|length }}</span>
-    </h2>
-
-    <ul class="card-list">
-      {% for ur in requests %}
-      <li class="card">
-        <h3 class="card__title">
-          {{ ur.user.display_name }} — {{ ur.role_label }}
-        </h3>
-        <p class="card__meta">
-          Requested {{ ur.created_at|timesince }} ago ·
-          member since {{ ur.user.created_at|date:"M j, Y" }} ·
-          username <code>{{ ur.user.username }}</code>
+{% if not user.is_authenticated or not user.is_platform_admin %}
+    <header class="to-page-head">
+        <h1>Approvals</h1>
+        <p class="to-muted">
+            You don't have permission to view this page.
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in</a>
+                with an admin account.
+            {% endif %}
         </p>
-        {% if ur.evidence %}
-        <div style="margin-top:.75rem;padding:.75rem;background:var(--surface-alt);border-radius:var(--radius-sm)">
-          <strong>Evidence provided:</strong>
-          <p style="margin:.35rem 0 0;white-space:pre-wrap">{{ ur.evidence }}</p>
-        </div>
-        {% endif %}
-        <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
-          <form method="post"
-                action="{% url 'root-role-action' ur.id 'approve' %}"
-                style="margin:0">
-            {% csrf_token %}
-            <button class="btn btn--primary btn--sm" type="submit">
-              Approve
-            </button>
-          </form>
-          <form method="post"
-                action="{% url 'root-role-action' ur.id 'reject' %}"
-                style="margin:0;display:flex;gap:.35rem;align-items:center">
-            {% csrf_token %}
-            <input type="text" name="reason"
-                   placeholder="Reason (shown to the applicant)"
-                   style="width:auto;min-width:16rem">
-            <button class="btn btn--outline btn--sm" type="submit">
-              Reject
-            </button>
-          </form>
-        </div>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endfor %}
-  {% endif %}
-</div>
+    </header>
+{% else %}
+    <header class="to-page-head">
+        <h1>Approvals</h1>
+        <p class="to-muted">
+            Pending role requests across all zones.
+            Zone-scoped approvals live at
+            <a href="{% url 'accounts:role-approvals' %}">Accounts › Role approvals</a>.
+        </p>
+    </header>
 
-<style>
-  .approval-zone { margin-top: var(--space-2xl); }
-  .approval-zone__head {
-    display: flex; align-items: baseline; gap: .5rem;
-    font-size: var(--step-2); margin-bottom: var(--space-md);
-  }
-</style>
+    {% if pending_requests %}
+        <table class="to-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Zone</th>
+                    <th>Role</th>
+                    <th>Requested</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in pending_requests %}
+                    <tr>
+                        <td>
+                            {% if r.user.get_full_name %}
+                                {{ r.user.get_full_name }}
+                            {% else %}
+                                {{ r.user.get_username }}
+                            {% endif %}
+                        </td>
+                        <td>{{ r.zone }}</td>
+                        <td>{{ r.role }}</td>
+                        <td>{{ r.created_at|default:r.granted_at|date:"Y-m-d H:i" }}</td>
+                        <td class="to-actions">
+                            <form method="post"
+                                  action="{% url 'accounts:role-action' role_id=r.id action='approve' %}"
+                                  class="to-inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="to-btn to-btn-ok">Approve</button>
+                            </form>
+                            <form method="post"
+                                  action="{% url 'accounts:role-action' role_id=r.id action='reject' %}"
+                                  class="to-inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="to-btn to-btn-bad">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="to-muted">No pending requests. 🎉</p>
+    {% endif %}
+{% endif %}
 {% endblock %}

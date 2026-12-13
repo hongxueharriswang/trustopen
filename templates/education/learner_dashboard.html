@@ -13,7 +13,7 @@
     {% for e in enrollments %}
     <li>
       <div>
-        <a href="{% url 'education-course' e.offering.course.slug %}"><strong>{{ e.offering.course.code }} — {{ e.offering.course.title }}</strong></a>
+        <a href="{% url 'education:education-course' e.offering.course.slug %}"><strong>{{ e.offering.course.code }} — {{ e.offering.course.title }}</strong></a>
         <p class="edu-list__meta">{{ e.offering.term.code }} · {{ e.get_status_display }} · enrolled {{ e.enrolled_at|timesince }} ago</p>
       </div>
       <a class="btn btn--outline btn--sm" href="/learn/{{ e.offering.course.slug }}/">Continue</a>

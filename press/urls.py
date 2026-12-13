@@ -15,6 +15,8 @@ router.register(r"impact",         api.ImpactViewSet,        basename="api-impac
 router.register(r"trust",          api.TrustIndicatorViewSet,basename="api-trust")
 router.register(r"ai-history",     api.AIContributionViewSet,basename="api-ai-history")
 
+app_name = "press"
+
 urlpatterns = [
     path("", views.home, name="press-home"),
     path("analytics/", views.analytics, name="press-analytics"),

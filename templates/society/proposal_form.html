@@ -4,7 +4,7 @@
 {% include "society/partials/apps_nav.html" %}
 
 <div class="container container--narrow" style="padding-block: var(--space-xl)">
-  <nav class="breadcrumb"><a href="/">Society</a> › <a href="/{{ kind_slug }}/">{{ app.label }}</a> › New</nav>
+  <nav class="breadcrumb"><a href="/society/">Society</a> › <a href="/society/{{ kind_slug }}/">{{ app.label }}</a> › New</nav>
   <div class="section__head section__head--left">
     <h1 class="section__title">New {{ app.label }} proposal</h1>
   </div>
@@ -68,7 +68,7 @@
 
     <div class="form-actions">
       <button class="btn btn--primary" type="submit">Publish proposal</button>
-      <a class="btn btn--ghost" href="/{{ kind_slug }}/">Cancel</a>
+      <a class="btn btn--ghost" href="/society/{{ kind_slug }}/">Cancel</a>
     </div>
   </form>
 </div>

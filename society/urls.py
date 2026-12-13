@@ -17,6 +17,8 @@ router.register(r"disputes",      api.DisputeViewSet,      basename="api-dispute
 router.register(r"mediations",    api.MediationViewSet,    basename="api-mediation")
 router.register(r"oversight",     api.OversightViewSet,    basename="api-oversight")
 
+app_name = "society"
+
 urlpatterns = [
     path("", views.home, name="society-home"),
     path("analytics/", views.analytics, name="society-analytics"),

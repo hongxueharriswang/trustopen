@@ -2,11 +2,11 @@
 {% block title %}Polls · {{ cohort.name }}{% endblock %}
 {% block content %}
 <div class="container" style="padding-block:var(--space-xl)">
-  <nav class="breadcrumb"><a href="{% url 'cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Polls</nav>
+  <nav class="breadcrumb"><a href="{% url 'cohort:cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Polls</nav>
   <div class="section__head section__head--left">
     <h1 class="section__title">Polls</h1>
   </div>
-  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort-poll-create' cohort.slug %}">+ New poll</a></p>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort:cohort-poll-create' cohort.slug %}">+ New poll</a></p>
 
   <div class="poll-grid">
     {% for p in polls %}
@@ -14,7 +14,7 @@
       <p class="press-feed__kicker">{{ p.get_kind_display }}{% if not p.is_open %} · Closed{% endif %}</p>
       <h3>{{ p.question }}</h3>
       {% if p.description %}<p class="muted">{{ p.description }}</p>{% endif %}
-      <form method="post" action="{% url 'cohort-poll-vote' cohort.slug p.id %}">
+      <form method="post" action="{% url 'cohort:cohort-poll-vote' cohort.slug p.id %}">
         {% csrf_token %}
         {% for o in p.options.all %}
         <label class="poll-option">

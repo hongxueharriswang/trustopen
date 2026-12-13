@@ -5,7 +5,7 @@
   {% include "wisdom/partials/apps_nav.html" %}
 <div class="container detail-shell">
   <aside class="panel">
-    <nav class="breadcrumb"><a href="/">Wisdom</a> › <a href="/{{ kind_slug }}/">{{ kind_label }}</a></nav>
+    <nav class="breadcrumb"><a href="/wisdom/">Wisdom</a> › <a href="/wisdom/{{ kind_slug }}/">{{ kind_label }}</a></nav>
     <h2>{{ subject.title }}</h2>
     <p class="card__meta">
       by {{ subject.author.display_name }} · {{ subject.created_at|timesince }} ago
@@ -51,7 +51,7 @@
     </form>
     {% else %}
     <div class="alert alert--info" style="margin-top:var(--space-lg)">
-      <a href="{% url 'login' %}?next={{ request.path }}">Sign in</a> to contribute or ask an AI model.
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to contribute or ask an AI model.
     </div>
     {% endif %}
   </main>
@@ -87,7 +87,7 @@
       e.preventDefault();
       const body = document.getElementById("contrib-body").value.trim();
       if (!body) return;
-      const r = await fetch("/api/v1/contributions/", {
+      const r = await fetch("/wisdom/api/v1/contributions/", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
         body: JSON.stringify({ subject: subjectId, body }),

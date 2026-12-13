@@ -19,7 +19,7 @@
       <textarea name="options" rows="5" required placeholder="Option A&#10;Option B&#10;Option C"></textarea></div>
     <div class="form-actions">
       <button class="btn btn--primary" type="submit">Create poll</button>
-      <a class="btn btn--ghost" href="{% url 'cohort-polls' cohort.slug %}">Cancel</a>
+      <a class="btn btn--ghost" href="{% url 'cohort:cohort-polls' cohort.slug %}">Cancel</a>
     </div>
   </form>
 </div>

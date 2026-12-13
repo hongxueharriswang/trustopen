@@ -3,7 +3,7 @@
 {% block content %}
 {% include "society/partials/apps_nav.html" %}
 <div class="container" style="padding-block: var(--xl)">
-  <nav class="breadcrumb"><a href="/">Society</a> › Law &amp; Justice</nav>
+  <nav class="breadcrumb"><a href="/society/">Society</a> › Law &amp; Justice</nav>
   <div class="section__head section__head--left">
     <p class="section__eyebrow">Law &amp; Justice</p>
     <h1 class="section__title">Community Justice</h1>
@@ -18,13 +18,13 @@
   </div>
 
   {% if user.is_authenticated %}
-  <p><a class="btn btn--primary btn--sm" href="/justice/new/">+ Submit a dispute</a></p>
+  <p><a class="btn btn--primary btn--sm" href="/society/justice/new/">+ Submit a dispute</a></p>
   {% endif %}
 
   <ul class="card-list">
     {% for d in disputes %}
     <li class="card">
-      <h3 class="card__title"><a href="/justice/{{ d.id }}/">{{ d.title }}</a></h3>
+      <h3 class="card__title"><a href="/society/justice/{{ d.id }}/">{{ d.title }}</a></h3>
       <p class="card__meta">{{ d.get_kind_display }} · {{ d.get_state_display }} · claimant {{ d.claimant.display_name }} · {{ d.created_at|timesince }} ago</p>
       <p style="font-size:.9rem;color:var(--text-muted)">{{ d.body|truncatechars:200 }}</p>
     </li>

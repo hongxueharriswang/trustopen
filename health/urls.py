@@ -25,6 +25,8 @@ router.register(r"trials",           api.ClinicalTrialViewSet, basename="api-tri
 router.register(r"precision",        api.PrecisionProfileViewSet, basename="api-precision")
 router.register(r"ai-history",       api.AIContributionViewSet, basename="api-ai-history")
 
+app_name = "health"
+
 urlpatterns = [
     path("", views.home, name="health-home"),
 

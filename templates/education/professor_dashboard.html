@@ -15,7 +15,7 @@
     </div>
 
     <div style="margin-bottom:var(--space-lg)">
-      <a class="btn btn--primary btn--sm" href="{% url 'education-deploy-help' %}">How to deploy a course</a>
+      <a class="btn btn--primary btn--sm" href="{% url 'education:education-deploy-help' %}">How to deploy a course</a>
     </div>
 
     {% if courses %}
@@ -23,7 +23,7 @@
       {% for c in courses %}
       <li>
         <div>
-          <a href="{% url 'education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
+          <a href="{% url 'education:education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
           <p class="edu-list__meta">
             {{ c.asset_count }} files · {{ c.n_modules }} module{{ c.n_modules|pluralize }} ·
             {% if c.is_published %}Published{% else %}Draft{% endif %}

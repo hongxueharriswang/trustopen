@@ -73,7 +73,7 @@
      data-session-title="{{ session.title }}">
 
   <aside class="sidebar">
-    <a class="btn btn--primary btn--sm" href="{% url 'chat-home' %}"
+    <a class="btn btn--primary btn--sm" href="{% url 'chat:chat-home' %}"
        style="width:100%;margin-bottom:var(--space-sm)">+ New chat</a>
     <ul class="session-list">
       {% for s in sessions %}
@@ -676,7 +676,7 @@
       pendingAttachments.push(rec); renderAttachments();
       const fd = new FormData(); fd.append("file", file);
       try {
-        const r = await fetch("{% url 'attachment-upload' %}", {
+        const r = await fetch("{% url 'chat:attachment-upload' %}", {
           method: "POST", headers: { "X-CSRFToken": csrf }, body: fd,
         });
         const data = await r.json();

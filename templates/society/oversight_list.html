@@ -3,13 +3,13 @@
 {% block content %}
 {% include "society/partials/apps_nav.html" %}
 <div class="container" style="padding-block: var(--space-xl)">
-  <nav class="breadcrumb"><a href="/">Society</a> › Public Oversight</nav>
+  <nav class="breadcrumb"><a href="/society/">Society</a> › Public Oversight</nav>
   <div class="section__head section__head--left">
     <h1 class="section__title">Public Oversight &amp; Accountability</h1>
   </div>
 
   {% if user.is_authenticated %}
-  <p><a class="btn btn--primary btn--sm" href="/oversight/new/">+ New oversight request</a></p>
+  <p><a class="btn btn--primary btn--sm" href="/society/oversight/new/">+ New oversight request</a></p>
   {% endif %}
 
   <ul class="card-list">

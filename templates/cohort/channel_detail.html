@@ -5,10 +5,10 @@
 <div class="channel-shell">
   <aside class="channel-sidebar">
     <h3 class="channel-sidebar__head">{{ cohort.emoji }} {{ cohort.name }}</h3>
-    <a href="{% url 'cohort-detail' cohort.slug %}" style="font-size:.82rem;color:var(--text-muted);text-decoration:none">← Back to dashboard</a>
+    <a href="{% url 'cohort:cohort-detail' cohort.slug %}" style="font-size:.82rem;color:var(--text-muted);text-decoration:none">← Back to dashboard</a>
     <ul class="channel-list">
       {% for ch in channels %}
-      <li><a href="{% url 'cohort-channel' cohort.slug ch.id %}"
+      <li><a href="{% url 'cohort:cohort-channel' cohort.slug ch.id %}"
              class="channel-item {% if ch.id == channel.id %}is-current{% endif %}">
         <span class="channel-item__hash">#</span> {{ ch.name }}
       </a></li>

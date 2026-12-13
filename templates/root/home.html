@@ -18,23 +18,7 @@
         press, wisdom, society, and cohort. Pick the roles you need in
         each — our admins verify the ones that require credentials.
       </p>
-      <div class="root-hero__actions">
-        {% if user.is_authenticated %}
-          <a class="btn btn--primary" href="{% url 'root-zones' %}">
-            Go to your zones
-          </a>
-          <a class="btn btn--outline" href="{% url 'root-roles' %}">
-            Manage roles
-          </a>
-        {% else %}
-          <a class="btn btn--primary" href="{% url 'register' %}">
-            Create account
-          </a>
-          <a class="btn btn--outline" href="{% url 'login' %}">
-            Sign in
-          </a>
-        {% endif %}
-      </div>
+
       {% if stats %}
       <div class="root-hero__stats">
         {% if stats.members %}

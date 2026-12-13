@@ -5,7 +5,7 @@
 {% include "society/partials/apps_nav.html" %}
 
 <div class="container" style="padding-block: var(--space-xl)">
-  <nav class="breadcrumb"><a href="/">Society</a> › {{ app.label }}</nav>
+  <nav class="breadcrumb"><a href="/society/">Society</a> › {{ app.label }}</nav>
   <div class="section__head section__head--left">
     <p class="section__eyebrow">{{ app.label }}</p>
     <h1 class="section__title">{{ app.label }}</h1>
@@ -27,14 +27,14 @@
     </select>
     <button class="btn btn--primary btn--sm" type="submit">Filter</button>
     {% if user.is_authenticated %}
-    <a class="btn btn--outline btn--sm" href="/{{ kind_slug }}/new/" style="margin-left:auto">+ New proposal</a>
+    <a class="btn btn--outline btn--sm" href="/society/{{ kind_slug }}/new/" style="margin-left:auto">+ New proposal</a>
     {% endif %}
   </form>
 
   <ul class="card-list">
     {% for p in proposals %}
     <li class="card proposal-card">
-      <h3 class="card__title"><a href="/proposals/{{ p.id }}/">{{ p.title }}</a></h3>
+      <h3 class="card__title"><a href="/society/proposals/{{ p.id }}/">{{ p.title }}</a></h3>
       <p class="card__meta">
         {% if p.organization %}By <strong>{{ p.organization.name }}</strong> · {% endif %}
         {{ p.author.display_name }} · {{ p.created_at|timesince }} ago ·
@@ -52,7 +52,7 @@
     {% empty %}
     <li class="empty-state">
       No proposals yet.{% if user.is_authenticated %}
-      <a href="/{{ kind_slug }}/new/">Create the first one →</a>{% endif %}
+      <a href="/society/{{ kind_slug }}/new/">Create the first one →</a>{% endif %}
     </li>
     {% endfor %}
   </ul>

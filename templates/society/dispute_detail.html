@@ -3,7 +3,7 @@
 {% block content %}
 {% include "society/partials/apps_nav.html" %}
 <div class="container" style="padding-block: var(--space-xl)">
-  <nav class="breadcrumb"><a href="/">Society</a> › <a href="/justice/">Law &amp; Justice</a> › {{ dispute.title|truncatechars:60 }}</nav>
+  <nav class="breadcrumb"><a href="/society/">Society</a> › <a href="/society/justice/">Law &amp; Justice</a> › {{ dispute.title|truncatechars:60 }}</nav>
   <div class="section__head section__head--left">
     <p class="section__eyebrow">{{ dispute.get_kind_display }} · {{ dispute.get_state_display }}</p>
     <h1 class="section__title">{{ dispute.title }}</h1>

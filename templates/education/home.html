@@ -12,7 +12,7 @@
         <p class="edu-hero__sub">Deploy your existing static course pages, or build from scratch. Every course gets an AI tutor, discussion forum, assignment dropbox, and learning analytics — all powered by your own model.</p>
         <div class="edu-hero__actions">
           <a class="btn btn--primary" href="/catalog/">Browse catalog</a>
-          <a class="btn btn--outline" href="{% url 'education-deploy-help' %}">Deploy a course</a>
+          <a class="btn btn--outline" href="{% url 'education:education-deploy-help' %}">Deploy a course</a>
         </div>
       </div>
       <div class="edu-hero__card">
@@ -41,7 +41,7 @@
       {% for p in my_programs %}
       <li>
         <div>
-          <a href="{% url 'education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
+          <a href="{% url 'education:education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
           <p class="edu-list__meta">{{ p.get_kind_display }} · {{ p.institution.name }}</p>
         </div>
       </li>
@@ -54,7 +54,7 @@
       {% for c in my_courses %}
       <li>
         <div>
-          <a href="{% url 'education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
+          <a href="{% url 'education:education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
           <p class="edu-list__meta">{{ c.get_difficulty_display }} · {{ c.asset_count }} files · {% if c.is_published %}Published{% else %}Draft{% endif %}</p>
         </div>
         <a class="btn btn--outline btn--sm" href="/learn/{{ c.slug }}/">Preview</a>
@@ -75,7 +75,7 @@
     </div>
     <div class="edu-course-grid">
       {% for c in featured %}
-      <a href="{% url 'education-course' c.slug %}" class="edu-course-card">
+      <a href="{% url 'education:education-course' c.slug %}" class="edu-course-card">
         <div class="edu-course-card__emoji">{{ c.cover_emoji }}</div>
         <p class="edu-course-card__code">{{ c.code }}</p>
         <h3>{{ c.title }}</h3>

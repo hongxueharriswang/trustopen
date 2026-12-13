@@ -9,6 +9,8 @@ router.register(r"sessions", api.ChatSessionViewSet, basename="api-session")
 router.register(r"entries", api.ChatEntryViewSet, basename="entry")
 router.register(r"categories", api.CategoryViewSet, basename="category")
 
+app_name = "chat"
+
 urlpatterns = [
     path("", views.home, name="chat-home"),
     path("sessions/new/", views.create_session, name="session-create"),

@@ -4,22 +4,22 @@ Included at the top of {% block content %} by each Wisdom template.
 The active tab is highlighted via `kind_slug` from the view context.
 {% endcomment %}
 <nav class="wisdom-apps" aria-label="Wisdom applications">
-  <a href="/truth/"
+  <a href="/wisdom/truth/"
      class="wisdom-app {% if kind_slug == 'truth' %}is-current{% endif %}"
      style="--app-accent:#7C2D12">
     <span class="wisdom-app__dot"></span> The Truth
   </a>
-  <a href="/answers/"
+  <a href="/wisdom/answers/"
      class="wisdom-app {% if kind_slug == 'answers' %}is-current{% endif %}"
      style="--app-accent:#B45309">
     <span class="wisdom-app__dot"></span> The Best Answer
   </a>
-  <a href="/design/"
+  <a href="/wisdom/design/"
      class="wisdom-app {% if kind_slug == 'design' %}is-current{% endif %}"
      style="--app-accent:#D97706">
     <span class="wisdom-app__dot"></span> The Best Design
   </a>
-  <a href="/speeches/"
+  <a href="/wisdom/speeches/"
      class="wisdom-app {% if kind_slug == 'speeches' %}is-current{% endif %}"
      style="--app-accent:#8B5CF6">
     <span class="wisdom-app__dot"></span> The Best Speech

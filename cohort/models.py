@@ -61,7 +61,7 @@ class TaskState(models.TextChoices):
 
 # ---- Cohort ------------------------------------------------------------
 class Cohort(TimeStampedModel):
-    slug = models.SlugField(unique=True, max_length=180)
+    #slug = models.SlugField(unique=True, max_length=180)
     name = models.CharField(max_length=200)
     tagline = models.CharField(max_length=200, blank=True)
     description = models.TextField(blank=True)
@@ -79,6 +79,19 @@ class Cohort(TimeStampedModel):
     tags = models.JSONField(default=list, blank=True)
     rules = models.TextField(blank=True)
     is_archived = models.BooleanField(default=False)
+
+    slug = models.SlugField(max_length=120, unique=True, blank=False)  # blank=False
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(getattr(self, 'name', '') or 'cohort') or 'cohort'
+            slug, n = base, 2
+            qs = type(self).objects.exclude(pk=self.pk)
+            while qs.filter(slug=slug).exists():
+                slug = f'{base}-{n}'
+                n += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     class Meta:
         ordering = ["-updated_at"]

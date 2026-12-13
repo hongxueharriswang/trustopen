@@ -2,13 +2,13 @@
 {% load static %}
 {% block title %}TrustOpen Health{% endblock %}
 {% block content %}
+
 {% include "health/partials/ribbon.html" %}
 
 <section class="hero">
   <div class="hero__bg"></div>
   <div class="container hero__inner" style="grid-template-columns:1fr">
     <div>
-      <span class="hero__eyebrow"><span class="dot"></span>TrustOpen Health</span>
       <h1 class="hero__title">Care that <span class="hero__title-accent">belongs</span> to you</h1>
       <p class="hero__sub">Your health home, your AI assistant, your care team, your data — with privacy as a first-class feature, not an afterthought.</p>
     </div>
@@ -92,4 +92,8 @@
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/health-ribbon.js' %}"></script>
 {% endblock %}

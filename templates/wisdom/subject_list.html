@@ -3,7 +3,7 @@
 {% block content %}
   {% include "wisdom/partials/apps_nav.html" %}
   <div class="container wisdom-prose" style="padding-block: var(--space-xl)">
-  <nav class="breadcrumb"><a href="/">Wisdom</a> › {{ kind_label }}</nav>
+  <nav class="breadcrumb"><a href="/wisdom/">Wisdom</a> › {{ kind_label }}</nav>
   <div class="section__head section__head--left">
     <p class="section__eyebrow">{{ kind_label }}</p>
     <h1 class="section__title">{{ kind_label }}</h1>
@@ -19,13 +19,13 @@
       <option value="archived" {% if filter_state == "archived" %}selected{% endif %}>Archived</option>
     </select>
     <button class="btn btn--primary btn--sm" type="submit">Filter</button>
-    <a class="btn btn--outline btn--sm" href="/{{ kind_slug }}/new/" style="margin-left:auto">+ New</a>
+    <a class="btn btn--outline btn--sm" href="/wisdom/{{ kind_slug }}/new/" style="margin-left:auto">+ New</a>
   </form>
 
   <ul class="card-list">
     {% for s in subjects %}
     <li class="card">
-      <h3 class="card__title"><a href="/{{ kind_slug }}/{{ s.id }}/">{{ s.title }}</a></h3>
+      <h3 class="card__title"><a href="/wisdom/{{ kind_slug }}/{{ s.id }}/">{{ s.title }}</a></h3>
       <p class="card__meta">
         by {{ s.author.display_name }} &middot;
         {{ s.created_at|timesince }} ago &middot;
@@ -37,7 +37,7 @@
       {% if s.tags %}<div class="tags">{% for t in s.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
     </li>
     {% empty %}
-    <li class="empty-state">No subjects yet. <a href="/{{ kind_slug }}/new/">Create the first one.</a></li>
+    <li class="empty-state">No subjects yet. <a href="/wisdom/{{ kind_slug }}/new/">Create the first one.</a></li>
     {% endfor %}
   </ul>
 </div>

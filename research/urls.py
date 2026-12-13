@@ -19,6 +19,9 @@ router.register(r"publications", api.PublicationViewSet,  basename="api-publicat
 router.register(r"reviews",      api.ReviewViewSet,       basename="api-review")
 router.register(r"impact",       api.ImpactViewSet,       basename="api-impact")
 
+
+app_name = "research"
+
 urlpatterns = [
     path("", views.home, name="research-home"),
     path("analytics/", views.analytics, name="research-analytics"),

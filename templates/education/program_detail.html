@@ -27,7 +27,7 @@
       {% for c in courses %}
       <li>
         <div>
-          <a href="{% url 'education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
+          <a href="{% url 'education:education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
           <p class="edu-list__meta">{{ c.get_difficulty_display }}</p>
         </div>
       </li>

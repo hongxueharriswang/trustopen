@@ -6,9 +6,9 @@
     {% if not forloop.first %}<span class="health-ribbon__sep"></span>{% endif %}
     <span class="health-ribbon__label">{{ stage }}</span>
     {% for slug, label, url, accent in apps %}
-    <a href="{{ url }}"
-       class="health-app {% if active_slug == slug %}is-current{% endif %}"
-       style="--app-accent:{{ accent }}">{{ label }}</a>
+      <a href="{{ url }}"
+         class="health-app {% if active_slug == slug %}is-current{% endif %}"
+         style="--app-accent:{{ accent }}">{{ label }}</a>
     {% endfor %}
   {% endfor %}
 </nav>

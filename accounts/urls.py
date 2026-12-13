@@ -4,8 +4,9 @@ from root.views import profile
 
 from . import views
 
+app_name = "accounts"
+
 urlpatterns = [
-    # Auth
     path("login/", views.TrustLoginView.as_view(), name="login"),
     path("logout/", views.TrustLogoutView.as_view(), name="logout"),
     path("register/", views.RegisterView.as_view(), name="register"),

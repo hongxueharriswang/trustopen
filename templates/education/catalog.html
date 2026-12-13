@@ -23,7 +23,7 @@
   </form>
   <div class="edu-course-grid">
     {% for c in courses %}
-    <a href="{% url 'education-course' c.slug %}" class="edu-course-card">
+    <a href="{% url 'education:education-course' c.slug %}" class="edu-course-card">
       <div class="edu-course-card__emoji">{{ c.cover_emoji }}</div>
       <p class="edu-course-card__code">{{ c.code }}</p>
       <h3>{{ c.title }}</h3>
@@ -35,7 +35,7 @@
       </p>
     </a>
     {% empty %}
-    <p class="empty-state" style="grid-column:1/-1">No courses match your filters. <a href="{% url 'education-deploy-help' %}">Deploy a course →</a></p>
+    <p class="empty-state" style="grid-column:1/-1">No courses match your filters. <a href="{% url 'education:education-deploy-help' %}">Deploy a course →</a></p>
     {% endfor %}
   </div>
 </div>

@@ -18,7 +18,7 @@
   </form>
   <div class="cohort-tiles">
     {% for c in cohorts %}
-    <a href="{% url 'cohort-detail' c.slug %}" class="cohort-tile"
+    <a href="{% url 'cohort:cohort-detail' c.slug %}" class="cohort-tile"
        style="--tile-color: {{ c.cover_color }}">
       <div class="cohort-tile__emoji">{{ c.emoji }}</div>
       <div class="cohort-tile__body">

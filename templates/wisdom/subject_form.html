@@ -3,7 +3,7 @@
 {% block content %}
   {% include "wisdom/partials/apps_nav.html" %}
 <div class="container container--narrow" style="padding-block: var(--space-xl)">
-  <nav class="breadcrumb"><a href="/">Wisdom</a> › <a href="/{{ kind_slug }}/">{{ kind_label }}</a> › New</nav>
+  <nav class="breadcrumb"><a href="/wisdom/">Wisdom</a> › <a href="/wisdom/{{ kind_slug }}/">{{ kind_label }}</a> › New</nav>
   <div class="section__head section__head--left">
     <h1 class="section__title">New {{ kind_label }}</h1>
   </div>
@@ -52,7 +52,7 @@
       <input id="tags" name="tags" value="{{ form_data.tags }}" placeholder="ai, education, research"></div>
     <div class="form-actions">
       <button class="btn btn--primary" type="submit">Publish</button>
-      <a class="btn btn--ghost" href="/{{ kind_slug }}/">Cancel</a>
+      <a class="btn btn--ghost" href="/wisdom/{{ kind_slug }}/">Cancel</a>
     </div>
   </form>
 </div>

@@ -17,7 +17,7 @@
       {% for p in programs %}
       <li>
         <div>
-          <a href="{% url 'education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
+          <a href="{% url 'education:education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
           <p class="edu-list__meta">{{ p.get_kind_display }} · {{ p.institution.name }} · {% if p.is_published %}Published{% else %}Draft{% endif %}</p>
         </div>
       </li>

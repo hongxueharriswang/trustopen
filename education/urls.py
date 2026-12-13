@@ -19,6 +19,8 @@ router.register(r"credentials", api.CredentialViewSet, basename="api-credential"
 router.register(r"awards", api.CredentialAwardViewSet, basename="api-award")
 router.register(r"services", api.ServiceConfigViewSet, basename="api-service")
 
+app_name = "education"
+
 urlpatterns = [
     # Platform UI
     path("", views.home, name="education-home"),

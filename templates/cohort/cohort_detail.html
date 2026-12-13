@@ -13,7 +13,7 @@
       </div>
       <div class="cohort-banner__actions">
         {% include "cohort/partials/member_constellation.html" with members=members %}
-        <a class="btn btn--outline btn--sm" href="{% url 'cohort-members' cohort.slug %}">Members</a>
+        <a class="btn btn--outline btn--sm" href="{% url 'cohort:cohort-members' cohort.slug %}">Members</a>
       </div>
     </div>
   </div>
@@ -40,7 +40,7 @@
       <h2 style="font-size:var(--step-2)">Channels</h2>
       <div class="channel-grid">
         {% for ch in channels %}
-        <a class="channel-tile" href="{% url 'cohort-channel' cohort.slug ch.id %}">
+        <a class="channel-tile" href="{% url 'cohort:cohort-channel' cohort.slug ch.id %}">
           <span class="channel-tile__hash">#</span>
           <span class="channel-tile__name">{{ ch.name }}</span>
           {% if ch.description %}<span class="channel-tile__desc">{{ ch.description|truncatechars:60 }}</span>{% endif %}
@@ -59,7 +59,7 @@
         <li class="review-item">
           <div>
             <h3 class="press-feed__headline" style="font-size:var(--step-1)">
-              <a href="{% url 'cohort-project-detail' cohort.slug p.id %}">{{ p.name }}</a>
+              <a href="{% url 'cohort:cohort-project-detail' cohort.slug p.id %}">{{ p.name }}</a>
             </h3>
             <p class="muted">{{ p.tasks.count }} task{{ p.tasks.count|pluralize }}</p>
           </div>
@@ -81,7 +81,7 @@
         <p class="muted">{{ e.starts_at|date:"M j · H:i" }}</p>
       </div>
       {% endfor %}
-      <a class="btn btn--outline btn--sm" href="{% url 'cohort-events' cohort.slug %}" style="width:100%;margin-top:.5rem">All events</a>
+      <a class="btn btn--outline btn--sm" href="{% url 'cohort:cohort-events' cohort.slug %}" style="width:100%;margin-top:.5rem">All events</a>
     </div>
     {% endif %}
 
@@ -94,7 +94,7 @@
         <p class="muted">{{ p.votes.count }} vote{{ p.votes.count|pluralize }}</p>
       </div>
       {% endfor %}
-      <a class="btn btn--outline btn--sm" href="{% url 'cohort-polls' cohort.slug %}" style="width:100%;margin-top:.5rem">All polls</a>
+      <a class="btn btn--outline btn--sm" href="{% url 'cohort:cohort-polls' cohort.slug %}" style="width:100%;margin-top:.5rem">All polls</a>
     </div>
     {% endif %}
 
