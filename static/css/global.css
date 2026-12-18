@@ -1,0 +1,549 @@
+/* ============================================================
+   TrustOpen — Global Stylesheet
+   Version 4.0
+   ------------------------------------------------------------
+   Contents
+     01. Reset
+     02. Design tokens
+     03. Base body & typography        (content pages)
+     04. Code blocks
+     05. Navigation                    (content pages)
+     06. Card primitives               (shared)
+     07. Landing page — course catalog (scoped to root index)
+     08. Responsive
+   ============================================================ */
+
+
+/* ------------------------------------------------------------
+   01. Reset
+   ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+
+/* ------------------------------------------------------------
+   02. Design tokens
+   ------------------------------------------------------------ */
+
+:root {
+  /* Brand */
+  --primary:        #0a2f44;
+  --primary-soft:   #123c58;
+  --primary-deep:   #071e2c;
+  --accent:         #2d7fc1;
+  --accent-dark:    #1a5f99;
+  --accent-bright:  #4a9fd8;
+
+  /* Surfaces */
+  --bg-body:        #f4f7fc;
+  --bg-card:        #ffffff;
+  --surface:        #f7f9fc;
+  --surface-alt:    #eef3f9;
+
+  /* Text */
+  --text:           #1e2b3a;
+  --text-muted:     #5a6b7d;
+  --text-soft:      #8593a3;
+  --text-inverse:   #ffffff;
+
+  /* Lines */
+  --border:         #dce5ef;
+  --border-soft:    #e8eef5;
+
+  /* Geometry */
+  --radius-xs:      6px;
+  --radius-sm:      8px;
+  --radius:         14px;
+  --radius-lg:      18px;
+  --radius-pill:    999px;
+  --max-w:          1200px;
+
+  /* Shadows */
+  --shadow-xs:      0 1px 2px rgba(10, 47, 68, 0.04);
+  --shadow-sm:      0 1px 3px rgba(10, 47, 68, 0.06),
+                    0 1px 2px rgba(10, 47, 68, 0.04);
+  --shadow-md:      0 4px 12px -2px rgba(10, 47, 68, 0.08),
+                    0 2px 6px -2px rgba(10, 47, 68, 0.05);
+  --shadow-lg:      0 20px 40px -14px rgba(10, 47, 68, 0.20),
+                    0 8px 16px -8px rgba(10, 47, 68, 0.10);
+
+  /* Motion */
+  --ease:           cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+
+/* ------------------------------------------------------------
+   03. Base body & typography — content pages
+   ------------------------------------------------------------ */
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+  background: var(--bg-body);
+  max-width: var(--max-w);
+  margin: 28px auto;
+  padding: 32px 40px 48px;
+  background-color: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  min-height: 90vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+  border-bottom: 3px solid var(--primary);
+  padding-bottom: 0.6rem;
+  text-align: center;
+  margin: 0 0 1.5rem 0;
+}
+
+body h2 {
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--primary);
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.4rem;
+  margin-top: 2rem;
+}
+
+body h3 { font-size: 1.3rem; font-weight: 650; margin-top: 1.8rem; }
+body p  { margin-bottom: 1.2rem; }
+
+body a {
+  color: var(--accent);
+  text-decoration: none;
+}
+body a:hover { text-decoration: underline; }
+
+
+/* ------------------------------------------------------------
+   04. Code blocks
+   ------------------------------------------------------------ */
+
+body pre {
+  background: #1a2332 !important;
+  color: #e4e9f2 !important;
+  padding: 1.2rem 1.5rem !important;
+  border-radius: var(--radius-sm) !important;
+  overflow-x: auto !important;
+  font-size: 0.9rem !important;
+  line-height: 1.65 !important;
+  margin: 1.2rem 0 !important;
+  border: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body code {
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  background: #f0f4fa;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--primary);
+}
+
+body pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+}
+
+
+/* ------------------------------------------------------------
+   05. Navigation — content pages
+   ------------------------------------------------------------ */
+
+.top-nav,
+.tutorial-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.tutorial-nav {
+  border-bottom: none;
+  border-top: 2px solid var(--border);
+  margin-top: 2.5rem;
+}
+
+.top-nav a,
+.tutorial-nav a {
+  background: #f0f4fa;
+  padding: 8px 22px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--primary);
+  transition: background 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.top-nav a:hover,
+.tutorial-nav a:hover {
+  background: #dce5ef;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+
+/* ------------------------------------------------------------
+   06. Card primitives — shared
+   ------------------------------------------------------------ */
+
+.course-grid,
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.course-card,
+.tutorial-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.course-card:hover,
+.tutorial-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.course-card .link,
+.tutorial-card .link {
+  display: inline-block;
+  margin-top: 12px;
+  background: var(--primary);
+  color: #fff !important;
+  padding: 6px 20px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.course-card .link:hover,
+.tutorial-card .link:hover {
+  background: var(--primary-soft);
+  text-decoration: none;
+}
+
+
+/* ------------------------------------------------------------
+   07. Landing page — course catalog
+   ------------------------------------------------------------
+   Scoped to <body> elements that directly contain a .course-grid,
+   so content pages are unaffected. Uses :has(), supported in all
+   current browsers.
+   ------------------------------------------------------------ */
+
+/* --- 7.1 Full-bleed body ---------------------------------- */
+
+body:has(> .course-grid) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 100vh;
+}
+
+/* --- 7.2 Hero heading ------------------------------------- */
+
+body:has(> .course-grid) > h1 {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding-top: clamp(56px, 8vw, 96px);
+  padding-bottom: clamp(48px, 7vw, 84px);
+  padding-left: max(24px, calc((100% - 1200px) / 2 + 24px));
+  padding-right: max(24px, calc((100% - 1200px) / 2 + 24px));
+
+  background:
+    radial-gradient(ellipse 900px 380px at 88% -15%,
+                    rgba(74, 159, 216, 0.42), transparent 62%),
+    radial-gradient(ellipse 700px 340px at 8% 115%,
+                    rgba(15, 123, 108, 0.22), transparent 65%),
+    linear-gradient(135deg,
+                    var(--primary-deep) 0%,
+                    var(--primary) 52%,
+                    var(--primary-soft) 100%);
+
+  color: var(--text-inverse);
+  text-align: left;
+  font-size: clamp(1.5rem, 0.85rem + 2.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  border-bottom: none;
+  overflow: hidden;
+}
+
+/* Subtle dot/grid texture */
+body:has(> .course-grid) > h1::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 78%);
+          mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 78%);
+  pointer-events: none;
+}
+
+/* Accent bar beneath the hero text */
+body:has(> .course-grid) > h1::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin-top: 28px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+}
+
+/* --- 7.3 Catalog grid ------------------------------------- */
+
+body:has(> .course-grid) .course-grid {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: clamp(48px, 6vw, 72px) 24px clamp(64px, 8vw, 96px);
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 28px;
+  margin-top: 0;
+}
+
+/* --- 7.4 Course card -------------------------------------- */
+
+body:has(> .course-grid) .course-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 28px 26px;
+  background: var(--card-bg, var(--bg-card));
+  border: 1px solid var(--card-border, var(--border));
+  border-top: 4px solid var(--card-accent, var(--accent));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.26s var(--ease),
+              box-shadow 0.26s var(--ease),
+              border-color 0.26s var(--ease);
+  overflow: hidden;
+}
+
+body:has(> .course-grid) .course-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--card-accent, var(--accent));
+}
+
+/* Icon */
+body:has(> .course-grid) .course-card .card-icon {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 20px;
+  transition: transform 0.3s var(--ease-out);
+}
+
+body:has(> .course-grid) .course-card:hover .card-icon {
+  transform: scale(1.08);
+}
+
+/* Course code badge */
+body:has(> .course-grid) .course-card .card-code {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--card-accent, var(--accent));
+  background: rgba(255, 255, 255, 0.86);
+  padding: 4px 11px;
+  border-radius: var(--radius-xs);
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card title — override the site-wide `body h2` treatment */
+body:has(> .course-grid) .course-card h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  color: var(--card-accent, var(--primary));
+  border-bottom: none;
+  padding-bottom: 0;
+  margin: 0 0 22px 0;
+}
+
+/* Call-to-action button */
+body:has(> .course-grid) .course-card .link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 10px 20px;
+  background: var(--card-accent, var(--primary));
+  color: #fff !important;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  box-shadow: 0 1px 2px rgba(10, 47, 68, 0.15);
+  transition: background 0.18s var(--ease),
+              box-shadow 0.18s var(--ease);
+}
+
+body:has(> .course-grid) .course-card .link:hover {
+  background: var(--primary);
+  text-decoration: none;
+  box-shadow: 0 4px 10px -2px rgba(10, 47, 68, 0.30);
+}
+
+
+/* ------------------------------------------------------------
+   08. Responsive
+   ------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+  body {
+    margin: 0;
+    padding: 20px;
+    border-radius: 0;
+    font-size: 16px;
+    min-height: 100vh;
+  }
+
+  body h1 { font-size: 1.8rem; }
+
+  .top-nav,
+  .tutorial-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .top-nav a,
+  .tutorial-nav a { text-align: center; }
+
+  .course-grid,
+  .tutorial-grid { grid-template-columns: 1fr; }
+
+  /* Landing page */
+  body:has(> .course-grid) {
+    padding: 0;
+    margin: 0;
+  }
+
+  body:has(> .course-grid) > h1 {
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+
+  body:has(> .course-grid) .course-grid {
+    padding: 40px 20px 56px;
+    gap: 20px;
+  }
+
+  body:has(> .course-grid) .course-card {
+    padding: 26px 24px 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 14px;
+    font-size: 15px;
+  }
+
+  body h1 { font-size: 1.5rem; }
+
+  body:has(> .course-grid) > h1 {
+    padding-top: 44px;
+    padding-bottom: 40px;
+  }
+
+  body:has(> .course-grid) > h1::after {
+    margin-top: 22px;
+  }
+
+  body:has(> .course-grid) .course-grid {
+    padding: 32px 16px 48px;
+    gap: 16px;
+  }
+
+  body:has(> .course-grid) .course-card {
+    padding: 22px 20px 20px;
+    border-radius: 12px;
+  }
+
+  body:has(> .course-grid) .course-card .card-icon {
+    font-size: 2.1rem;
+    margin-bottom: 16px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   Print
+   ------------------------------------------------------------ */
+
+@media print {
+  body,
+  body:has(> .course-grid) {
+    background: #fff;
+    box-shadow: none;
+    border-radius: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body:has(> .course-grid) > h1 {
+    background: none;
+    color: #000;
+    padding: 0 0 1rem;
+  }
+
+  body:has(> .course-grid) > h1::before,
+  body:has(> .course-grid) > h1::after {
+    display: none;
+  }
+
+  .course-card,
+  .tutorial-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

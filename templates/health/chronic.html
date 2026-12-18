@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Chronic Care · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Chronic Care</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Chronic Conditions</h1>
+    <p class="section__lead">Long-term conditions, personalised care plans, and remote monitoring.</p>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'health-chronic-create' %}">+ Add condition</a></p>
+  {% if conditions %}
+  <ul class="card-list">
+    {% for c in conditions %}
+    <li class="card">
+      <h3 class="card__title">{{ c.get_kind_display }}</h3>
+      <p class="card__meta">
+        {% if c.label %}{{ c.label }} · {% endif %}
+        {% if c.diagnosed_on %}Diagnosed {{ c.diagnosed_on }} · {% endif %}
+        {% include "health/partials/privacy_chip.html" with visibility=c.visibility %}
+      </p>
+      {% if c.care_plan %}<p style="font-size:.92rem">{{ c.care_plan|linebreaksbr }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No chronic conditions recorded.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ cohort.name }} · TrustOpen Cohort{% endblock %}
+{% block content %}
+<section class="cohort-banner" style="--banner: {{ cohort.cover_color }}">
+  <div class="container">
+    <div class="cohort-banner__inner">
+      <div class="cohort-banner__emoji">{{ cohort.emoji }}</div>
+      <div class="cohort-banner__text">
+        <p class="section__eyebrow" style="color:#fff;opacity:.7">{{ cohort.get_kind_display }}</p>
+        <h1 class="cohort-banner__name">{{ cohort.name }}</h1>
+        {% if cohort.tagline %}<p class="cohort-banner__tagline">{{ cohort.tagline }}</p>{% endif %}
+      </div>
+      <div class="cohort-banner__actions">
+        {% if error %}<div class="alert alert--error">{{ error }}</div>
+        {% elif user.is_authenticated %}
+          <a class="btn btn--primary" href="{% url 'cohort:cohort-join' cohort.slug %}">Join cohort</a>
+        {% else %}
+          <a class="btn btn--primary" href="{% url 'cohort:login' %}?next={% url 'cohort:cohort-detail' cohort.slug %}">Sign in to join</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<div class="container" style="padding-block:var(--space-xl)">
+  {% if cohort.description %}
+  <div class="publication-prose">
+    <script type="text/plain" class="bubble__source">{{ cohort.description }}</script>
+    <div class="bubble__content"></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ kind_label }} · TrustOpen Wisdom{% endblock %}
+{% block content %}
+  {% include "wisdom/partials/apps_nav.html" %}
+  <div class="container wisdom-prose" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/wisdom/">Wisdom</a> › {{ kind_label }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ kind_label }}</p>
+    <h1 class="section__title">{{ kind_label }}</h1>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search…" aria-label="Search">
+    <input type="text"   name="tag" value="{{ filter_tag }}" placeholder="Tag…" aria-label="Tag filter">
+    <select name="state" aria-label="State">
+      <option value="">All states</option>
+      <option value="open" {% if filter_state == "open" %}selected{% endif %}>Open</option>
+      <option value="resolved" {% if filter_state == "resolved" %}selected{% endif %}>Resolved</option>
+      <option value="archived" {% if filter_state == "archived" %}selected{% endif %}>Archived</option>
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+    <a class="btn btn--outline btn--sm" href="/wisdom/{{ kind_slug }}/new/" style="margin-left:auto">+ New</a>
+  </form>
+
+  <ul class="card-list">
+    {% for s in subjects %}
+    <li class="card">
+      <h3 class="card__title"><a href="/wisdom/{{ kind_slug }}/{{ s.id }}/">{{ s.title }}</a></h3>
+      <p class="card__meta">
+        by {{ s.author.display_name }} &middot;
+        {{ s.created_at|timesince }} ago &middot;
+        {{ s.n_contribs }} contribution{{ s.n_contribs|pluralize }} &middot;
+        {{ s.views_count }} view{{ s.views_count|pluralize }} &middot;
+        <span class="badge">{{ s.get_state_display }}</span>
+      </p>
+      {% if s.body %}<p style="font-size:.92rem;color:var(--text-muted)">{{ s.body|truncatechars:200 }}</p>{% endif %}
+      {% if s.tags %}<div class="tags">{% for t in s.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+    </li>
+    {% empty %}
+    <li class="empty-state">No subjects yet. <a href="/wisdom/{{ kind_slug }}/new/">Create the first one.</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

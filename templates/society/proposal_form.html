@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}New {{ app.label }} · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+
+<div class="container container--narrow" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/society/">Society</a> › <a href="/society/{{ kind_slug }}/">{{ app.label }}</a> › New</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">New {{ app.label }} proposal</h1>
+  </div>
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" required maxlength="300"
+             value="{{ form_data.title }}" placeholder="Clear, specific headline">
+    </div>
+    <div class="form-field">
+      <label for="organization">Publishing organization (optional)</label>
+      <select id="organization" name="organization">
+        <option value="">— Personal submission —</option>
+        {% for o in orgs %}<option value="{{ o.id }}">{{ o.name }} ({{ o.get_kind_display }})</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="body">Details</label>
+      <textarea id="body" name="body" rows="10" placeholder="Full description (Markdown supported)">{{ form_data.body }}</textarea>
+    </div>
+    <div class="form-field">
+      <label for="deadline">Consultation deadline (optional)</label>
+      <input type="datetime-local" id="deadline" name="deadline" value="{{ form_data.deadline }}">
+    </div>
+
+    {% if kind_slug == "budgets" %}
+    <div class="form-row" style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="amount">Amount</label>
+        <input id="amount" name="amount" value="{{ form_data.amount }}" placeholder="e.g. 2500000"></div>
+      <div class="form-field"><label for="currency">Currency</label>
+        <input id="currency" name="currency" value="{{ form_data.currency|default:'CAD' }}"></div>
+    </div>
+    {% endif %}
+
+    {% if kind_slug == "consultations" %}
+    <div class="form-field">
+      <label for="consultation_type">Consultation type</label>
+      <select id="consultation_type" name="consultation_type">
+        <option value="regulation">Regulation</option>
+        <option value="strategic_plan">Strategic Plan</option>
+        <option value="budget_proposal">Budget Proposal</option>
+        <option value="initiative">Legislative Initiative</option>
+        <option value="project">Community Project</option>
+      </select>
+    </div>
+    {% endif %}
+
+    {% if kind_slug == "legislation" %}
+    <div class="form-field">
+      <label for="bill_number">Bill number (optional)</label>
+      <input id="bill_number" name="bill_number" value="{{ form_data.bill_number }}" placeholder="e.g. Bill C-234">
+    </div>
+    {% endif %}
+
+    <div class="form-field">
+      <label for="tags">Tags (comma separated)</label>
+      <input id="tags" name="tags" value="{{ form_data.tags }}" placeholder="housing, transit, accessibility">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Publish proposal</button>
+      <a class="btn btn--ghost" href="/society/{{ kind_slug }}/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Integrity · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Integrity</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Do</p>
+    <h1 class="section__title">Research Integrity</h1>
+    <p class="section__lead">Automated checks for statistical consistency, missing citations, reproducibility indicators.</p>
+  </div>
+  {% if user.is_authenticated %}
+  <p><a class="btn btn--primary btn--sm" href="/integrity/new/">+ New integrity check</a></p>
+  {% endif %}
+  <ul class="card-list">
+    {% for c in checks %}
+    <li class="card">
+      <h3 class="card__title">{{ c.get_kind_display }} · {{ c.target_type|capfirst }}</h3>
+      <p class="card__meta">{{ c.reviewer.display_name }} · {{ c.created_at|timesince }} ago · <span class="badge">{{ c.get_state_display }}</span></p>
+      {% if c.body %}<p style="font-size:.9rem;color:var(--text-muted)">{{ c.body|truncatechars:300 }}</p>{% endif %}
+    </li>
+    {% empty %}<li class="empty-state">No integrity checks recorded yet.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

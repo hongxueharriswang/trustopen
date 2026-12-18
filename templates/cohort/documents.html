@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Documents · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="{% url 'cohort:cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Documents</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Documents</h1>
+    <p class="section__lead">Shared knowledge and reference materials.</p>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort:cohort-document-create' cohort.slug %}">+ New document</a></p>
+  <ul class="review-list">
+    {% for d in documents %}
+    <li class="review-item">
+      <div>
+        <h3 style="font-size:var(--step-1);margin:0"><a href="{% url 'cohort:cohort-document-detail' cohort.slug d.id %}">{{ d.title }}</a></h3>
+        <p class="muted">v{{ d.version }} · updated {{ d.updated_at|timesince }} ago</p>
+      </div>
+    </li>
+    {% empty %}
+    <li class="empty-state">No documents yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

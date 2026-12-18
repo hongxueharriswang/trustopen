@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ conference.name }} · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<section class="press-section-head">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Press</a> › <a href="/conferences/">Conferences</a> › {{ conference.name }}</nav>
+    <h1 class="press-section-title">{{ conference.name }} ({{ conference.year }})</h1>
+    {% if conference.location %}<p class="press-section-sub">{{ conference.location }}</p>{% endif %}
+  </div>
+</section>
+<div class="container" style="padding-block:var(--space-lg) var(--space-2xl)">
+  {% if conference.call_for_papers %}
+  <section>
+    <h2>Call for papers</h2>
+    <div class="publication-prose">
+      <script type="text/plain" class="bubble__source">{{ conference.call_for_papers }}</script>
+      <div class="bubble__content"></div>
+    </div>
+  </section>
+  {% endif %}
+
+  <h2 style="margin-top:var(--space-xl)">Proceedings</h2>
+  <div class="press-feed">
+    {% for p in publications %}
+    <article class="press-feed__item">
+      <a href="{% url 'press-publication-detail' p.slug %}" class="press-feed__link">
+        <h3 class="press-feed__headline">{{ p.title }}</h3>
+        {% if p.abstract %}<p class="press-feed__lede">{{ p.abstract|truncatechars:200 }}</p>{% endif %}
+        <div class="press-feed__chips">{% include "press/partials/trust_chips.html" with pub=p %}</div>
+      </a>
+    </article>
+    {% empty %}
+    <p class="empty-state">No papers published yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Add record · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Add health record</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        <option value="lab">Laboratory</option>
+        <option value="imaging">Imaging</option>
+        <option value="diagnosis">Diagnosis</option>
+        <option value="allergy">Allergy</option>
+        <option value="immunization">Immunization</option>
+        <option value="procedure">Procedure</option>
+        <option value="note">Clinical Note</option>
+      </select></div>
+    <div class="form-field"><label for="title">Title</label><input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="summary">Summary</label><textarea id="summary" name="summary" rows="5"></textarea></div>
+    <div class="form-field"><label for="visibility">Who can see this?</label>
+      <select id="visibility" name="visibility">
+        <option value="private">🔒 Private (only me)</option>
+        <option value="caregivers">👥 Caregivers I authorize</option>
+        <option value="providers">🩺 Providers I consent to</option>
+        <option value="research">🔬 Research I consent to</option>
+      </select></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save record</button>
+      <a class="btn btn--ghost" href="{% url 'health-patient-portal' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

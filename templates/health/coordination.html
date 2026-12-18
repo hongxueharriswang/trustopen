@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Care Coordination · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Care Coordination</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Care Coordination</h1>
+    <p class="section__lead">One shared plan across your care team. Providers see only what you consent to share.</p>
+  </div>
+
+  <div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-md)">
+    <a class="btn btn--primary btn--sm" href="{% url 'health-care-plan-create' %}">+ New care plan</a>
+  </div>
+
+  <h2>Care plans</h2>
+  {% if care_plans %}
+  <ul class="card-list">
+    {% for cp in care_plans %}
+    <li class="card">
+      <h3 class="card__title">{{ cp.title }}</h3>
+      <p class="card__meta">
+        {% include "health/partials/privacy_chip.html" with visibility=cp.visibility %}
+        {% if cp.review_date %} · Review {{ cp.review_date }}{% endif %}
+      </p>
+      {% if cp.goals %}<ul style="font-size:.9rem;margin-top:var(--space-sm)">{% for g in cp.goals %}<li>{{ g }}</li>{% endfor %}</ul>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No care plans yet.</p>{% endif %}
+
+  <h2 style="margin-top:var(--space-xl)">Shared with</h2>
+  {% if shared_with %}
+  <ul class="member-list">
+    {% for u in shared_with %}
+    <li class="member">
+      <strong>{{ u.display_name }}</strong>
+      <span class="muted">{{ u.get_account_kind_display }}{% if u.profession %} · {{ u.get_profession_display }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No active sharing.</p>{% endif %}
+</div>
+{% endblock %}

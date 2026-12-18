@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}AI Health Assistant · TrustOpen Health{% endblock %}
+
+{% block extra_head %}
+<style>
+  .assistant-layout { display: grid; grid-template-columns: 1fr 320px;
+                      gap: var(--space-lg); padding-block: var(--space-lg); }
+  @media (max-width: 1000px) { .assistant-layout { grid-template-columns: 1fr; } }
+  .assistant-main { background: var(--surface); border: 1px solid var(--border);
+                    border-radius: var(--radius-lg); display: flex; flex-direction: column;
+                    height: calc(100dvh - var(--header-h) - var(--space-xl)*2 - 80px); }
+  .assistant-messages { flex: 1; overflow-y: auto; padding: var(--space-lg);
+                        display: grid; gap: var(--space-md); align-content: start; }
+  .assistant-composer { border-top: 1px solid var(--border); padding: var(--space-md);
+                        display: flex; flex-direction: column; gap: var(--space-sm); }
+  .assistant-composer__row { display: flex; gap: var(--space-sm); align-items: end; }
+  .assistant-composer select { width: auto; min-width: 160px; }
+  .assistant-composer textarea { flex: 1; resize: none; min-height: 60px; max-height: 180px; }
+  .ai-msg { padding: var(--space-md); border-radius: var(--radius);
+            border: 1px solid var(--border); background: var(--surface-alt);
+            max-width: 88%; }
+  .ai-msg--user { margin-left: auto; background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+  .ai-msg--emergency { border-color: #DC2626; background: #FEF2F2;
+                       color: #7F1D1D; border-left: 6px solid #DC2626; }
+  [data-theme="dark"] .ai-msg--emergency { background: rgba(220, 38, 38, .15); color: #FCA5A5; }
+  .ai-msg__actions { display: flex; gap: .35rem; margin-top: .5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+
+<div class="container" style="padding-top:var(--space-md)">
+  {% include "health/partials/emergency_banner.html" %}
+</div>
+
+<div class="container assistant-layout" data-context="assistant">
+  <section class="assistant-main">
+    <div class="assistant-messages" id="messages">
+      <div class="ai-msg">
+        <strong>TrustOpen Health AI</strong>
+        <p style="margin-top:.5rem">
+          Hi — I can help explain health information, review lab results,
+          navigate care options, or coach on wellness. I'm not a doctor,
+          and I can't diagnose or prescribe.
+        </p>
+        <p><strong>If this is an emergency, call 911 now.</strong></p>
+      </div>
+    </div>
+    <form class="assistant-composer" id="composer">
+      <div class="form-field" style="margin:0">
+        <label for="assist-kind">What kind of help?</label>
+        <select id="assist-kind">
+          <option value="explain">Explain a condition or term</option>
+          <option value="symptoms">Symptom guidance</option>
+          <option value="lab_review">Review a lab result</option>
+          <option value="medication">Medication information</option>
+          <option value="care_pathway">Care pathway</option>
+          <option value="triage">Triage / urgency assessment</option>
+          <option value="summarize">Summarize my records</option>
+          <option value="wellness_coach">Wellness coaching</option>
+        </select>
+      </div>
+      <div class="assistant-composer__row">
+        <select id="ai-model">{% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
+        <textarea id="prompt" placeholder="Type your question… (Enter to send, Shift+Enter for newline)"></textarea>
+        <button class="btn btn--primary" type="submit">Send</button>
+      </div>
+    </form>
+  </section>
+
+  <aside>
+    <div class="portal-card">
+      <h2>Recent conversations</h2>
+      {% if history %}
+      <ul class="portal-list">
+        {% for h in history %}
+        <li>
+          <div>
+            <strong>{{ h.get_action_display }}</strong>
+            <span class="portal-list__meta">{{ h.created_at|timesince }} ago
+              {% if h.escalated %} · <span class="badge badge--accent">Escalated</span>{% endif %}
+            </span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No conversations yet.</p>{% endif %}
+    </div>
+
+    <div class="portal-card" style="margin-top:var(--space-md)">
+      <h2>Safety notes</h2>
+      <ul style="font-size:.85rem;color:var(--text-muted);line-height:1.6;padding-left:1.2em">
+        <li>AI answers may be incomplete or wrong.</li>
+        <li>Never start, stop, or change a medication based on AI advice.</li>
+        <li>For anything urgent, see your clinician or call 911.</li>
+        <li>Your questions stay on this device &amp; are never shared without your consent.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const messagesEl = document.getElementById("messages");
+  const composer   = document.getElementById("composer");
+  const promptEl   = document.getElementById("prompt");
+  const kindEl     = document.getElementById("assist-kind");
+  const modelEl    = document.getElementById("ai-model");
+  let socket = null, currentBuf = "", currentTarget = null, currentMsgEl = null;
+
+  function renderMarkdown(el, text, highlight) {
+    if (window.TOMarkdown) TOMarkdown.render(el, text, { highlight: highlight, copyButtons: highlight });
+    else el.textContent = text;
+  }
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(`${proto}://${location.host}/ws/health/`);
+    socket.addEventListener("message", (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "start") {
+        currentBuf = "";
+        currentMsgEl = document.createElement("div");
+        currentMsgEl.className = "ai-msg" + (m.emergency ? " ai-msg--emergency" : "");
+        currentMsgEl.innerHTML = "<strong>TrustOpen Health AI</strong>"
+          + (m.emergency ? '<p style="margin:.25rem 0 0;font-weight:700">Emergency detected.</p>' : "")
+          + '<div class="bubble__content" style="margin-top:.5rem"><em>Thinking…</em></div>';
+        messagesEl.appendChild(currentMsgEl);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        currentTarget = currentMsgEl.querySelector(".bubble__content");
+      } else if (m.type === "chunk") {
+        currentBuf += m.delta;
+        renderMarkdown(currentTarget, currentBuf, false);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      } else if (m.type === "end") {
+        renderMarkdown(currentTarget, currentBuf, true);
+        if (m.emergency) currentMsgEl.classList.add("ai-msg--emergency");
+        currentTarget = null;
+      } else if (m.type === "error") {
+        const el = document.createElement("div");
+        el.className = "ai-msg ai-msg--emergency";
+        el.textContent = "⚠ " + m.message;
+        messagesEl.appendChild(el);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+  connect();
+
+  composer.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = promptEl.value.trim();
+    if (!text) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) { alert("Not connected"); return; }
+
+    const userEl = document.createElement("div");
+    userEl.className = "ai-msg ai-msg--user";
+    userEl.textContent = text;
+    messagesEl.appendChild(userEl);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    promptEl.value = "";
+    socket.send(JSON.stringify({
+      action: "ai_assist",
+      assist: kindEl.value,
+      model: modelEl.value,
+      extra: text,
+    }));
+  });
+
+  promptEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); composer.requestSubmit(); }
+  });
+})();
+</script>
+{% endblock %}

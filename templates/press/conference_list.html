@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Conferences · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Press</a> › Conferences</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Section II</p>
+    <h1 class="section__title">Conferences</h1>
+    <p class="section__lead">Proceedings, workshops, and best-paper selections.</p>
+  </div>
+  <div class="press-feed">
+    {% for c in conferences %}
+    <article class="press-feed__item">
+      <a href="{% url 'press-conference-detail' c.slug c.year %}" class="press-feed__link">
+        <p class="press-feed__kicker">{{ c.year }}{% if c.location %} · {{ c.location }}{% endif %}</p>
+        <h3 class="press-feed__headline">{{ c.name }}</h3>
+        {% if c.description %}<p class="press-feed__lede">{{ c.description|truncatechars:200 }}</p>{% endif %}
+        <div class="press-feed__byline">
+          {% if c.program_chair %}Chair: {{ c.program_chair.display_name }} · {% endif %}
+          {% if c.proceedings_published %}Proceedings published{% else %}Proceedings pending{% endif %}
+        </div>
+      </a>
+    </article>
+    {% empty %}
+    <p class="empty-state">No conferences yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

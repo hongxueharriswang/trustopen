@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Add condition · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Add chronic condition</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Condition</label>
+      <select id="kind" name="kind">
+        <option value="diabetes">Diabetes</option>
+        <option value="hypertension">Hypertension</option>
+        <option value="cardiovascular">Cardiovascular</option>
+        <option value="copd">COPD</option>
+        <option value="asthma">Asthma</option>
+        <option value="arthritis">Arthritis</option>
+        <option value="mental_health">Mental Health</option>
+        <option value="cancer">Cancer Survivorship</option>
+      </select></div>
+    <div class="form-field"><label>Label</label><input name="label" placeholder="e.g. Type 2 diabetes"></div>
+    <div class="form-field"><label>Care plan</label><textarea name="care_plan" rows="5"></textarea></div>
+    <div class="form-field"><label>Who can see this?</label>
+      <select name="visibility">
+        <option value="private">🔒 Private</option>
+        <option value="caregivers">👥 Caregivers</option>
+        <option value="providers" selected>🩺 Providers</option>
+      </select></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <a class="btn btn--ghost" href="{% url 'health-chronic' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

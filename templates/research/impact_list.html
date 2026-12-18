@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Impact · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Impact</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Share</p>
+    <h1 class="section__title">Research Impact</h1>
+    <p class="section__lead">Scientific, educational, policy, economic, technological, social, environmental, health.</p>
+  </div>
+  <div class="impact-grid">
+    {% for row in by_category %}
+    <div class="impact-card">
+      <p class="impact-card__cat">{{ row.category|capfirst }}</p>
+      <p class="impact-card__value">{{ row.total|floatformat:0 }}</p>
+      <p class="impact-card__meta">{{ row.n }} metric{{ row.n|pluralize }}</p>
+    </div>
+    {% empty %}
+    <p class="empty-state" style="grid-column:1/-1">No impact metrics recorded yet.</p>
+    {% endfor %}
+  </div>
+
+  {% if metrics %}
+  <h2 style="margin-top:var(--space-xl)">Recent metrics</h2>
+  <ul class="card-list">
+    {% for m in metrics %}
+    <li class="card">
+      <p class="card__meta">{{ m.get_category_display }} · {{ m.target_type|capfirst }} · {{ m.recorded_at|timesince }} ago</p>
+      <p><strong>{{ m.value }}</strong> {{ m.unit }}</p>
+      {% if m.notes %}<p style="font-size:.9rem;color:var(--text-muted)">{{ m.notes }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

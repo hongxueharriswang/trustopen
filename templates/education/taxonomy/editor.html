@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Taxonomy Editor{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="edu-section-head">
+    <p class="edu-kicker">Catalog structure</p>
+    <h1>taxonomy.json</h1>
+    <p class="edu-lead">
+      Edit the taxonomy JSON. After saving, run
+      <code>python manage.py rebuild-taxonomy --validate</code> then
+      <code>python manage.py make-landing-pages --force</code>.
+    </p>
+    <p class="edu-list__meta">Path: <code>{{ source }}</code></p>
+  </div>
+
+  <textarea id="tax" rows="40"
+            style="width:100%;font-family:var(--font-mono);font-size:.85rem;
+                   padding:1rem;background:var(--surface);
+                   color:var(--text);border:1px solid var(--border);
+                   border-radius:var(--radius)">{{ taxonomy_json }}</textarea>
+
+  <div style="display:flex;gap:.5rem;margin-top:var(--space-md)">
+    <button class="btn btn--primary" id="save">Save</button>
+    <button class="btn btn--ghost" id="format">Format</button>
+    <button class="btn btn--outline" id="apply">Apply (build + deploy)</button>
+    <span id="status" class="edu-list__meta" style="align-self:center"></span>
+  </div>
+</div>
+
+<script>
+const CSRF = "{{ csrf_token }}";
+const ta = document.getElementById("tax");
+const status = document.getElementById("status");
+
+document.getElementById("format").onclick = () => {
+  try {
+    ta.value = JSON.stringify(JSON.parse(ta.value), null, 2);
+    status.textContent = "Formatted.";
+  } catch (e) {
+    status.textContent = "Invalid JSON: " + e.message;
+  }
+};
+document.getElementById("apply").onclick = async () => {
+  status.textContent = "Applying… (this may take ~30s)";
+  const r = await fetch("/taxonomy/edit/apply/", {
+    method: "POST",
+    headers: {"X-CSRFToken": CSRF},
+  });
+  const data = await r.json();
+  status.textContent = r.ok
+    ? "✓ Applied — refresh the catalog to see changes."
+    : "✗ " + (data.error || r.status);
+};
+document.getElementById("save").onclick = async () => {
+  let payload;
+  try {
+    payload = JSON.parse(ta.value);
+  } catch (e) {
+    status.textContent = "Cannot save — invalid JSON: " + e.message;
+    return;
+  }
+  const r = await fetch("/taxonomy/edit/save/", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {"Content-Type": "application/json", "X-CSRFToken": CSRF},
+    body: JSON.stringify(payload),
+  });
+  if (r.ok) {
+    status.textContent = "✓ Saved";
+  } else {
+    const data = await r.json().catch(() => ({}));
+    status.textContent = "✗ " + (data.error || r.status);
+  }
+};
+</script>
+{% endblock %}

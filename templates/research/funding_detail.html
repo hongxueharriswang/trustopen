@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ call.title }} · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/funding/">Funding</a> › {{ call.title|truncatechars:60 }}</nav>
+  <h1 class="section__title">{{ call.title }}</h1>
+  <p class="card__meta">
+    {{ call.institution.name }}
+    {% if call.amount_max %} · up to {{ call.amount_max }} {{ call.currency }}{% endif %}
+    {% if call.deadline %} · Deadline {{ call.deadline|date:"Y-m-d" }}{% endif %}
+    · <span class="badge">{{ call.get_state_display }}</span>
+  </p>
+  {% if call.description %}
+  <section class="wisdom-prose">
+    <script type="text/plain" class="bubble__source">{{ call.description }}</script>
+    <div class="bubble__content"></div>
+  </section>
+  {% endif %}
+  {% if call.strategic_priorities %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Strategic priorities</h2>
+    <p>{{ call.strategic_priorities|linebreaksbr }}</p>
+  </section>
+  {% endif %}
+  {% if proposals %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Related proposals</h2>
+    <ul class="reference-list">
+      {% for p in proposals %}
+      <li class="reference-item">
+        <span class="reference-item__num">[{{ forloop.counter }}]</span>
+        <div class="reference-item__body">
+          <a href="/proposals/{{ p.id }}/">{{ p.title }}</a>
+          <p class="reference-item__meta">{{ p.get_state_display }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

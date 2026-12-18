@@ -1,0 +1,14 @@
+{% comment %}
+12-app ribbon for TrustOpen Health — grouped by lifecycle stage.
+{% endcomment %}
+<nav class="health-ribbon" aria-label="Health applications">
+  {% for stage, apps in ribbon %}
+    {% if not forloop.first %}<span class="health-ribbon__sep"></span>{% endif %}
+    <span class="health-ribbon__label">{{ stage }}</span>
+    {% for slug, label, url, accent in apps %}
+      <a href="{{ url }}"
+         class="health-app {% if active_slug == slug %}is-current{% endif %}"
+         style="--app-accent:{{ accent }}">{{ label }}</a>
+    {% endfor %}
+  {% endfor %}
+</nav>

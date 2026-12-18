@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ subject.title }} · {{ kind_label }}{% endblock %}
+{% block content %}
+  {% include "wisdom/partials/apps_nav.html" %}
+<div class="container detail-shell">
+  <aside class="panel">
+    <nav class="breadcrumb"><a href="/wisdom/">Wisdom</a> › <a href="/wisdom/{{ kind_slug }}/">{{ kind_label }}</a></nav>
+    <h2>{{ subject.title }}</h2>
+    <p class="card__meta">
+      by {{ subject.author.display_name }} · {{ subject.created_at|timesince }} ago
+      · <span class="badge">{{ subject.get_state_display }}</span>
+    </p>
+    {% if subject.body %}
+    <script type="text/plain" class="bubble__source">{{ subject.body }}</script>
+    <div class="bubble__content"></div>
+    {% endif %}
+    {% if subject.metadata.domain %}<p><strong>Domain:</strong> {{ subject.metadata.domain|capfirst }}</p>{% endif %}
+    {% if subject.metadata.requirements %}<p><strong>Requirements:</strong><br>{{ subject.metadata.requirements|linebreaksbr }}</p>{% endif %}
+    {% if subject.metadata.constraints %}<p><strong>Constraints:</strong><br>{% for c in subject.metadata.constraints %}{{ c }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+    {% if subject.metadata.success_criteria %}<p><strong>Success criteria:</strong><br>{% for c in subject.metadata.success_criteria %}{{ c }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+    {% if subject.metadata.audience %}<p><strong>Audience:</strong> {{ subject.metadata.audience }}</p>{% endif %}
+    {% if subject.metadata.occasion %}<p><strong>Occasion:</strong> {{ subject.metadata.occasion }}</p>{% endif %}
+    {% if subject.metadata.tone %}<p><strong>Tone:</strong> {{ subject.metadata.tone }}</p>{% endif %}
+    {% if subject.metadata.duration_min %}<p><strong>Duration:</strong> {{ subject.metadata.duration_min }} min</p>{% endif %}
+    {% if subject.tags %}<div class="tags">{% for t in subject.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+  </aside>
+
+  <main>
+    <h2 style="margin-top:0">Contributions <span class="badge">{{ contributions|length }}</span></h2>
+    {% for c in contributions %}
+      {% include "wisdom/partials/contribution.html" %}
+    {% empty %}
+      <div class="empty-state">No contributions yet. Be the first — or ask an AI model.</div>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <form id="new-contribution-form" class="form-stack" style="margin-top:var(--space-lg)">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="contrib-body">Your contribution</label>
+        <textarea id="contrib-body" rows="8" placeholder="Markdown supported."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">Post contribution</button>
+        <button class="btn btn--outline" type="button" id="ask-ai-btn">✦ Ask AI</button>
+        <select id="ai-model" style="width:auto">
+          {% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+    </form>
+    {% else %}
+    <div class="alert alert--info" style="margin-top:var(--space-lg)">
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to contribute or ask an AI model.
+    </div>
+    {% endif %}
+  </main>
+
+  <aside class="panel">
+    {% if kind == "truth" %}
+      {% include "wisdom/partials/evaluation_panel.html" with panel="truth" %}
+    {% else %}
+      {% include "wisdom/partials/evaluation_panel.html" with panel="rating" %}
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  const subjectId = "{{ subject.id }}";
+
+  // Hydrate all markdown sources on load
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+
+  // Post a contribution
+  const form = document.getElementById("new-contribution-form");
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = document.getElementById("contrib-body").value.trim();
+      if (!body) return;
+      const r = await fetch("/wisdom/api/v1/contributions/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({ subject: subjectId, body }),
+      });
+      if (r.ok) location.reload();
+      else alert("Failed: " + (await r.text()));
+    });
+  }
+
+  // Ask AI (WebSocket)
+  const askBtn = document.getElementById("ask-ai-btn");
+  if (askBtn) {
+    askBtn.addEventListener("click", () => {
+      const model = document.getElementById("ai-model").value;
+      const extra = document.getElementById("contrib-body").value.trim() || null;
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws/wisdom/`);
+      let bubble = null, buf = "";
+      askBtn.disabled = true; askBtn.textContent = "AI is thinking…";
+      ws.addEventListener("open", () => ws.send(JSON.stringify({
+        action: "generate", subject_id: subjectId, model, prompt: extra,
+      })));
+      ws.addEventListener("message", (ev) => {
+        const m = JSON.parse(ev.data);
+        if (m.type === "start") {
+          const wrap = document.createElement("div");
+          wrap.className = "contribution contribution--ai";
+          wrap.innerHTML = `<div class="contribution__meta"><span class="badge badge--ai">✦ AI · ${model}</span> <em>invoked by {{ user.display_name }}</em></div><div class="bubble__content"><em>…</em></div>`;
+          document.querySelector("main").insertBefore(wrap, form);
+          bubble = wrap.querySelector(".bubble__content");
+        } else if (m.type === "chunk") {
+          buf += m.delta;
+          if (window.TOMarkdown) TOMarkdown.render(bubble, buf, { highlight: false });
+          else bubble.textContent = buf;
+        } else if (m.type === "end") {
+          ws.close(); location.reload();
+        } else if (m.type === "error") {
+          alert(m.message); ws.close();
+          askBtn.disabled = false; askBtn.textContent = "✦ Ask AI";
+        }
+      });
+      ws.addEventListener("close", () => {
+        askBtn.disabled = false; askBtn.textContent = "✦ Ask AI";
+      });
+    });
+  }
+})();
+</script>
+{% endblock %}

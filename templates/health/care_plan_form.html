@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}New care plan · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New care plan</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Title</label><input name="title" required maxlength="200"></div>
+    <div class="form-field"><label>Plan details</label><textarea name="body" rows="6"></textarea></div>
+    <div class="form-field"><label>Goals (one per line)</label><textarea name="goals" rows="4"></textarea></div>
+    <div class="form-field"><label>Who can see this?</label>
+      <select name="visibility">
+        <option value="private">🔒 Private</option>
+        <option value="caregivers">👥 Caregivers</option>
+        <option value="providers" selected>🩺 Providers</option>
+      </select></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <a class="btn btn--ghost" href="{% url 'health-coordination' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

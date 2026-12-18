@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Approvals · {{ TO_SERVICE_NAME|default:"TrustOpen" }}{% endblock %}
+
+{% block zone_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/zones/root.css' %}">
+{% endblock %}
+
+{% block body_class %}root-approvals{% endblock %}
+
+{% block zone_nav %}{% include "root/partials/nav.html" %}{% endblock %}
+
+{% block content %}
+{% if not user.is_authenticated or not user.is_platform_admin %}
+    <header class="to-page-head">
+        <h1>Approvals</h1>
+        <p class="to-muted">
+            You don't have permission to view this page.
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in</a>
+                with an admin account.
+            {% endif %}
+        </p>
+    </header>
+{% else %}
+    <header class="to-page-head">
+        <h1>Approvals</h1>
+        <p class="to-muted">
+            Pending role requests across all zones.
+            Zone-scoped approvals live at
+            <a href="{% url 'accounts:role-approvals' %}">Accounts › Role approvals</a>.
+        </p>
+    </header>
+
+    {% if pending_requests %}
+        <table class="to-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Zone</th>
+                    <th>Role</th>
+                    <th>Requested</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in pending_requests %}
+                    <tr>
+                        <td>
+                            {% if r.user.get_full_name %}
+                                {{ r.user.get_full_name }}
+                            {% else %}
+                                {{ r.user.get_username }}
+                            {% endif %}
+                        </td>
+                        <td>{{ r.zone }}</td>
+                        <td>{{ r.role }}</td>
+                        <td>{{ r.created_at|default:r.granted_at|date:"Y-m-d H:i" }}</td>
+                        <td class="to-actions">
+                            <form method="post"
+                                  action="{% url 'accounts:role-action' role_id=r.id action='approve' %}"
+                                  class="to-inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="to-btn to-btn-ok">Approve</button>
+                            </form>
+                            <form method="post"
+                                  action="{% url 'accounts:role-action' role_id=r.id action='reject' %}"
+                                  class="to-inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="to-btn to-btn-bad">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="to-muted">No pending requests. 🎉</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

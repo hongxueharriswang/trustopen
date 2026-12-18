@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }} — Authoring{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+
+  <nav class="breadcrumb">
+    <a href="{% url 'education:education-authoring-dashboard' %}">Authoring</a> ›
+    {{ course.code }}
+  </nav>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg);flex-wrap:wrap;gap:1rem">
+    <div>
+      <p class="edu-kicker">{{ course.get_state_display }}</p>
+      <h1 style="margin:0">{{ course.code }} — {{ course.title }}</h1>
+      <p class="edu-list__meta">{{ course.learning_outcomes|linebreaksbr }}</p>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn--outline btn--sm" id="btn-ai-outcomes">✨ Generate outcomes</button>
+      <button class="btn btn--outline btn--sm" id="btn-ai-modules">✨ Generate module structure</button>
+      <button class="btn btn--primary btn--sm" id="btn-deploy">🚀 Deploy</button>
+    </div>
+  </div>
+
+  <div id="ai-panel" style="display:none;padding:var(--space-md);border-left:4px solid var(--accent);background:var(--surface-alt);border-radius:var(--radius);margin-bottom:var(--space-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+      <strong id="ai-panel-title">AI Output</strong>
+      <button class="btn btn--ghost btn--sm" id="ai-close">✕</button>
+    </div>
+    <div id="ai-output" class="bubble__content"><em>Waiting…</em></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:var(--space-xl)">
+    <aside>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-sm)">
+        <h3 style="margin:0;font-size:var(--step-1)">Modules</h3>
+        <button class="btn btn--outline btn--sm" id="add-module">+ Add</button>
+      </div>
+      <ul id="module-list" style="list-style:none;padding:0;margin:0">
+        {% for m in modules %}
+        <li style="padding:var(--space-sm);margin-bottom:.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm)">
+          <details>
+            <summary style="cursor:pointer">
+              <strong>M{{ m.number }} — {{ m.title }}</strong>
+            </summary>
+            <ul style="list-style:none;padding:0;margin:var(--space-sm) 0 0">
+              {% for u in m.units.all %}
+              <li style="padding:.25rem 0;font-size:.9rem">
+                U{{ u.number }} — {{ u.title }}
+                <div style="font-size:.8rem;color:var(--text-subtle);margin-left:1rem">
+                  {% for t in u.topics.all %}
+                  · T{{ t.number }} {{ t.title }}<br>
+                  {% endfor %}
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+            <button class="btn btn--ghost btn--sm" style="margin-top:.5rem"
+                    onclick="addUnit('{{ m.id }}')">+ Unit</button>
+          </details>
+        </li>
+        {% empty %}
+        <li class="empty-state" style="font-size:.85rem">No modules yet.</li>
+        {% endfor %}
+      </ul>
+    </aside>
+
+    <main>
+      <div class="card" style="padding:var(--space-lg)">
+        <h2 style="margin-top:0">About this course</h2>
+        <div class="form-stack">
+          <div class="form-field">
+            <label>Title</label>
+            <input type="text" id="f-title" value="{{ course.title }}">
+          </div>
+          <div class="form-field">
+            <label>Tagline</label>
+            <input type="text" id="f-tagline" value="{{ course.tagline }}">
+          </div>
+          <div class="form-field">
+            <label>Description (Markdown)</label>
+            <textarea id="f-description" rows="4">{{ course.description }}</textarea>
+          </div>
+          <div class="form-field">
+            <label>Learning outcomes (Markdown)</label>
+            <textarea id="f-outcomes" rows="6">{{ course.learning_outcomes }}</textarea>
+          </div>
+          <button class="btn btn--primary btn--sm" id="save-course">Save course info</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const COURSE_ID = "{{ course.id }}";
+const COURSE_SLUG = "{{ course.slug }}";
+const CSRF = "{{ csrf_token }}";
+const WS_URL = (location.protocol === "https:" ? "wss" : "ws")
+             + "://" + location.host + "/ws/education/";
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function post(url, body) {
+  const r = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {"Content-Type": "application/json", "X-CSRFToken": CSRF},
+    body: JSON.stringify(body || {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+// Save course info
+document.getElementById("save-course").onclick = async () => {
+  await post(`/authoring/${COURSE_SLUG}/update/`, {
+    title: document.getElementById("f-title").value,
+    tagline: document.getElementById("f-tagline").value,
+    description: document.getElementById("f-description").value,
+    learning_outcomes: document.getElementById("f-outcomes").value,
+  });
+  alert("Saved");
+};
+
+// Add module
+document.getElementById("add-module").onclick = async () => {
+  const title = prompt("Module title:");
+  if (!title) return;
+  await post(`/authoring/${COURSE_SLUG}/modules/add/`, { title });
+  location.reload();
+};
+
+// Add unit
+async function addUnit(moduleId) {
+  const title = prompt("Unit title:");
+  if (!title) return;
+  await post(`/authoring/${COURSE_SLUG}/modules/${moduleId}/units/add/`, { title });
+  location.reload();
+}
+window.addUnit = addUnit;
+
+// Deploy
+document.getElementById("btn-deploy").onclick = async () => {
+  if (!confirm("Deploy this draft to the catalog tree?")) return;
+  try {
+    const res = await post(`/authoring/${COURSE_SLUG}/deploy/`, {});
+    alert("Deployed to: " + res.report.catalog_path
+        + "\nFiles: " + res.report.files_written);
+    location.reload();
+  } catch (e) { alert("Deploy failed: " + e.message); }
+};
+
+// ---- AI authoring -----------------------------------------------
+function streamAI(action, extra) {
+  const panel = document.getElementById("ai-panel");
+  const output = document.getElementById("ai-output");
+  const title = document.getElementById("ai-panel-title");
+  panel.style.display = "block";
+  title.textContent = "AI · " + action;
+  output.innerHTML = "<em>Working…</em>";
+
+  let socket = new WebSocket(WS_URL);
+  let buf = "";
+  socket.onopen = () => socket.send(JSON.stringify({
+    action: "ai_assist",
+    assist: action,
+    model: "llama3",
+    draft_course_id: COURSE_ID,
+    extra: extra || "",
+  }));
+  socket.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.type === "start") { buf = ""; output.innerHTML = ""; }
+    else if (m.type === "chunk") {
+      buf += m.delta;
+      output.textContent = buf;
+    }
+    else if (m.type === "end") { socket.close(); }
+    else if (m.type === "error") {
+      output.innerHTML = '<span style="color:#991b1b">⚠ ' + esc(m.message) + "</span>";
+      socket.close();
+    }
+  };
+}
+
+document.getElementById("btn-ai-outcomes").onclick = () => {
+  streamAI("author_outcomes",
+    `Course: ${document.getElementById("f-title").value}\n` +
+    `Level: {{ course.difficulty }}\n` +
+    `Description: ${document.getElementById("f-description").value}`);
+};
+
+document.getElementById("btn-ai-modules").onclick = () => {
+  streamAI("author_module_structure",
+    `Course: ${document.getElementById("f-title").value}\n` +
+    `Outcomes:\n${document.getElementById("f-outcomes").value}`);
+};
+
+document.getElementById("ai-close").onclick = () => {
+  document.getElementById("ai-panel").style.display = "none";
+};
+</script>
+{% endblock %}

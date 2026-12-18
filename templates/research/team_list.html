@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Team · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Team</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Build</p>
+    <h1 class="section__title">Research Team Formation</h1>
+    <p class="section__lead">Researcher profiles with expertise, methods, and openness to collaboration.</p>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search by name or headline…" style="flex:1">
+    <select name="discipline">
+      <option value="">All disciplines</option>
+      {% for d in disciplines %}<option value="{{ d.slug }}" {% if filter_discipline == d.slug %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+    {% if user.is_authenticated %}<a class="btn btn--outline btn--sm" href="/team/profile/edit/" style="margin-left:auto">Edit my profile</a>{% endif %}
+  </form>
+  <div class="researcher-grid">
+    {% for r in researchers %}
+    <article class="researcher-card">
+      <h3 class="card__title"><a href="/team/{{ r.user.username }}/">{{ r.user.display_name }}</a></h3>
+      <p class="card__meta">
+        {% if r.affiliation %}{{ r.affiliation.name }}{% endif %}
+        {% if r.is_accepting_collaborators %} · <span class="badge badge--accepted">Open to collaboration</span>{% endif %}
+      </p>
+      {% if r.headline %}<p style="font-size:.92rem;color:var(--text-muted)">{{ r.headline }}</p>{% endif %}
+      {% if r.expertise %}<div class="tags">{% for e in r.expertise|slice:":4" %}<span class="tag">{{ e }}</span>{% endfor %}</div>{% endif %}
+    </article>
+    {% empty %}
+    <div class="empty-state" style="grid-column:1/-1">No public researcher profiles yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

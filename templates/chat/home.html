@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat · TrustOpen{% endblock %}
+
+{% block extra_head %}
+<style>
+  .chat-shell { display:grid; grid-template-columns: 320px 1fr; gap: var(--space-lg);
+                padding-block: var(--space-lg); height: calc(100dvh - var(--header-h) - var(--space-lg)*2); }
+  .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+             padding: var(--space-md); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-sm); }
+  .session-list { list-style: none; padding:0; margin:0; display: grid; gap: .35rem; flex:1; }
+  .session-item { display:block; padding:.65rem .8rem; border-radius: var(--radius-sm);
+                  text-decoration:none; color: var(--text); border: 1px solid transparent; }
+  .session-item:hover { background: var(--surface-alt); }
+  .session-item__title { font-weight:650; font-size:.92rem; display:block; white-space:nowrap;
+                         overflow:hidden; text-overflow:ellipsis; }
+  .session-item__meta { font-size:.75rem; color: var(--text-subtle); margin-top:.15rem; }
+  .main-pane { background: var(--surface); border: 1px solid var(--border);
+               border-radius: var(--radius-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .main-pane__head { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--border);
+                     display:flex; gap: var(--space-sm); align-items:center; }
+  .messages { flex:1; overflow-y:auto; padding: var(--space-lg); display:grid;
+              gap: var(--space-md); align-content:start; }
+  .message-row { display:flex; gap: var(--space-sm); }
+  .message-row--user { flex-direction: row-reverse; }
+  .bubble { max-width: 78%; padding: var(--space-md); border-radius: var(--radius-lg);
+            border: 1px solid var(--border); background: var(--surface-alt); }
+  .message-row--user .bubble { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+  .bubble pre { white-space: pre-wrap; margin:0; font-family: var(--font-mono); font-size: .85rem; }
+  .composer { border-top: 1px solid var(--border); padding: var(--space-md) var(--space-lg);
+              display: flex; gap: var(--space-sm); align-items: end; }
+  .composer textarea { flex:1; resize:none; min-height: 60px; max-height: 200px; }
+  .empty { display:grid; place-items:center; height:100%; color: var(--text-subtle); text-align:center; padding: var(--space-xl); }
+  .model-select { min-width: 180px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container chat-shell">
+  <aside class="sidebar">
+    <button class="btn btn--primary btn--sm" id="new-chat">+ New chat</button>
+    <input type="search" id="session-search" placeholder="Search sessions…">
+    <ul class="session-list" id="session-list">
+      {% for s in sessions %}
+      <li><a class="session-item" href="{% url 'chat:session-detail' s.id %}">
+        <span class="session-item__title">{{ s.title }}</span>
+        <span class="session-item__meta">{{ s.ai_model }} &middot; {{ s.updated_at|timesince }} ago</span>
+      </a></li>
+      {% empty %}<li class="empty-state">No sessions yet. Start one.</li>{% endfor %}
+    </ul>
+  </aside>
+
+  <section class="main-pane">
+    <div class="main-pane__head">
+      <select id="model-picker" class="model-select" aria-label="Model">
+        {% for m in models %}<option value="{{ m }}">{{ m }}</option>
+        {% empty %}<option value="llama3">llama3 (start Ollama to see more)</option>{% endfor %}
+      </select>
+      <span class="badge badge--accent" id="status-badge">Ready</span>
+    </div>
+    <div class="messages" id="messages">
+      <div class="empty"><div>
+        <h2>How can we help today?</h2>
+        <p>Ask anything. Conversations are private to your account.</p>
+      </div></div>
+    </div>
+    <form class="composer" id="composer">
+      <div class="composer__inner">
+        <div class="composer__attachments" id="composer-attachments" aria-live="polite"></div>
+        <textarea id="prompt" class="full-width" style="width: 100%; box-sizing: border-box;" placeholder="Message… (Enter to send, Shift+Enter for newline)"></textarea>
+        <div class="composer__actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="attach-btn" title="Attach file" aria-label="Attach a document">
+            📎 Attach
+          </button>
+          <input type="file" id="file-input" hidden multiple
+                 accept=".pdf,.docx,.txt,.md,.markdown,.rst,.csv,.tsv,.json,.jsonl,.html,.htm,.xml,.py,.js,.ts,.jsx,.tsx,.java,.go,.rs,.c,.h,.cpp,.hpp,.cs,.rb,.php,.sql,.sh,.bash,.yaml,.yml,.toml,.ini,.cfg,.log,.css,.scss,.vue,.svelte">
+          <button class="btn btn--primary" type="submit" id="send-btn">Send</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  const csrf = csrfMeta ? csrfMeta.getAttribute("content") : "";
+  const messagesEl  = document.getElementById("messages");
+  const promptEl    = document.getElementById("prompt");
+  const composer    = document.getElementById("composer");
+  const statusBadge = document.getElementById("status-badge");
+  const modelPicker = document.getElementById("model-picker");
+  const sessionList = document.getElementById("session-list");
+  const searchInput = document.getElementById("session-search");
+  let socket = null, currentSessionId = null, currentStream = null;
+
+  /* ---------------- attachments ---------------- */
+  let pendingAttachments = [];  // {id?, name, size, status, error?, chars?}
+
+  const attachBtn   = document.getElementById("attach-btn");
+  const fileInput   = document.getElementById("file-input");
+  const attachStrip = document.getElementById("composer-attachments");
+
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+
+  function renderAttachments() {
+    attachStrip.innerHTML = "";
+    if (!pendingAttachments.length) return;
+    pendingAttachments.forEach((att, i) => {
+      const chip = document.createElement("div");
+      chip.className = "attachment-chip attachment-chip--" + att.status;
+      const label = att.status === "uploading"
+        ? "Uploading…"
+        : att.status === "error"
+          ? (att.error || "Failed")
+          : fmtSize(att.size) + (att.chars ? " · " + att.chars + " chars" : "");
+      chip.innerHTML =
+        '<span class="attachment-chip__name">' + escapeHtml(att.name) + '</span>' +
+        '<span class="attachment-chip__meta">' + escapeHtml(label) + '</span>' +
+        '<button type="button" class="attachment-chip__remove" aria-label="Remove attachment" data-i="' + i + '">×</button>';
+      attachStrip.appendChild(chip);
+    });
+    attachStrip.querySelectorAll(".attachment-chip__remove").forEach(btn => {
+      btn.onclick = () => {
+        pendingAttachments.splice(parseInt(btn.dataset.i, 10), 1);
+        renderAttachments();
+      };
+    });
+  }
+
+  attachBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const files = Array.from(fileInput.files || []);
+    for (const file of files) {
+      const record = { name: file.name, size: file.size, status: "uploading" };
+      pendingAttachments.push(record);
+      renderAttachments();
+
+      const fd = new FormData();
+      fd.append("file", file);
+      try {
+        const r = await fetch("{% url 'chat:attachment-upload' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": csrf },
+          body: fd,
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || ("Upload failed (" + r.status + ")"));
+        record.id = data.id;
+        record.chars = data.chars;
+        record.status = data.status === "ready" ? "ready" : "error";
+        record.error = data.error || "";
+      } catch (err) {
+        record.status = "error";
+        record.error = err.message || "Upload failed";
+      }
+      renderAttachments();
+    }
+    fileInput.value = "";
+  });
+
+  function escapeHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+
+  /* Creates a bubble. User prompts are plain text (newlines preserved),
+     assistant responses get a markdown container that we fill in. */
+  function append(kind, text) {
+    const row    = document.createElement("div");
+    row.className = "message-row" + (kind === "user" ? " message-row--user" : "");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    const content = document.createElement("div");
+    content.className = "bubble__content";
+    if (kind === "user") {
+      content.style.whiteSpace = "pre-wrap";
+      content.textContent = text;
+    } else {
+      content.textContent = text || "";
+    }
+    bubble.appendChild(content);
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return { row: row, bubble: bubble, content: content };
+  }
+
+  function addSessionToSidebar(id, title, model) {
+    const empty = sessionList.querySelector(".empty-state");
+    if (empty) empty.remove();
+    if (sessionList.querySelector('[data-session-id="' + id + '"]')) return;
+    const li = document.createElement("li");
+    li.dataset.sessionId = id;
+    li.innerHTML =
+      '<a class="session-item" href="/sessions/' + id + '/">' +
+        '<span class="session-item__title">' + escapeHtml(title) + '</span>' +
+        '<span class="session-item__meta">' + escapeHtml(model) + ' &middot; just now</span>' +
+      '</a>';
+    sessionList.insertBefore(li, sessionList.firstChild);
+  }
+
+  async function ensureSession() {
+    if (currentSessionId) return currentSessionId;
+    const title = promptEl.value.trim().slice(0, 60) || "New Chat";
+    const fd = new FormData();
+    fd.append("model", modelPicker.value);
+    fd.append("title", title);
+    const r = await fetch("{% url 'chat:session-create' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": csrf },
+      body: fd,
+    });
+    const data = await r.json();
+    currentSessionId = data.id;
+    addSessionToSidebar(data.id, data.title, data.model);
+    history.replaceState({}, "", "/sessions/" + data.id + "/");
+    return data.id;
+  }
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(proto + "://" + location.host + "/ws/chat/");
+    socket.addEventListener("message", (e) => {
+      const m = JSON.parse(e.data);
+
+      if (m.type === "stream_start") {
+        statusBadge.textContent = "Streaming…";
+      } else if (m.type === "stream_chunk" && currentStream) {
+        currentStream.append(m.delta);
+      } else if (m.type === "stream_end") {
+        statusBadge.textContent = "Ready";
+        if (currentStream) { currentStream.finalize(); currentStream = null; }
+      } else if (m.type === "error") {
+        statusBadge.textContent = "Error";
+        if (currentStream) { currentStream.finalize(); currentStream = null; }
+        const b = append("assistant", "⚠ " + m.message);
+        b.bubble.classList.remove("bubble--streaming");
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+
+  composer.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = promptEl.value.trim();
+    const ready = pendingAttachments.filter(a => a.status === "ready");
+
+    if (!text && ready.length === 0) return;
+
+    if (pendingAttachments.some(a => a.status === "uploading")) {
+      statusBadge.textContent = "Waiting for uploads…";
+      return;
+    }
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      statusBadge.textContent = "Not connected";
+      return;
+    }
+
+    const empty = messagesEl.querySelector(".empty");
+    if (empty) empty.remove();
+
+    const displayText = text || "(attached documents)";
+    const userBubble = append("user", displayText);
+
+    if (ready.length) {
+      const chips = document.createElement("div");
+      chips.className = "bubble__attachments";
+      ready.forEach(a => {
+        const chip = document.createElement("a");
+        chip.className = "attachment-chip attachment-chip--small";
+        chip.href = "/api/v1/attachments/" + a.id + "/";
+        chip.target = "_blank";
+        chip.rel = "noopener noreferrer";
+        chip.innerHTML =
+          '<span class="attachment-chip__name">' + escapeHtml(a.name) + '</span>';
+        chips.appendChild(chip);
+      });
+      userBubble.bubble.appendChild(chips);
+    }
+
+    const bubbleInfo = append("assistant", "");
+    bubbleInfo.bubble.classList.add("bubble--streaming");
+    currentStream = TOChatMarkdown.createStreamRenderer(bubbleInfo.content);
+
+    const sid = await ensureSession();
+    promptEl.value = "";
+
+    socket.send(JSON.stringify({
+      action: "send_message",
+      session_id: sid,
+      prompt: displayText,
+      model: modelPicker.value,
+      attachment_ids: ready.map(a => a.id),
+    }));
+
+    pendingAttachments = [];
+    renderAttachments();
+  });
+
+  promptEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); composer.requestSubmit(); }
+  });
+
+  document.getElementById("new-chat").addEventListener("click", () => {
+    currentSessionId = null;
+    currentStream = null;
+    history.replaceState({}, "", "/");
+    messagesEl.innerHTML =
+      '<div class="empty"><div>' +
+        '<h2>How can we help today?</h2>' +
+        '<p>Ask anything. Conversations are private to your account.</p>' +
+      '</div></div>';
+    promptEl.focus();
+  });
+
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.toLowerCase();
+    sessionList.querySelectorAll(".session-item").forEach((el) => {
+      el.parentElement.style.display =
+        el.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+
+  connect();
+})();
+</script>
+{% endblock %}

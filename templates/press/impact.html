@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Impact · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Impact</h1>
+    <p class="section__lead">Readership, citations, downloads, shares, and public engagement.</p>
+  </div>
+  <div class="impact-grid">
+    {% for row in by_category %}
+    <div class="impact-card">
+      <p class="impact-card__cat">{{ row.category|title }}</p>
+      <p class="impact-card__value">{{ row.total|floatformat:0 }}</p>
+      <p class="impact-card__meta">{{ row.n }} metric{{ row.n|pluralize }}</p>
+    </div>
+    {% empty %}
+    <p class="empty-state" style="grid-column:1/-1">No impact metrics recorded yet.</p>
+    {% endfor %}
+  </div>
+
+  {% if recent %}
+  <h2 style="margin-top:var(--space-xl)">Recent metrics</h2>
+  <ul class="review-list">
+    {% for m in recent %}
+    <li class="review-item">
+      <div>
+        <p class="press-feed__kicker">{{ m.get_category_display }} · {{ m.publication.title|truncatechars:60 }}</p>
+        <p><strong>{{ m.value }}</strong> {{ m.unit }} · {{ m.recorded_at|timesince }} ago</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

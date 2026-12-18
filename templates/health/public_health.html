@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Public Health · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Public Health</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Public Health</h1>
+    <p class="section__lead">Advisories, outbreaks, vaccination campaigns, and population health.</p>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="stat"><p class="stat__value">{{ stats.alerts }}</p><p class="stat__label">Active</p></div>
+    <div class="stat"><p class="stat__value">{{ stats.outbreaks }}</p><p class="stat__label">Outbreaks</p></div>
+    <div class="stat"><p class="stat__value">{{ stats.regions }}</p><p class="stat__label">Regions</p></div>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Current advisories</h2>
+  {% if alerts %}
+  <ul class="card-list">
+    {% for a in alerts %}
+    <li class="card health-alert-card health-alert--{{ a.severity }}">
+      <h3 class="card__title">{{ a.title }}</h3>
+      <p class="card__meta">
+        {{ a.get_kind_display }} · {{ a.region }}
+        {% if a.issued_by %} · {{ a.issued_by }}{% endif %}
+        · Issued {{ a.issued_on }}
+      </p>
+      <p style="font-size:.92rem">{{ a.body }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No active advisories.</p>{% endif %}
+</div>
+{% endblock %}

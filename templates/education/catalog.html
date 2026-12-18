@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Catalog · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="edu-section-head">
+    <p class="edu-kicker">Catalog</p>
+    <h1>Browse courses</h1>
+  </div>
+  <form method="get" class="edu-filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search courses…">
+    <select name="discipline">
+      <option value="">All disciplines</option>
+      {% for d in disciplines %}<option value="{{ d }}" {% if filter_discipline == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+    <select name="difficulty">
+      <option value="">All levels</option>
+      <option value="intro" {% if filter_difficulty == 'intro' %}selected{% endif %}>Introductory</option>
+      <option value="intermediate" {% if filter_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+      <option value="advanced" {% if filter_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+      <option value="graduate" {% if filter_difficulty == 'graduate' %}selected{% endif %}>Graduate</option>
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+  </form>
+  <div class="edu-course-grid">
+    {% for c in courses %}
+    <a href="{% url 'education:education-course' c.slug %}" class="edu-course-card">
+      <div class="edu-course-card__emoji">{{ c.cover_emoji }}</div>
+      <p class="edu-course-card__code">{{ c.code }}</p>
+      <h3>{{ c.title }}</h3>
+      {% if c.tagline %}<p class="edu-course-card__tagline">{{ c.tagline }}</p>{% endif %}
+      <p class="edu-course-card__meta">
+        {{ c.get_difficulty_display }}
+        {% if c.discipline %} · {{ c.discipline }}{% endif %}
+        {% if c.professor %} · {{ c.professor.display_name }}{% endif %}
+      </p>
+    </a>
+    {% empty %}
+    <p class="empty-state" style="grid-column:1/-1">No courses match your filters. <a href="{% url 'education:education-deploy-help' %}">Deploy a course →</a></p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

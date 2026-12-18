@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.display_name }} · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/team/">Team</a> › {{ profile_user.display_name }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{% if profile.affiliation %}{{ profile.affiliation.name }}{% else %}Researcher{% endif %}</p>
+    <h1 class="section__title">{{ profile_user.display_name }}</h1>
+    {% if profile.headline %}<p class="section__lead">{{ profile.headline }}</p>{% endif %}
+  </div>
+
+  <div class="research-two-col">
+    <main>
+      {% if profile.expertise %}
+      <section>
+        <h2>Expertise</h2>
+        <div class="tags">{% for e in profile.expertise %}<span class="tag">{{ e }}</span>{% endfor %}</div>
+      </section>
+      {% endif %}
+      {% if profile.methods %}
+      <section>
+        <h2>Methods</h2>
+        <div class="tags">{% for m in profile.methods %}<span class="tag">{{ m }}</span>{% endfor %}</div>
+      </section>
+      {% endif %}
+      {% if profile.research_interests %}
+      <section>
+        <h2>Research interests</h2>
+        <div class="tags">{% for i in profile.research_interests %}<span class="tag">{{ i }}</span>{% endfor %}</div>
+      </section>
+      {% endif %}
+
+      {% if publications %}
+      <section>
+        <h2>Publications</h2>
+        <ul class="reference-list">
+          {% for p in publications %}
+          <li class="reference-item">
+            <span class="reference-item__num">[{{ forloop.counter }}]</span>
+            <div class="reference-item__body">
+              <a href="/publications/{{ p.id }}/">{{ p.title }}</a>
+              <p class="reference-item__meta">{{ p.get_kind_display }}{% if p.year %} · {{ p.year }}{% endif %}{% if p.venue %} · <em>{{ p.venue }}</em>{% endif %}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if projects %}
+      <section>
+        <h2>Projects</h2>
+        <ul class="reference-list">
+          {% for p in projects %}
+          <li class="reference-item">
+            <span class="reference-item__num">[{{ forloop.counter }}]</span>
+            <div class="reference-item__body">
+              <a href="/projects/{{ p.id }}/">{{ p.title }}</a>
+              <p class="reference-item__meta">{{ p.get_state_display }}{% if p.start_date %} · Started {{ p.start_date|date:"Y-m-d" }}{% endif %}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </main>
+    <aside class="research-aside">
+      <div class="aside-panel">
+        <h3>Links</h3>
+        {% if profile.orcid %}<p><a href="https://orcid.org/{{ profile.orcid }}" target="_blank" rel="noopener">ORCID ↗</a></p>{% endif %}
+        {% if profile.homepage_url %}<p><a href="{{ profile.homepage_url }}" target="_blank" rel="noopener">Homepage ↗</a></p>{% endif %}
+        {% if profile.google_scholar_url %}<p><a href="{{ profile.google_scholar_url }}" target="_blank" rel="noopener">Google Scholar ↗</a></p>{% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

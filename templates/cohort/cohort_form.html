@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}New cohort · TrustOpen Cohort{% endblock %}
+{% block content %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Create a cohort</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="name">Name</label><input id="name" name="name" required maxlength="200"></div>
+    <div class="form-field"><label for="tagline">Tagline</label><input id="tagline" name="tagline" maxlength="200" placeholder="One line about your community"></div>
+    <div class="form-field"><label for="description">Description</label><textarea id="description" name="description" rows="6" placeholder="Markdown supported"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          {% for k, label in kinds %}<option value="{{ k }}">{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="form-field"><label for="visibility">Visibility</label>
+        <select id="visibility" name="visibility">
+          <option value="public">Public — anyone can join</option>
+          <option value="restricted">Restricted — request to join</option>
+          <option value="private">Private — invite only</option>
+        </select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="emoji">Emoji</label>
+        <input id="emoji" name="emoji" maxlength="8" value="🌱"></div>
+      <div class="form-field"><label for="cover_color">Cover color</label>
+        <input id="cover_color" name="cover_color" type="color" value="#7C3AED" style="height:42px"></div>
+    </div>
+    <div class="form-field"><label for="tags">Tags (comma-separated)</label><input id="tags" name="tags" placeholder="research, alumni, hobby"></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create cohort</button>
+      <a class="btn btn--ghost" href="/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

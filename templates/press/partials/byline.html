@@ -1,0 +1,11 @@
+<div class="byline">
+  {% with authors=pub.authors %}
+    {% if authors %}
+      {% for a in authors %}
+        {% if not forloop.first %}<span class="byline__sep">·</span>{% endif %}
+        <span class="byline__author">{{ a.name }}{% if a.affiliation %}<span class="byline__affil">{{ a.affiliation }}</span>{% endif %}</span>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% if pub.publication_date %}<span class="byline__date">{{ pub.publication_date|date:"F j, Y" }}</span>{% endif %}
+</div>

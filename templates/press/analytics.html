@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Analytics · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Analytics</h1>
+  </div>
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    <div class="stat"><p class="stat__value">{{ stats.publications }}</p><p class="stat__label">Publications</p></div>
+    <div class="stat"><p class="stat__value">{{ stats.authors }}</p><p class="stat__label">Authors</p></div>
+    <div class="stat"><p class="stat__value">{{ stats.reviewers }}</p><p class="stat__label">Reviewers</p></div>
+    <div class="stat"><p class="stat__value">{{ stats.citations }}</p><p class="stat__label">Citations</p></div>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">By kind</h2>
+  <ul class="review-list">
+    {% for row in by_kind %}
+    <li class="review-item">
+      <div>
+        <p class="press-feed__kicker">{{ row.kind|title }}</p>
+        <p><strong>{{ row.n }}</strong></p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2 style="margin-top:var(--space-xl)">Top publications by views</h2>
+  <ul class="review-list">
+    {% for p in top_publications %}
+    <li class="review-item">
+      <div>
+        <h3 class="press-feed__headline" style="font-size:var(--step-1)">
+          <a href="{% url 'press-publication-detail' p.slug %}">{{ p.title }}</a>
+        </h3>
+        <p class="muted">{{ p.view_count }} view{{ p.view_count|pluralize }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

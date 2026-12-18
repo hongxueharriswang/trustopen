@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Book appointment · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Book with {{ provider.display_name }}</h1>
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Visit type</label>
+      <select id="kind" name="kind">
+        <option value="virtual">Virtual</option>
+        <option value="in_person">In Person</option>
+        <option value="follow_up">Follow-up</option>
+      </select></div>
+    <div class="form-field"><label for="scheduled_for">When</label>
+      <input type="datetime-local" id="scheduled_for" name="scheduled_for" required></div>
+    <div class="form-field"><label for="reason_for_visit">Reason for visit</label>
+      <textarea id="reason_for_visit" name="reason_for_visit" rows="4" placeholder="Brief description — the provider will see this"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Request appointment</button>
+      <a class="btn btn--ghost" href="{% url 'health-clinic' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

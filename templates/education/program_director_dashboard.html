@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Program Director · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  {% if not_director %}
+    <div class="edu-section-head">
+      <h1>Program Director dashboard</h1>
+      <p class="edu-lead">This area is for program directors.</p>
+    </div>
+  {% else %}
+    <div class="edu-section-head">
+      <p class="edu-kicker">Program Director</p>
+      <h1>Programs you direct</h1>
+    </div>
+    {% if programs %}
+    <ul class="edu-list">
+      {% for p in programs %}
+      <li>
+        <div>
+          <a href="{% url 'education:education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
+          <p class="edu-list__meta">{{ p.get_kind_display }} · {{ p.institution.name }} · {% if p.is_published %}Published{% else %}Draft{% endif %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No programs yet. Programs can be created in the admin interface.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

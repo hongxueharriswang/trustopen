@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Provider Portal · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Health</a> › Provider Portal</nav>
+
+  {% if not_provider %}
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Provider Portal</h1>
+    <p class="section__lead">This portal is for credentialed healthcare professionals.</p>
+  </div>
+  <div class="alert alert--info">
+    Your account is currently registered as a patient. If you are a
+    licensed healthcare professional, contact support to enable the
+    provider role.
+  </div>
+  {% else %}
+
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Provider Portal</h1>
+    <p class="section__lead">{{ user.display_name }}{% if user.profession %} · {{ user.get_profession_display }}{% endif %}</p>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="stat"><p class="stat__value">{{ todays_appointments|length }}</p><p class="stat__label">Today</p></div>
+    <div class="stat"><p class="stat__value">{{ upcoming|length }}</p><p class="stat__label">Upcoming</p></div>
+    <div class="stat"><p class="stat__value">{{ patients|length }}</p><p class="stat__label">Patients (consented)</p></div>
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Today's appointments</h2>
+  {% if todays_appointments %}
+  <ul class="portal-list">
+    {% for a in todays_appointments %}
+    <li>
+      <div>
+        <strong>{{ a.patient.display_name }}</strong>
+        <span class="portal-list__meta">{{ a.scheduled_for|time:"H:i" }} · {{ a.get_kind_display }}</span>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="{% url 'health-appointment-detail' a.id %}">View</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No appointments today.</p>{% endif %}
+
+  <h2 style="margin-top:var(--space-xl)">Patients (with consent)</h2>
+  {% if patients %}
+  <ul class="member-list">
+    {% for p in patients %}
+    <li class="member">
+      <strong>{{ p.display_name }}</strong>
+      <a class="btn btn--ghost btn--sm" href="{% url 'health-provider-patient' p.id %}">Open chart →</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No patients have consented to share their data with you yet.</p>{% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+
+<section class="press-masthead">
+  <div class="container">
+    <p class="press-masthead__kicker">TrustOpen · Est. MMXXV</p>
+    <h1 class="press-masthead__title">The Public Record</h1>
+    <p class="press-masthead__sub">An AI-enabled publishing ecosystem for open knowledge.</p>
+    <div class="press-masthead__rule"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head section__head--left">
+      <p class="section__eyebrow">Sections</p>
+      <h2 class="section__title">Nine forms of publishing</h2>
+    </div>
+    <div class="press-sections">
+      <a class="press-section" href="/journals/" style="--sec:#111827">
+        <span class="press-section__label">I</span>
+        <h3>Journals</h3>
+        <p>Peer-reviewed scholarship across every discipline.</p>
+      </a>
+      <a class="press-section" href="/conferences/" style="--sec:#991B1B">
+        <span class="press-section__label">II</span>
+        <h3>Conferences</h3>
+        <p>Proceedings, workshops, and best-paper selections.</p>
+      </a>
+      <a class="press-section" href="/news/" style="--sec:#111827">
+        <span class="press-section__label">III</span>
+        <h3>News</h3>
+        <p>Responsible journalism with source transparency.</p>
+      </a>
+      <a class="press-section" href="/books/" style="--sec:#991B1B">
+        <span class="press-section__label">IV</span>
+        <h3>Books</h3>
+        <p>Academic, trade, and technical books.</p>
+      </a>
+      <a class="press-section" href="/magazines/" style="--sec:#111827">
+        <span class="press-section__label">V</span>
+        <h3>Magazines</h3>
+        <p>Periodicals, thematic issues, and reader communities.</p>
+      </a>
+      <a class="press-section" href="/dissemination/" style="--sec:#CA8A04">
+        <span class="press-section__label">VI</span>
+        <h3>Research → Public</h3>
+        <p>Lay summaries, policy briefs, executive summaries.</p>
+      </a>
+      <a class="press-section" href="/education/" style="--sec:#111827">
+        <span class="press-section__label">VII</span>
+        <h3>Education</h3>
+        <p>Open educational resources, textbooks, course materials.</p>
+      </a>
+      <a class="press-section" href="/creative/" style="--sec:#991B1B">
+        <span class="press-section__label">VIII</span>
+        <h3>Creative</h3>
+        <p>Novels, short stories, poetry, scripts.</p>
+      </a>
+      <a class="press-section" href="/community/" style="--sec:#111827">
+        <span class="press-section__label">IX</span>
+        <h3>Community</h3>
+        <p>Municipal newsletters, association updates, citizen journalism.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% if recent %}
+<section class="section section--rule">
+  <div class="container">
+    <div class="section__head section__head--left">
+      <p class="section__eyebrow">Recently published</p>
+      <h2 class="section__title">From the wire</h2>
+    </div>
+    <div class="press-feed">
+      {% for p in recent %}
+      <article class="press-feed__item">
+        <a href="{% url 'press-publication-detail' p.slug %}" class="press-feed__link">
+          <p class="press-feed__kicker">{{ p.get_kind_display }}{% if p.journal %} · {{ p.journal.name }}{% endif %}</p>
+          <h3 class="press-feed__headline">{{ p.title }}</h3>
+          {% if p.abstract %}<p class="press-feed__lede">{{ p.abstract|truncatechars:200 }}</p>{% endif %}
+          <div class="press-feed__byline">
+            {% with authors=p.authors|slice:":2" %}
+              {% for a in authors %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% if p.authors|length > 2 %} et al.{% endif %}
+            {% endwith %}
+            {% if p.publication_date %} · {{ p.publication_date|date:"M j, Y" }}{% endif %}
+          </div>
+          <div class="press-feed__chips">{% include "press/partials/trust_chips.html" with pub=p %}</div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--stats">
+  <div class="container">
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <div class="stat"><p class="stat__value">{{ stats.publications }}</p><p class="stat__label">Publications</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.journals }}</p><p class="stat__label">Journals</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.conferences }}</p><p class="stat__label">Conferences</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.authors }}</p><p class="stat__label">Authors</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

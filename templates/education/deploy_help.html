@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Deploy a course · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <div class="edu-section-head">
+    <p class="edu-kicker">Deployment</p>
+    <h1>Deploy a static course site</h1>
+    <p class="edu-lead">Turn any folder of static HTML pages into a full TrustOpen Education course with AI services, in one command.</p>
+  </div>
+
+  <h2>The command</h2>
+  <pre><code>deploy-course COMP4660 \
+  --source ./course_site \
+  --discipline Computing \
+  --subject FullStackWebDevelopment \
+  --mode self-paced \
+  --enable ai_tutor,forum,dropbox,assessment,virtual_classroom,analytics \
+  --publish</code></pre>
+
+  <h2>What it does</h2>
+  <ol class="edu-steps">
+    <li><strong>Detects the course title</strong> from <code>index.html</code> (or use <code>--title</code>).</li>
+    <li><strong>Ingests every file</strong> from the source folder into <code>CourseAsset</code> records, preserving relative paths.</li>
+    <li><strong>Detects structure</strong> from convention: <code>module-NN/</code> → Module, <code>unit-NN-NN/</code> → Unit, <code>topic-N.html</code> → Topic.</li>
+    <li><strong>Registers services</strong> — every service named in <code>--enable</code> is enabled at course scope.</li>
+    <li><strong>Creates a class offering</strong> with the requested delivery mode.</li>
+    <li><strong>Records the deployment</strong> so you can see when and by whom it was done.</li>
+  </ol>
+
+  <h2>What learners see</h2>
+  <p>The course is served at <code>/learn/&lt;slug&gt;/&lt;path&gt;</code> — identical paths to the original. On every HTML page, a small toolbar appears in the bottom-right with icons for the enabled services. Clicking <strong>AI Tutor</strong> opens a chat panel; clicking <strong>Discussion Forum</strong> opens a link to the course's threaded forum; <strong>Analytics</strong> shows the learner their progress.</p>
+
+  <h2>Enabling and disabling services at any level</h2>
+  <p>The <code>--enable</code> flag sets course-level defaults. Individual services can be overridden at module, unit, topic, or activity level via the admin or the API. The toolbar always shows the <em>effective</em> service set for the current page.</p>
+
+  <h2>Available services</h2>
+  <ul class="edu-service-list">
+    <li><code>ai_tutor</code> — AI tutor chat, WS-streamed</li>
+    <li><code>forum</code> — threaded discussion per topic</li>
+    <li><code>dropbox</code> — assignment submission and feedback</li>
+    <li><code>assessment</code> — quizzes, exams, competency checks</li>
+    <li><code>collaboration</code> — peer review and group projects</li>
+    <li><code>virtual_classroom</code> — live video and office hours</li>
+    <li><code>video</code> — embedded recorded lessons</li>
+    <li><code>analytics</code> — learner progress and risk alerts</li>
+    <li><code>advising</code> — academic advising tools</li>
+  </ul>
+
+  <h2>Demo course</h2>
+  <p>If you want to try this end-to-end right now, a demo COMP328 course is bundled at <code>demo-course/</code>:</p>
+  <pre><code>deploy-course COMP328 --source ./demo-course --discipline "Computer Science" --enable ai_tutor,forum,analytics --publish</code></pre>
+  <p>Then visit <a href="/catalog/">the catalog</a> or <code>/learn/COMP328/</code>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% comment %}
+9-app ribbon for TrustOpen Press — editorial sections.
+{% endcomment %}
+<nav class="press-ribbon" aria-label="Press sections">
+  {% for slug, label, url, accent in ribbon %}
+  <a href="{{ url }}"
+     class="press-app {% if active_slug == slug %}is-current{% endif %}"
+     style="--app-accent:{{ accent }}">{{ label }}</a>
+  {% endfor %}
+</nav>

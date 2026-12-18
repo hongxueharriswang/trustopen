@@ -1,0 +1,23 @@
+
+  .chat-shell { display: grid; grid-template-columns: 320px 1fr; gap: var(--space-lg); padding-block: var(--space-lg); height: calc(100dvh - var(--header-h) - var(--space-lg) * 2); }
+  .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-md); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-sm); }
+  .sidebar__head { display:flex; gap:var(--space-xs); }
+  .session-list { list-style: none; padding:0; margin:0; display: grid; gap:.35rem; flex:1; }
+  .session-item { display: block; padding: .65rem .8rem; border-radius: var(--radius-sm); text-decoration: none; color: var(--text); border: 1px solid transparent; }
+  .session-item:hover { background: var(--surface-alt); }
+  .session-item__title { font-weight: 650; font-size: .92rem; display:block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-item__meta { font-size: .75rem; color: var(--text-subtle); margin-top: .15rem; }
+  .main-pane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .main-pane__head { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--border); display: flex; gap: var(--space-sm); align-items: center; }
+  .messages { flex: 1; overflow-y: auto; padding: var(--space-lg); display: grid; gap: var(--space-md); align-content: start; }
+  .message-row { display: flex; gap: var(--space-sm); }
+  .message-row--user { flex-direction: row-reverse; }
+  .bubble { max-width: 78%; padding: var(--space-md); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-alt); }
+  .message-row--user .bubble { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 30%, var(--border)); }
+  .bubble pre { white-space: pre-wrap; margin: 0; font-family: var(--font-mono); font-size: .85rem; }
+  .composer { border-top: 1px solid var(--border); padding: var(--space-md) var(--space-lg); background: var(--surface); display: flex; gap: var(--space-sm); align-items: end; }
+  .composer textarea { flex: 1; resize: none; min-height: 60px; max-height: 200px; padding: .7rem .9rem; }
+  .empty { display:grid; place-items:center; height:100%; color: var(--text-subtle); text-align:center; padding: var(--space-xl); }
+  .empty h2 { color: var(--text); font-size: var(--step-2); margin-bottom: var(--space-xs); }
+  .model-select { min-width: 180px; }
+  .streaming { border-left: 3px solid var(--secondary); }

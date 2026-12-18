@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ dataset.title }} · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/data/">Data</a> › {{ dataset.title|truncatechars:60 }}</nav>
+  <h1 class="section__title">{{ dataset.title }}</h1>
+  <p class="card__meta">
+    {{ dataset.get_kind_display }} · {{ dataset.owner.display_name }} · v{{ dataset.version }}
+    · <span class="badge">{{ dataset.get_access_level_display }}</span>
+    {% if dataset.doi %} · DOI <code>{{ dataset.doi }}</code>{% endif %}
+  </p>
+  {% if dataset.description %}
+  <section class="wisdom-prose">
+    <script type="text/plain" class="bubble__source">{{ dataset.description }}</script>
+    <div class="bubble__content"></div>
+  </section>
+  {% endif %}
+  {% if dataset.tags %}<div class="tags">{% for t in dataset.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+  {% if dataset.url %}<p style="margin-top:var(--space-lg)"><a class="btn btn--outline btn--sm" href="{{ dataset.url }}" target="_blank" rel="noopener">Open dataset ↗</a></p>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

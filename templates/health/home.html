@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen Health{% endblock %}
+{% block content %}
+
+{% include "health/partials/ribbon.html" %}
+
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="container hero__inner" style="grid-template-columns:1fr">
+    <div>
+      <h1 class="hero__title">Care that <span class="hero__title-accent">belongs</span> to you</h1>
+      <p class="hero__sub">Your health home, your AI assistant, your care team, your data — with privacy as a first-class feature, not an afterthought.</p>
+    </div>
+  </div>
+</section>
+
+{% if recent_alerts %}
+<section class="section" style="padding-block:var(--space-md)">
+  <div class="container">
+    {% for a in recent_alerts %}
+    <div class="health-alert health-alert--{{ a.severity }}">
+      <strong>{{ a.get_kind_display|default:"Advisory" }}</strong> · {{ a.title }}
+      {% if a.region %}<em>({{ a.region }})</em>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <p class="section__eyebrow">Six stages</p>
+      <h2 class="section__title">Prevent · Care · Manage · Support · Research</h2>
+    </div>
+
+    <div class="module-grid">
+      <article class="module-card" style="--module-accent:#0891B2">
+        <div class="module-card__body">
+          <h3 class="module-card__title">My Health</h3>
+          <p class="module-card__desc">Your personal health record, medications, wellness, and goals — all in one private place.</p>
+          <a class="btn btn--module" href="/me/">Open portal →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#059669">
+        <div class="module-card__body">
+          <h3 class="module-card__title">AI Health Assistant</h3>
+          <p class="module-card__desc">Ask health questions, understand labs, get care-navigation help. Never a diagnosis — always with emergency safeguards.</p>
+          <a class="btn btn--module" href="/assistant/">Open assistant →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#0891B2">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Virtual Care</h3>
+          <p class="module-card__desc">Book virtual or in-person visits. Review your care team, appointments, and consultations.</p>
+          <a class="btn btn--module" href="/clinic/">Enter clinic →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#059669">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Care Coordination</h3>
+          <p class="module-card__desc">One shared care plan across your whole team — family physician, specialists, pharmacists, nurses.</p>
+          <a class="btn btn--module" href="/coordination/">Coordinate care →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#0891B2">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Chronic Care</h3>
+          <p class="module-card__desc">Manage diabetes, hypertension, asthma, and more — with personalised goals and remote monitoring.</p>
+          <a class="btn btn--module" href="/chronic/">Manage conditions →</a>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#059669">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Wellness &amp; Prevention</h3>
+          <p class="module-card__desc">Nutrition, activity, sleep, stress — track what matters and build habits that last.</p>
+          <a class="btn btn--module" href="/wellness/">Build wellness →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--stats">
+  <div class="container">
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="stat"><p class="stat__value">{{ stats.patients }}</p><p class="stat__label">Patients</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.providers }}</p><p class="stat__label">Providers</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.appointments }}</p><p class="stat__label">Appointments</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.active_alerts }}</p><p class="stat__label">Active advisories</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/health-ribbon.js' %}"></script>
+{% endblock %}

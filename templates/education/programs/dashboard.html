@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Authoring · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  {% if not_authorized %}
+    <div class="edu-section-head">
+      <h1>Authoring dashboard</h1>
+      <p class="edu-lead">This area is for professors and program directors.</p>
+    </div>
+  {% else %}
+    <div class="edu-section-head" style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <p class="edu-kicker">Program Director</p>
+        <h1>Authoring dashboard</h1>
+        <p class="edu-lead">Develop, collaborate on, and deploy your programs.</p>
+      </div>
+      <a class="btn btn--primary" href="{% url 'education:education-authoring-create' %}">
+        + New program
+      </a>
+    </div>
+
+    <h2 style="margin-bottom:var(--space-sm)">Your draft programs</h2>
+    <ul class="edu-list">
+      {% for c in my_programs %}
+      <li>
+        <div>
+          <a href="{% url 'education:education-authoring-edit' c.slug %}">
+            <strong>{{ c.code }} — {{ c.title }}</strong>
+          </a>
+          <p class="edu-list__meta">
+            {{ c.get_state_display }}
+            · {{ c.modules.count }} module{{ c.modules.count|pluralize }}
+            · updated {{ c.updated_at|timesince }} ago
+            {% if c.deployed_program %}· <span class="badge">Deployed</span>{% endif %}
+          </p>
+        </div>
+        <a class="btn btn--outline btn--sm" href="{% url 'education:education-authoring-edit' c.slug %}">
+          Edit
+        </a>
+      </li>
+      {% empty %}
+      <li class="empty-state">No draft programs yet. <a href="{% url 'education:education-authoring-create' %}">Create one.</a></li>
+      {% endfor %}
+    </ul>
+
+    {% if contributing %}
+    <h2 style="margin:var(--space-xl) 0 var(--space-sm)">Contributing to</h2>
+    <ul class="edu-list">
+      {% for c in contributing %}
+      <li>
+        <div>
+          <a href="{% url 'education:education-authoring-edit' c.slug %}">
+            <strong>{{ c.code }} — {{ c.title }}</strong>
+          </a>
+          <p class="edu-list__meta">by {{ c.director.display_name }} · {{ c.get_state_display }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <div style="margin-top:var(--space-xl);padding:var(--space-lg);background:var(--surface-alt);border-radius:var(--radius)">
+      <h3 style="margin-top:0">Taxonomy utilities</h3>
+      <p class="edu-list__meta" style="margin-bottom:var(--space-sm)">
+        Edit the catalog taxonomy, rebuild from disk, or regenerate landing pages.
+      </p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <a class="btn btn--outline btn--sm" href="{% url 'education:education-taxonomy-editor' %}">
+          Edit taxonomy.json
+        </a>
+      </div>
+      <p class="edu-list__meta" style="margin-top:var(--space-sm);font-family:var(--font-mono);font-size:.8rem">
+        python manage.py rebuild-taxonomy --validate<br>
+        python manage.py make-landing-pages --force<br>
+        python manage.py deploy-catalog ./catalog-root --slug main --institution trustopen --no-pipeline --publish
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

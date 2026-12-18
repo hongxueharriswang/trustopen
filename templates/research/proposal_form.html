@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}New proposal · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:900px">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/proposals/">Proposals</a> › New</nav>
+  <h1 class="section__title">New grant proposal</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="title">Title</label><input id="title" name="title" required maxlength="300"></div>
+    <div class="form-field"><label for="abstract">Abstract</label><textarea id="abstract" name="abstract" rows="5"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="institution">Institution</label>
+        <select id="institution" name="institution">
+          <option value="">—</option>
+          {% for inst in institutions %}<option value="{{ inst.id }}">{{ inst.name }}</option>{% endfor %}
+        </select></div>
+      <div class="form-field"><label for="funding_call">Funding call</label>
+        <select id="funding_call" name="funding_call">
+          <option value="">—</option>
+          {% for c in funding_calls %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div class="form-field"><label for="body">Full narrative (Markdown)</label>
+      <textarea id="body" name="body" rows="12"></textarea></div>
+    <div class="form-field"><label for="edi_plan">EDI plan</label>
+      <textarea id="edi_plan" name="edi_plan" rows="4" placeholder="Equity, diversity, and inclusion considerations"></textarea></div>
+    <div class="form-field"><label for="km_plan">Knowledge mobilization plan</label>
+      <textarea id="km_plan" name="km_plan" rows="4"></textarea></div>
+    <div class="form-field"><label for="risk_plan">Risk management plan</label>
+      <textarea id="risk_plan" name="risk_plan" rows="4"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create draft</button>
+      <a class="btn btn--ghost" href="/proposals/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

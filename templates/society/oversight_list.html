@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Public Oversight · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/society/">Society</a> › Public Oversight</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Public Oversight &amp; Accountability</h1>
+  </div>
+
+  {% if user.is_authenticated %}
+  <p><a class="btn btn--primary btn--sm" href="/society/oversight/new/">+ New oversight request</a></p>
+  {% endif %}
+
+  <ul class="card-list">
+    {% for r in requests %}
+    <li class="card">
+      <h3 class="card__title">{{ r.title }}</h3>
+      <p class="card__meta">{{ r.get_kind_display }} · {{ r.organization.name }} · {{ r.get_state_display }} · {{ r.created_at|timesince }} ago</p>
+      {% if r.response %}<p style="font-size:.9rem"><strong>Response:</strong> {{ r.response|truncatechars:300 }}</p>{% endif %}
+    </li>
+    {% empty %}
+    <li class="empty-state">No oversight requests yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

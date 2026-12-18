@@ -1,0 +1,649 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — Authoring{% endblock %}
+
+{% block extra_head %}
+<style>
+  .lesson-shell {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: var(--space-lg);
+    padding-block: var(--space-lg);
+    min-height: calc(100dvh - var(--header-h));
+  }
+  @media (max-width: 1100px) {
+    .lesson-shell { grid-template-columns: 1fr; }
+  }
+  .lesson-editor {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-height: 0;
+  }
+  .lesson-editor__meta {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .lesson-editor__meta .badge {
+    margin-left: auto;
+  }
+  .lesson-body-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    flex: 1;
+    min-height: 400px;
+  }
+  @media (max-width: 900px) {
+    .lesson-body-split { grid-template-columns: 1fr; }
+  }
+  .lesson-body-split textarea {
+    font-family: var(--font-mono);
+    font-size: .88rem;
+    min-height: 400px;
+    resize: vertical;
+  }
+  .lesson-preview {
+    padding: var(--space-md);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-y: auto;
+    max-height: 600px;
+  }
+  .objectives-list, .readings-list, .activities-list {
+    display: grid;
+    gap: .35rem;
+    margin-top: .35rem;
+  }
+  .objective-row, .reading-row, .activity-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .35rem;
+    align-items: center;
+    padding: .35rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .objective-row input,
+  .reading-row input,
+  .activity-row input { padding: .35rem .5rem; font-size: .88rem; }
+  .ai-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    height: fit-content;
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-md));
+  }
+  .ai-panel h3 {
+    margin: 0;
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-subtle);
+  }
+  .ai-actions { display: grid; gap: .35rem; }
+  .ai-actions button {
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .ai-output {
+    padding: var(--space-sm);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    max-height: 400px;
+    overflow-y: auto;
+    font-size: .85rem;
+    display: none;
+  }
+  .ai-output.is-visible { display: block; }
+  .ai-output .bubble__content {
+    font-size: .85rem;
+  }
+  .ai-output-actions {
+    display: flex;
+    gap: .35rem;
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--border);
+  }
+  .state-pill {
+    font-size: .72rem;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-weight: 700;
+  }
+  .state-pill[data-state="empty"]       { color: var(--text-subtle); }
+  .state-pill[data-state="drafting"]    { color: #0891b2; border-color: #0891b2; }
+  .state-pill[data-state="complete"]    { color: #059669; border-color: #059669; }
+  .state-pill[data-state="in_review"]   { color: #ca8a04; border-color: #ca8a04; }
+  .state-pill[data-state="approved"]    { color: #065f46; border-color: #10b981; background: #d1fae5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container lesson-shell"
+     data-course-slug="{{ course.slug }}"
+     data-course-id="{{ course.id }}"
+     data-lesson-id="{{ lesson.id }}"
+     data-version="{{ lesson.version }}">
+
+  <main class="lesson-editor">
+    <nav class="breadcrumb" style="margin:0">
+      <a href="{% url 'education:education-authoring-dashboard' %}">Authoring</a> ›
+      <a href="{% url 'education:education-authoring-edit' course.slug %}">{{ course.code }}</a> ›
+      M{{ module.number }} · U{{ unit.number }} · Lesson {{ lesson.number }}
+    </nav>
+
+    <div class="lesson-editor__meta">
+      <input type="text"
+             id="lesson-title"
+             value="{{ lesson.title }}"
+             placeholder="Lesson title"
+             style="font-size:1.25rem;font-weight:700;flex:1"
+             {% if not can_edit %}readonly{% endif %}>
+      <span class="state-pill" id="lesson-state" data-state="{{ lesson.state }}">
+        {{ lesson.get_state_display }}
+      </span>
+    </div>
+
+    <div class="form-field">
+      <label>Description (short, appears in lesson lists)</label>
+      <input type="text" id="lesson-description"
+             value="{{ lesson.description }}"
+             maxlength="300"
+             {% if not can_edit %}readonly{% endif %}>
+    </div>
+
+    <div class="form-field">
+      <label>Learning objectives</label>
+      <div class="objectives-list" id="objectives-list">
+        {% for obj in lesson.learning_objectives %}
+        <div class="objective-row">
+          <input type="text" value="{{ obj }}" class="objective-input">
+          <button type="button" class="btn btn--ghost btn--sm remove-row">×</button>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn btn--outline btn--sm" id="add-objective"
+              style="align-self:flex-start;margin-top:.35rem">
+        + Objective
+      </button>
+    </div>
+
+    <div class="form-field" style="flex:1;display:flex;flex-direction:column">
+      <label>Content</label>
+      <div class="lesson-body-split">
+        <textarea id="lesson-body"
+                  placeholder="Write the lesson in Markdown…&#10;&#10;Use ## for sections, **bold**, *italic*, lists, code blocks, LaTeX math ($…$)."
+                  {% if not can_edit %}readonly{% endif %}>{{ lesson.body_md }}</textarea>
+        <div class="lesson-preview bubble__content" id="lesson-preview"></div>
+      </div>
+    </div>
+
+    <details>
+      <summary style="cursor:pointer;font-weight:600;font-size:.88rem">
+        Readings &amp; activities (optional)
+      </summary>
+      <div style="padding-top:.75rem">
+        <div class="form-field">
+          <label>Readings</label>
+          <div class="readings-list" id="readings-list">
+            {% for r in lesson.readings %}
+            <div class="reading-row">
+              <input type="text" placeholder="Title" value="{{ r.title }}" class="reading-title">
+              <input type="text" placeholder="URL" value="{{ r.url }}" class="reading-url" style="grid-column:1">
+              <input type="text" placeholder="Kind (article/video/book)" value="{{ r.kind }}" class="reading-kind">
+              <button type="button" class="btn btn--ghost btn--sm remove-row">×</button>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="add-reading"
+                  style="align-self:flex-start;margin-top:.35rem">+ Reading</button>
+        </div>
+
+        <div class="form-field">
+          <label>Activities</label>
+          <div class="activities-list" id="activities-list">
+            {% for a in lesson.activities %}
+            <div class="activity-row">
+              <input type="text" placeholder="Kind (exercise/quiz/reflection)" value="{{ a.kind }}" class="activity-kind">
+              <input type="text" placeholder="Prompt" value="{{ a.prompt }}" class="activity-prompt">
+              <input type="number" placeholder="Minutes" value="{{ a.minutes|default:'' }}" class="activity-minutes">
+              <button type="button" class="btn btn--ghost btn--sm remove-row">×</button>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="add-activity"
+                  style="align-self:flex-start;margin-top:.35rem">+ Activity</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="form-field" style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+      <div>
+        <label>Estimated minutes</label>
+        <input type="number" id="lesson-minutes" min="0" max="600"
+               value="{{ lesson.estimated_minutes|default:'' }}" style="width:8rem">
+      </div>
+      <div style="margin-left:auto;display:flex;gap:.35rem">
+        <button class="btn btn--outline btn--sm" id="save-btn">Save</button>
+        <button class="btn btn--primary btn--sm" id="complete-btn">Mark complete</button>
+        <button class="btn btn--outline btn--sm" id="publish-btn">Send to review</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="ai-panel">
+    <h3>AI assist</h3>
+    <p style="font-size:.82rem;color:var(--text-subtle);margin:0">
+      Generate or improve lesson content. All output is streamed and
+      appears below before you accept it.
+    </p>
+
+    <select id="ai-model">
+      <option value="llama3">llama3</option>
+      <option value="mistral">mistral</option>
+      <option value="deepseek-r1">deepseek-r1</option>
+    </select>
+
+    <div class="ai-actions">
+      <button class="btn btn--outline btn--sm" data-ai="lesson_content">
+        ✨ Generate full content
+      </button>
+      <button class="btn btn--outline btn--sm" data-ai="lesson_outline">
+        📋 Generate outline only
+      </button>
+      <button class="btn btn--outline btn--sm" data-ai="lesson_examples">
+        💡 Add examples
+      </button>
+      <button class="btn btn--outline btn--sm" data-ai="lesson_quiz">
+        ❓ Add self-check quiz
+      </button>
+      <button class="btn btn--outline btn--sm" data-ai="lesson_improve">
+        ✏️ Improve current content
+      </button>
+      <button class="btn btn--outline btn--sm" data-ai="lesson_summarize">
+        📝 Summarize + key takeaways
+      </button>
+      <button class="btn btn--outline btn--sm" data-ai="lesson_accessibility">
+        ♿ Accessibility check
+      </button>
+    </div>
+
+    <div class="ai-output" id="ai-output">
+      <div class="bubble__content" id="ai-output-body"></div>
+      <div class="ai-output-actions">
+        <button class="btn btn--primary btn--sm" id="ai-apply">
+          Apply to content
+        </button>
+        <button class="btn btn--ghost btn--sm" id="ai-discard">Discard</button>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  "use strict";
+
+  const shell = document.querySelector(".lesson-shell");
+  const COURSE_SLUG = shell.dataset.courseSlug;
+  const COURSE_ID = shell.dataset.courseId;
+  const LESSON_ID = shell.dataset.lessonId;
+  const CSRF = "{{ csrf_token }}";
+  const WS_URL = (location.protocol === "https:" ? "wss" : "ws")
+             + "://" + location.host + "/ws/education/";
+
+  const titleInput = document.getElementById("lesson-title");
+  const descInput = document.getElementById("lesson-description");
+  const bodyInput = document.getElementById("lesson-body");
+  const preview = document.getElementById("lesson-preview");
+  const statePill = document.getElementById("lesson-state");
+  const minutesInput = document.getElementById("lesson-minutes");
+  const aiOutput = document.getElementById("ai-output");
+  const aiOutputBody = document.getElementById("ai-output-body");
+  const aiModel = document.getElementById("ai-model");
+
+  let currentAiAction = null;
+  let currentAiBuffer = "";
+
+  // =================================================================
+  // Live preview
+  // =================================================================
+  function renderPreview() {
+    if (!window.TOMarkdown) {
+      preview.textContent = bodyInput.value;
+      return;
+    }
+    TOMarkdown.render(preview, bodyInput.value, {
+      highlight: true, copyButtons: false,
+    });
+  }
+  bodyInput.addEventListener("input", renderPreview);
+  renderPreview();
+
+  // =================================================================
+  // Dynamic rows (objectives / readings / activities)
+  // =================================================================
+  document.getElementById("add-objective").onclick = () => {
+    const row = document.createElement("div");
+    row.className = "objective-row";
+    row.innerHTML = `
+      <input type="text" class="objective-input" placeholder="Objective">
+      <button type="button" class="btn btn--ghost btn--sm remove-row">×</button>`;
+    document.getElementById("objectives-list").appendChild(row);
+    row.querySelector("input").focus();
+  };
+
+  document.getElementById("add-reading").onclick = () => {
+    const row = document.createElement("div");
+    row.className = "reading-row";
+    row.innerHTML = `
+      <input type="text" class="reading-title" placeholder="Title">
+      <input type="text" class="reading-url" placeholder="URL" style="grid-column:1">
+      <input type="text" class="reading-kind" placeholder="Kind">
+      <button type="button" class="btn btn--ghost btn--sm remove-row">×</button>`;
+    document.getElementById("readings-list").appendChild(row);
+  };
+
+  document.getElementById("add-activity").onclick = () => {
+    const row = document.createElement("div");
+    row.className = "activity-row";
+    row.innerHTML = `
+      <input type="text" class="activity-kind" placeholder="Kind">
+      <input type="text" class="activity-prompt" placeholder="Prompt">
+      <input type="number" class="activity-minutes" placeholder="Minutes">
+      <button type="button" class="btn btn--ghost btn--sm remove-row">×</button>`;
+    document.getElementById("activities-list").appendChild(row);
+  };
+
+  document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("remove-row")) {
+      e.target.closest(".objective-row, .reading-row, .activity-row").remove();
+    }
+  });
+
+  // =================================================================
+  // Collect current lesson state from the DOM
+  // =================================================================
+  function collectLesson() {
+    const objectives = Array.from(
+      document.querySelectorAll(".objective-input"))
+      .map(i => i.value.trim()).filter(Boolean);
+
+    const readings = Array.from(
+      document.querySelectorAll(".reading-row"))
+      .map(row => ({
+        title: row.querySelector(".reading-title").value.trim(),
+        url: row.querySelector(".reading-url").value.trim(),
+        kind: row.querySelector(".reading-kind").value.trim(),
+      }))
+      .filter(r => r.title || r.url);
+
+    const activities = Array.from(
+      document.querySelectorAll(".activity-row"))
+      .map(row => {
+        const m = row.querySelector(".activity-minutes").value;
+        return {
+          kind: row.querySelector(".activity-kind").value.trim(),
+          prompt: row.querySelector(".activity-prompt").value.trim(),
+          minutes: m ? parseInt(m, 10) : null,
+        };
+      })
+      .filter(a => a.prompt);
+
+    return {
+      title: titleInput.value.trim(),
+      description: descInput.value.trim(),
+      body_md: bodyInput.value,
+      learning_objectives: objectives,
+      readings: readings,
+      activities: activities,
+      estimated_minutes: minutesInput.value
+        ? parseInt(minutesInput.value, 10) : null,
+    };
+  }
+
+  // =================================================================
+  // Save
+  // =================================================================
+  async function saveLesson(silent = false) {
+    const payload = collectLesson();
+    const r = await fetch(
+      `/authoring/${COURSE_SLUG}/lessons/${LESSON_ID}/save/`,
+      {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": CSRF,
+        },
+        body: JSON.stringify(payload),
+      });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (!silent) alert("Save failed: " + (data.error || r.status));
+      return null;
+    }
+    shell.dataset.version = data.version;
+    statePill.textContent = data.state.replace("_", " ");
+    statePill.dataset.state = data.state;
+    if (!silent) flashSaved();
+    return data;
+  }
+
+  let savedTimeout = null;
+  function flashSaved() {
+    const btn = document.getElementById("save-btn");
+    const orig = btn.textContent;
+    btn.textContent = "✓ Saved";
+    clearTimeout(savedTimeout);
+    savedTimeout = setTimeout(() => { btn.textContent = orig; }, 1500);
+  }
+
+  document.getElementById("save-btn").onclick = () => saveLesson(false);
+
+  document.getElementById("complete-btn").onclick = async () => {
+    await saveLesson(true);
+    const r = await fetch(
+      `/authoring/${COURSE_SLUG}/lessons/${LESSON_ID}/state/`,
+      {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": CSRF,
+        },
+        body: JSON.stringify({ state: "complete" }),
+      });
+    if (r.ok) {
+      statePill.textContent = "Complete";
+      statePill.dataset.state = "complete";
+    } else {
+      alert("Failed to mark complete");
+    }
+  };
+
+  document.getElementById("publish-btn").onclick = async () => {
+    await saveLesson(true);
+    const r = await fetch(
+      `/authoring/${COURSE_SLUG}/lessons/${LESSON_ID}/state/`,
+      {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": CSRF,
+        },
+        body: JSON.stringify({ state: "in_review" }),
+      });
+    if (r.ok) {
+      statePill.textContent = "In review";
+      statePill.dataset.state = "in_review";
+    } else {
+      alert("Failed to send to review");
+    }
+  };
+
+  // =================================================================
+  // AI assistance
+  // =================================================================
+  document.querySelectorAll("[data-ai]").forEach((btn) => {
+    btn.addEventListener("click", () => runAi(btn.dataset.ai));
+  });
+
+  function runAi(action) {
+    if (!window.TOMarkdown) {
+      alert("Markdown renderer not loaded — reload the page");
+      return;
+    }
+    currentAiAction = action;
+    currentAiBuffer = "";
+    aiOutput.classList.add("is-visible");
+    aiOutputBody.innerHTML = "<em>Generating…</em>";
+
+    const ws = new WebSocket(WS_URL);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({
+        action: "ai_assist",
+        assist: action,
+        model: aiModel.value,
+        draft_lesson_id: LESSON_ID,
+        draft_course_id: null,
+        extra: "",
+      }));
+    };
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type === "start") {
+        currentAiBuffer = "";
+        aiOutputBody.innerHTML = "";
+      } else if (m.type === "chunk") {
+        currentAiBuffer += m.delta;
+        TOMarkdown.render(aiOutputBody, currentAiBuffer, {
+          highlight: false,
+        });
+      } else if (m.type === "end") {
+        TOMarkdown.render(aiOutputBody, currentAiBuffer, {
+          highlight: true,
+        });
+        ws.close();
+      } else if (m.type === "error") {
+        aiOutputBody.textContent = "⚠ " + m.message;
+        ws.close();
+      }
+    };
+    ws.onclose = () => {
+      // no-op
+    };
+  }
+
+  document.getElementById("ai-discard").onclick = () => {
+    aiOutput.classList.remove("is-visible");
+    aiOutputBody.innerHTML = "";
+    currentAiAction = null;
+    currentAiBuffer = "";
+  };
+
+  document.getElementById("ai-apply").onclick = () => {
+    if (!currentAiBuffer.trim()) return;
+    const currentBody = bodyInput.value;
+
+    // Apply strategy depends on the action
+    let newBody;
+    switch (currentAiAction) {
+      case "lesson_content":
+      case "lesson_outline":
+      case "lesson_improve":
+        // Replace entirely
+        if (currentBody.trim()
+            && !confirm(
+                "Replace existing content with the AI output?")) {
+          return;
+        }
+        newBody = currentAiBuffer;
+        break;
+
+      case "lesson_examples":
+      case "lesson_quiz":
+        // Append
+        newBody = (currentBody.trim()
+                   ? currentBody.trimEnd() + "\n\n"
+                   : "") + currentAiBuffer;
+        break;
+
+      case "lesson_summarize":
+        // Populate description + append takeaways
+        const gistMatch = currentAiBuffer.match(
+          /\*\*Summary:\*\*\s*(.+?)(?:\n\n|$)/s);
+        if (gistMatch) {
+          descInput.value = gistMatch[1].trim().slice(0, 300);
+        }
+        newBody = (currentBody.trim()
+                   ? currentBody.trimEnd() + "\n\n"
+                   : "") + currentAiBuffer;
+        break;
+
+      case "lesson_accessibility":
+        // Just show, don't modify content
+        alert("Accessibility review shown above. "
+              + "Edit the content manually to address the issues.");
+        return;
+
+      default:
+        newBody = currentAiBuffer;
+    }
+
+    bodyInput.value = newBody;
+    renderPreview();
+    aiOutput.classList.remove("is-visible");
+    aiOutputBody.innerHTML = "";
+    currentAiAction = null;
+    currentAiBuffer = "";
+    saveLesson(true);
+  };
+
+  // =================================================================
+  // Autosave every 30s if content changed
+  // =================================================================
+  let lastSaved = JSON.stringify(collectLesson());
+  setInterval(() => {
+    const current = JSON.stringify(collectLesson());
+    if (current !== lastSaved) {
+      lastSaved = current;
+      saveLesson(true);
+    }
+  }, 30000);
+
+  // =================================================================
+  // Warn on unload
+  // =================================================================
+  window.addEventListener("beforeunload", (e) => {
+    const current = JSON.stringify(collectLesson());
+    if (current !== lastSaved) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+})();
+</script>
+{% endblock %}

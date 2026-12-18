@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}AI Workbench · TrustOpen Cohort{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:900px">
+  <div class="section__head section__head--left">
+    <h1 class="section__title">AI Workbench</h1>
+    <p class="section__lead">Get help with welcome messages, event planning, facilitation, and more.</p>
+  </div>
+  <div class="ai-panel">
+    <div class="ai-panel__controls" style="display:grid;grid-template-columns:1fr 1fr auto;gap:var(--space-sm);align-items:end">
+      <div>
+        <label for="ai-action">Action</label>
+        <select id="ai-action">
+          <option value="welcome">Welcome message</option>
+          <option value="suggest">Suggest topics</option>
+          <option value="plan_event">Plan event</option>
+          <option value="schedule">Schedule tasks</option>
+          <option value="faq">Answer FAQ</option>
+          <option value="poll">Draft poll</option>
+          <option value="announce">Draft announcement</option>
+        </select>
+      </div>
+      <div>
+        <label for="ai-model">Model</label>
+        <select id="ai-model">{% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
+      </div>
+      <div>
+        <label for="ai-cohort">Cohort (optional)</label>
+        <select id="ai-cohort">
+          <option value="">—</option>
+          {% for m in my_cohorts %}<option value="{{ m.cohort.id }}">{{ m.cohort.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-field" style="margin-top:var(--space-md)">
+      <label for="ai-prompt">Your request or extra context</label>
+      <textarea id="ai-prompt" rows="6"></textarea>
+    </div>
+    <div class="form-actions" style="margin-top:var(--space-md)">
+      <button class="btn btn--primary" id="ai-run">Run</button>
+    </div>
+  </div>
+  <div id="ai-output" class="ai-output" aria-live="polite" style="margin-top:var(--space-lg)"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const aiOutput = document.getElementById("ai-output");
+  const aiAction = document.getElementById("ai-action");
+  const aiModel = document.getElementById("ai-model");
+  const aiCohort = document.getElementById("ai-cohort");
+  const aiPrompt = document.getElementById("ai-prompt");
+  const runBtn = document.getElementById("ai-run");
+  let socket = null, currentBuf = "", currentTarget = null;
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(`${proto}://${location.host}/ws/cohort/`);
+    socket.addEventListener("message", (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "ai.start") {
+        currentBuf = "";
+        aiOutput.innerHTML = '<div class="ai-output__head"><span class="badge">' + m.assist + '</span> <span class="badge">' + m.model + '</span></div><div class="ai-output__body bubble__content"><em>…</em></div>';
+        currentTarget = aiOutput.querySelector(".ai-output__body");
+      } else if (m.type === "ai.chunk") {
+        currentBuf += m.delta;
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: false });
+        else currentTarget.textContent = currentBuf;
+      } else if (m.type === "ai.end") {
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: true, copyButtons: true });
+      } else if (m.type === "error") {
+        aiOutput.innerHTML = '<div class="alert alert--error">' + m.message + '</div>';
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+  connect();
+
+  runBtn.addEventListener("click", () => {
+    if (!socket || socket.readyState !== WebSocket.OPEN) { alert("Not connected"); return; }
+    aiOutput.innerHTML = '<em>Asking AI…</em>';
+    socket.send(JSON.stringify({
+      action: "ai.assist",
+      assist: aiAction.value,
+      model: aiModel.value,
+      cohort_id: aiCohort.value || null,
+      extra: aiPrompt.value,
+    }));
+  });
+})();
+</script>
+{% endblock %}

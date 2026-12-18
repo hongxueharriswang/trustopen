@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Explore · TrustOpen Cohort{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Explore</p>
+    <h1 class="section__title">Discover communities</h1>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search…" style="flex:1">
+    <select name="kind">
+      <option value="">All kinds</option>
+      {% for k, label in kinds %}
+      <option value="{{ k }}" {% if filter_kind == k %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+  </form>
+  <div class="cohort-tiles">
+    {% for c in cohorts %}
+    <a href="{% url 'cohort:cohort-detail' c.slug %}" class="cohort-tile"
+       style="--tile-color: {{ c.cover_color }}">
+      <div class="cohort-tile__emoji">{{ c.emoji }}</div>
+      <div class="cohort-tile__body">
+        <h3 class="cohort-tile__name">{{ c.name }}</h3>
+        {% if c.tagline %}<p class="cohort-tile__tagline">{{ c.tagline }}</p>{% endif %}
+        <p class="cohort-tile__role">{{ c.get_kind_display }} · {{ c.n_members }} member{{ c.n_members|pluralize }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <p class="empty-state">No cohorts match your filters.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

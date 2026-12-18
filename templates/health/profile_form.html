@@ -1,0 +1,37 @@
+    {% extends "base.html" %}
+    {% block title %}Edit profile · TrustOpen Health{% endblock %}
+    {% block content %}
+    {% include "health/partials/ribbon.html" %}
+    <div class="container container--narrow" style="padding-block:var(--space-xl)">
+      <h1 class="section__title">Edit your profile</h1>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+          <div class="form-field"><label>Preferred name</label><input name="preferred_name" value="{{ profile.preferred_name }}"></div>
+          <div class="form-field"><label>Pronouns</label><input name="pronouns" value="{{ profile.pronouns }}"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-sm)">
+          <div class="form-field"><label>Blood type</label><input name="blood_type" value="{{ profile.blood_type }}"></div>
+          <div class="form-field"><label>Height (cm)</label><input name="height_cm" value="{{ profile.height_cm|default_if_none:'' }}"></div>
+          <div class="form-field"><label>Weight (kg)</label><input name="weight_kg" value="{{ profile.weight_kg|default_if_none:'' }}"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+          <div class="form-field"><label>Primary language</label><input name="primary_language" value="{{ profile.primary_language }}"></div>
+          <div class="form-field"><label>Region</label><input name="region" value="{{ profile.region }}"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+          <div class="form-field"><label>Emergency contact name</label><input name="emergency_contact_name" value="{{ profile.emergency_contact_name }}"></div>
+          <div class="form-field"><label>Emergency contact phone</label><input name="emergency_contact_phone" value="{{ profile.emergency_contact_phone }}"></div>
+        </div>
+        <div class="form-field"><label>Known allergies (comma-separated)</label>
+          <input name="allergies" value="{{ profile.allergies_summary|join:', ' }}"></div>
+        <div class="form-field"><label>Family history (one per line)</label>
+          <textarea name="family_history" rows="4">{{ profile.family_history|join:'
+' }}</textarea></div>
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">Save profile</button>
+          <a class="btn btn--ghost" href="{% url 'health-patient-portal' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+    {% endblock %}

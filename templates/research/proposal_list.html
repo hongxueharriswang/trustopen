@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Proposals · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Proposals</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Build</p>
+    <h1 class="section__title">Grant Proposals</h1>
+    <p class="section__lead">Draft, collaborate, submit — with AI-assisted literature review, methods, and budget justification.</p>
+  </div>
+  <div class="research-filters">
+    <a class="research-filter {% if not filter_state %}is-active{% endif %}" href="?">All</a>
+    <a class="research-filter {% if filter_state == 'draft' %}is-active{% endif %}" href="?state=draft">Drafts</a>
+    <a class="research-filter {% if filter_state == 'submitted' %}is-active{% endif %}" href="?state=submitted">Submitted</a>
+    <a class="research-filter {% if filter_state == 'under_review' %}is-active{% endif %}" href="?state=under_review">Under Review</a>
+    <a class="research-filter {% if filter_state == 'awarded' %}is-active{% endif %}" href="?state=awarded">Awarded</a>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search…" style="flex:1">
+    <button class="btn btn--primary btn--sm" type="submit">Search</button>
+    {% if user.is_authenticated %}<a class="btn btn--outline btn--sm" href="/proposals/new/" style="margin-left:auto">+ New proposal</a>{% endif %}
+  </form>
+  <ul class="card-list">
+    {% for p in proposals %}
+    <li class="card">
+      <h3 class="card__title"><a href="/proposals/{{ p.id }}/">{{ p.title }}</a></h3>
+      <p class="card__meta">
+        {{ p.lead_researcher.display_name }}{% if p.institution %} · {{ p.institution.name }}{% endif %}
+        · <span class="badge">{{ p.get_state_display }}</span>
+        {% if p.is_ai_assisted %}· <span class="badge badge--ai">AI assisted</span>{% endif %}
+      </p>
+      {% if p.abstract %}<p style="font-size:.92rem;color:var(--text-muted)">{{ p.abstract|truncatechars:240 }}</p>{% endif %}
+    </li>
+    {% empty %}<li class="empty-state">No proposals yet.{% if user.is_authenticated %} <a href="/proposals/new/">Start the first one.</a>{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

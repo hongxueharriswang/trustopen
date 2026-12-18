@@ -1,0 +1,16 @@
+{% comment %}
+Nine-app ribbon for TrustOpen Society.
+The slug `kind_slug` (set by views.app_view and proposal views) drives
+the active tab. On the home page it's empty, so no tab highlights.
+{% endcomment %}
+<nav class="society-apps" aria-label="Society applications">
+  <a href="/society/consultations/" class="society-app {% if kind_slug == 'consultations' %}is-current{% endif %}" style="--app-accent:#15803D"><span class="society-app__dot"></span>Consultations</a>
+  <a href="/society/policies/"      class="society-app {% if kind_slug == 'policies' %}is-current{% endif %}"      style="--app-accent:#0369A1"><span class="society-app__dot"></span>Policy</a>
+  <a href="/society/legislation/"   class="society-app {% if kind_slug == 'legislation' %}is-current{% endif %}"   style="--app-accent:#7C3AED"><span class="society-app__dot"></span>Legislation</a>
+  <a href="/society/budgets/"       class="society-app {% if kind_slug == 'budgets' %}is-current{% endif %}"       style="--app-accent:#CA8A04"><span class="society-app__dot"></span>Budgets</a>
+  <a href="/society/universities/"  class="society-app {% if kind_slug == 'universities' %}is-current{% endif %}"  style="--app-accent:#0891B2"><span class="society-app__dot"></span>Universities</a>
+  <a href="/society/organizations/" class="society-app {% if kind_slug == 'organizations' %}is-current{% endif %}" style="--app-accent:#15803D"><span class="society-app__dot"></span>Organizations</a>
+  <a href="/society/justice/"       class="society-app {% if kind_slug == 'justice' %}is-current{% endif %}"       style="--app-accent:#B91C1C"><span class="society-app__dot"></span>Justice</a>
+  <a href="/society/oversight/"     class="society-app {% if kind_slug == 'oversight' %}is-current{% endif %}"     style="--app-accent:#0F766E"><span class="society-app__dot"></span>Oversight</a>
+  <a href="/society/innovation/"    class="society-app {% if kind_slug == 'innovation' %}is-current{% endif %}"    style="--app-accent:#7C3AED"><span class="society-app__dot"></span>Innovation</a>
+</nav>

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ publication.title }} · TrustOpen Press{% endblock %}
+
+{% block extra_head %}
+<style>
+  .pub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+              gap: var(--space-2xl); padding-block: var(--space-lg) var(--space-2xl); }
+  @media (max-width: 1100px) { .pub-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+
+<div class="container pub-grid">
+  <main>
+    <article class="publication-header">
+      <p class="publication-kicker">
+        {{ publication.get_kind_display }}
+        {% if publication.journal %} · <a href="{% url 'press-journal-detail' publication.journal.slug %}">{{ publication.journal.name }}</a>{% endif %}
+        {% if publication.conference %} · {{ publication.conference.name }}{% endif %}
+      </p>
+      <h1 class="publication-title">{{ publication.title }}</h1>
+      {% if publication.subtitle %}<p class="publication-subtitle">{{ publication.subtitle }}</p>{% endif %}
+      {% include "press/partials/byline.html" with pub=publication %}
+      <div class="press-feed__chips">{% include "press/partials/trust_chips.html" with pub=publication %}</div>
+    </article>
+
+    {% if publication.abstract %}
+    <section class="publication-section">
+      <h2 class="publication-section__head">Abstract</h2>
+      <div class="publication-prose publication-prose--abstract">
+        <script type="text/plain" class="bubble__source">{{ publication.abstract }}</script>
+        <div class="bubble__content"></div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if publication.body %}
+    <section class="publication-section">
+      <div class="publication-prose publication-prose--drop-cap">
+        <script type="text/plain" class="bubble__source">{{ publication.body }}</script>
+        <div class="bubble__content"></div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if publication.keywords %}
+    <section class="publication-section">
+      <h2 class="publication-section__head">Keywords</h2>
+      <div class="tags">{% for k in publication.keywords %}<span class="tag">{{ k }}</span>{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    {% if publication.is_ai_assisted and publication.ai_disclosure %}
+    <section class="publication-section publication-disclosure">
+      <h2 class="publication-section__head">AI disclosure</h2>
+      <p>{{ publication.ai_disclosure|linebreaksbr }}</p>
+    </section>
+    {% endif %}
+
+    {% if reviews %}
+    <section class="publication-section">
+      <h2 class="publication-section__head">Peer review reports</h2>
+      {% for a in reviews %}
+      <article class="review-report">
+        <header>
+          <strong>Reviewer {{ forloop.counter }}</strong>
+          <span class="muted"> · {{ a.get_state_display }}{% if a.report and a.report.recommendation %} · Recommendation: {{ a.report.get_recommendation_display }}{% endif %}</span>
+        </header>
+        {% if a.report %}
+          {% if a.report.summary %}<p><strong>Summary:</strong> {{ a.report.summary }}</p>{% endif %}
+          {% if a.report.strengths %}<p><strong>Strengths:</strong> {{ a.report.strengths }}</p>{% endif %}
+          {% if a.report.weaknesses %}<p><strong>Weaknesses:</strong> {{ a.report.weaknesses }}</p>{% endif %}
+        {% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if citations_out %}
+    <section class="publication-section">
+      <h2 class="publication-section__head">References</h2>
+      <ol class="references">
+        {% for c in citations_out %}
+        <li>
+          {% if c.cited %}<a href="{% url 'press-publication-detail' c.cited.slug %}">{{ c.cited.title }}</a>{% else %}{{ c.external }}{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+  </main>
+
+  <aside class="publication-aside">
+    <div class="colophon">
+      <h3 class="colophon__head">Colophon</h3>
+      <dl class="colophon__list">
+        {% if publication.doi %}<dt>DOI</dt><dd><code>{{ publication.doi }}</code></dd>{% endif %}
+        {% if publication.isbn %}<dt>ISBN</dt><dd><code>{{ publication.isbn }}</code></dd>{% endif %}
+        {% if publication.issn %}<dt>ISSN</dt><dd><code>{{ publication.issn }}</code></dd>{% endif %}
+        {% if publication.license %}<dt>License</dt><dd>{{ publication.license }}</dd>{% endif %}
+        {% if publication.publication_date %}<dt>Published</dt><dd>{{ publication.publication_date|date:"F j, Y" }}</dd>{% endif %}
+        <dt>Version</dt><dd>{{ publication.version }}</dd>
+        <dt>Language</dt><dd>{{ publication.language|upper }}</dd>
+        <dt>Views</dt><dd>{{ publication.view_count }}</dd>
+        <dt>Downloads</dt><dd>{{ publication.download_count }}</dd>
+      </dl>
+    </div>
+
+    {% if publication.formats.all %}
+    <div class="colophon">
+      <h3 class="colophon__head">Available formats</h3>
+      <ul class="format-list">
+        {% for f in publication.formats.all %}
+        <li>
+          <span class="format-list__label">{{ f.get_kind_display }}</span>
+          {% if f.file_url %}<a href="{{ f.file_url }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if ai_history %}
+    <div class="colophon">
+      <h3 class="colophon__head">Recent AI assistance</h3>
+      <ul class="format-list">
+        {% for a in ai_history %}
+        <li>
+          <span class="format-list__label">{{ a.get_action_display }}</span>
+          <span class="muted">{{ a.created_at|timesince }} ago</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated and user == publication.corresponding_author %}
+    <div class="colophon">
+      <h3 class="colophon__head">Author tools</h3>
+      <a class="btn btn--outline btn--sm" href="{% url 'press-publication-edit' publication.slug %}" style="width:100%">Edit manuscript</a>
+    </div>
+    {% endif %}
+
+    <div class="colophon">
+      <h3 class="colophon__head">AI assistance</h3>
+      <label for="ai-model" class="visually-hidden">Model</label>
+      <select id="ai-model">{% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
+      <div class="ai-actions" style="margin-top:var(--space-sm)">
+        <button class="btn btn--outline btn--sm" data-ai="summarize">Summarize</button>
+        <button class="btn btn--outline btn--sm" data-ai="lay_summary">Lay summary</button>
+        <button class="btn btn--outline btn--sm" data-ai="copy_edit">Copy edit</button>
+        <button class="btn btn--outline btn--sm" data-ai="fact_check">Fact check</button>
+        <button class="btn btn--outline btn--sm" data-ai="metadata">Metadata</button>
+        <button class="btn btn--outline btn--sm" data-ai="social_post">Social posts</button>
+        <button class="btn btn--outline btn--sm" data-ai="outline">Outline</button>
+      </div>
+      <div id="ai-output" class="ai-output" aria-live="polite" style="margin-top:var(--space-md)"></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+
+  const aiOutput = document.getElementById("ai-output");
+  const aiModel = document.getElementById("ai-model");
+  let socket = null, currentBuf = "", currentTarget = null;
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(`${proto}://${location.host}/ws/press/`);
+    socket.addEventListener("message", (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "start") {
+        currentBuf = "";
+        aiOutput.innerHTML = '<div class="ai-output__head"><span class="badge">' + m.assist + '</span> <span class="badge">' + m.model + '</span></div><div class="ai-output__body bubble__content"><em>…</em></div>';
+        currentTarget = aiOutput.querySelector(".ai-output__body");
+      } else if (m.type === "chunk") {
+        currentBuf += m.delta;
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: false });
+        else currentTarget.textContent = currentBuf;
+      } else if (m.type === "end") {
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: true, copyButtons: true });
+        currentTarget = null;
+      } else if (m.type === "error") {
+        aiOutput.innerHTML = '<div class="alert alert--error">' + m.message + '</div>';
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+  connect();
+
+  document.querySelectorAll("[data-ai]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) { alert("Not connected"); return; }
+      aiOutput.innerHTML = '<em>Asking AI…</em>';
+      socket.send(JSON.stringify({
+        action: "ai_assist",
+        assist: btn.dataset.ai,
+        model: aiModel.value,
+        publication_id: "{{ publication.id }}",
+      }));
+    });
+  });
+})();
+</script>
+{% endblock %}

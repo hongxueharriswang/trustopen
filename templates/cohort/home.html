@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen Cohort{% endblock %}
+{% block content %}
+{% if cohort %}
+  {% include "cohort/partials/cohort_nav.html" %}
+{% endif %}
+<section class="cohort-hero">
+  <div class="container">
+    <div class="cohort-hero__inner">
+      <div>
+        <p class="section__eyebrow">TrustOpen Cohort</p>
+        <h1 class="cohort-hero__title">Communities that <span style="color:var(--secondary)">organize</span>, together.</h1>
+        <p class="cohort-hero__sub">Create a community. Run projects. Plan events. Vote on decisions. All in one place — with AI as facilitator, never as boss.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:var(--space-lg)">
+          <a class="btn btn--primary" href="{% url 'cohort:cohort-create' %}">+ Create a cohort</a>
+          <a class="btn btn--outline" href="{% url 'cohort:cohort-explore' %}">Explore communities</a>
+        </div>
+      </div>
+      <div class="cohort-hero__art" aria-hidden="true">
+        <div class="constellation constellation--lg">
+          <span class="avatar-circle" style="--av-color:#7C3AED">A</span>
+          <span class="avatar-circle" style="--av-color:#E11D48">B</span>
+          <span class="avatar-circle" style="--av-color:#0891B2">C</span>
+          <span class="avatar-circle" style="--av-color:#CA8A04">D</span>
+          <span class="avatar-circle" style="--av-color:#059669">E</span>
+          <span class="avatar-circle" style="--av-color:#DB2777">F</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if my_cohorts %}
+<section class="section" style="padding-block:var(--space-xl)">
+  <div class="container">
+    <h2 class="section__title" style="font-size:var(--step-2)">Your cohorts</h2>
+    <div class="cohort-tiles">
+      {% for m in my_cohorts %}
+      <a href="{% url 'cohort:cohort-detail' m.cohort.slug %}" class="cohort-tile"
+         style="--tile-color: {{ m.cohort.cover_color }}">
+        <div class="cohort-tile__emoji">{{ m.cohort.emoji }}</div>
+        <div class="cohort-tile__body">
+          <h3 class="cohort-tile__name">{{ m.cohort.name }}</h3>
+          <p class="cohort-tile__role">{{ m.get_role_display }} · {{ m.cohort.member_count }} member{{ m.cohort.member_count|pluralize }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section__head section__head--left">
+      <p class="section__eyebrow">Discover</p>
+      <h2 class="section__title">Public cohorts</h2>
+    </div>
+    <div class="cohort-tiles">
+      {% for c in cohorts %}
+      <a href="{% url 'cohort:cohort-detail' c.slug %}" class="cohort-tile"
+         style="--tile-color: {{ c.cover_color }}">
+        <div class="cohort-tile__emoji">{{ c.emoji }}</div>
+        <div class="cohort-tile__body">
+          <h3 class="cohort-tile__name">{{ c.name }}</h3>
+          {% if c.tagline %}<p class="cohort-tile__tagline">{{ c.tagline }}</p>{% endif %}
+          <p class="cohort-tile__role">{{ c.get_kind_display }} · {{ c.n_members }} member{{ c.n_members|pluralize }}</p>
+        </div>
+      </a>
+      {% empty %}
+      <p class="empty-state">No public cohorts yet. <a href="{% url 'cohort:cohort-create' %}">Create the first one.</a></p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--stats">
+  <div class="container">
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <div class="stat"><p class="stat__value">{{ stats.cohorts }}</p><p class="stat__label">Cohorts</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.members }}</p><p class="stat__label">Memberships</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.events }}</p><p class="stat__label">Upcoming events</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.polls }}</p><p class="stat__label">Open polls</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

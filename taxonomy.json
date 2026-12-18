@@ -1,0 +1,457 @@
+{
+  "_comment": "TrustOpen catalogue taxonomy. Edit this file and re-run build_tree.py to (re)create the folder hierarchy. Courses marked with no 'index.html' on disk will get a minimal placeholder. Existing index.html files are never overwritten.",
+  "version": 1,
+
+  "root": {
+    "children": [
+
+      { "slug": "science", "name": "Faculty of Science", "icon": "fas fa-flask",
+        "color": "#0f7b6c",
+        "tagline": "Understand the physical and life sciences.",
+        "description": "Mathematics, physics, chemistry, biology, and the computational foundations that connect them.",
+        "children": [
+          { "slug": "mathematics", "name": "Department of Mathematics",
+            "icon": "fas fa-square-root-variable", "color": "#9a6b12",
+            "tagline": "Proof, computation, and the language of structure.",
+            "children": [
+              { "slug": "calculus", "name": "Calculus", "courses": [
+                {"code": "MATH 2600", "title": "Applied Calculus", "topic": "Calculus"},
+                {"code": "MATH 2650", "title": "Calculus I", "topic": "Calculus"},
+                {"code": "MATH 2660", "title": "Calculus II", "topic": "Calculus"},
+                {"code": "MATH 3650", "title": "Multivariable & Vector Calculus", "topic": "Calculus"}
+              ]},
+              { "slug": "algebra", "name": "Algebra", "courses": [
+                {"code": "MATH 2700", "title": "Linear Algebra", "topic": "Algebra"},
+                {"code": "MATH 2710", "title": "Advanced Linear Algebra", "topic": "Algebra"}
+              ]},
+              { "slug": "discrete_and_computational", "name": "Discrete & Computational", "courses": [
+                {"code": "MATH 2090", "title": "Applied Finite Math", "topic": "Discrete Math"},
+                {"code": "MATH 3090", "title": "Discrete Math for Computing", "topic": "Discrete Math"}
+              ]},
+              { "slug": "pure_mathematics", "name": "Pure Mathematics", "courses": [
+                {"code": "MATH 3700", "title": "Real Analysis & Dynamical Sys", "topic": "Analysis"},
+                {"code": "MATH 4090", "title": "Number Theory", "topic": "Number Theory"},
+                {"code": "MATH 4920", "title": "Advanced Special Study", "topic": "Special Study"}
+              ]},
+              { "slug": "applied_mathematics", "name": "Applied Mathematics", "courses": [
+                {"code": "MATH 3760", "title": "ODEs & Dynamical Models", "topic": "Applied Math"},
+                {"code": "MATH 4760", "title": "PDEs & Boundary Value", "topic": "Applied Math"},
+                {"code": "MATH 4800", "title": "Mathematical Modelling", "topic": "Applied Math"},
+                {"code": "MATH 4810", "title": "Computational Modelling", "topic": "Applied Math"}
+              ]},
+              { "slug": "statistics", "name": "Statistics",
+                "tagline": "Turn data into evidence.",
+                "courses": [
+                  {"code": "MATH 2150", "title": "Applied Statistics", "topic": "Statistics"},
+                  {"code": "MATH 2160", "title": "Computer-Based Statistics", "topic": "Statistics"},
+                  {"code": "MATH 3150", "title": "Statistical Modelling", "topic": "Statistics"}
+                ]}
+            ]},
+
+          { "slug": "physics", "name": "Department of Physics",
+            "icon": "fas fa-atom", "color": "#6d597a",
+            "children": [
+              { "slug": "classical_mechanics", "name": "Classical Mechanics", "courses": [
+                {"code": "PHYS 210", "title": "Classical Mechanics", "topic": "Physics"}
+              ]},
+              { "slug": "quantum_physics", "name": "Quantum Physics", "courses": [
+                {"code": "PHYS 310", "title": "Quantum Mechanics I", "topic": "Physics"},
+                {"code": "PHYS 410", "title": "Quantum Mechanics II", "topic": "Physics"}
+              ]},
+              { "slug": "astrophysics", "name": "Astrophysics", "courses": [
+                {"code": "PHYS 350", "title": "Introduction to Astrophysics", "topic": "Physics"}
+              ]}
+            ]},
+
+          { "slug": "chemistry", "name": "Department of Chemistry",
+            "icon": "fas fa-flask", "color": "#0f7b6c",
+            "children": [
+              { "slug": "organic_chemistry", "name": "Organic Chemistry", "courses": [
+                {"code": "CHEM 210", "title": "Organic Chemistry I", "topic": "Chemistry"}
+              ]},
+              { "slug": "physical_chemistry", "name": "Physical Chemistry", "courses": [
+                {"code": "CHEM 320", "title": "Physical Chemistry", "topic": "Chemistry"},
+                {"code": "CHEM 420", "title": "Quantum Chemistry", "topic": "Chemistry"}
+              ]}
+            ]},
+
+          { "slug": "biology", "name": "Department of Biology",
+            "icon": "fas fa-dna", "color": "#256d3d",
+            "children": [
+              { "slug": "molecular_biology", "name": "Molecular Biology", "courses": [
+                {"code": "BIOL 220", "title": "Molecular Biology", "topic": "Biology"}
+              ]},
+              { "slug": "ecology", "name": "Ecology", "courses": [
+                {"code": "BIOL 330", "title": "Ecology", "topic": "Biology"}
+              ]},
+              { "slug": "genetics", "name": "Genetics", "courses": [
+                {"code": "BIOL 410", "title": "Genetics", "topic": "Biology"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "computing", "name": "School of Computing", "icon": "fas fa-microchip",
+        "color": "#1f4e8c",
+        "tagline": "Build the systems of tomorrow.",
+        "description": "Artificial intelligence, computer science, cybersecurity, data science, and information systems.",
+        "children": [
+          { "slug": "artificial_intelligence", "name": "Department of Artificial Intelligence",
+            "icon": "fas fa-robot", "color": "#e76f51",
+            "tagline": "Build systems that reason, learn, and behave safely.",
+            "children": [
+              { "slug": "knowledge_representation", "name": "Knowledge Representation", "courses": [
+                {"code": "AGIS 001", "title": "COH & GISMOL", "topic": "AI"},
+                {"code": "AGIS 005", "title": "UniLog Constraints", "topic": "AI"}
+              ]},
+              { "slug": "machine_learning", "name": "Machine Learning", "courses": [
+                {"code": "AGIS 008", "title": "DLSM", "topic": "AI"},
+                {"code": "COMP 3280", "title": "ML Fundamentals", "topic": "AI"},
+                {"code": "COMP 3290", "title": "Advanced ML & Deep Learning", "topic": "AI"}
+              ]},
+              { "slug": "applied_ai", "name": "Applied AI", "courses": [
+                {"code": "COMP 3270", "title": "Generative AI", "topic": "AI"},
+                {"code": "COMP 4290", "title": "AI Systems Engineering", "topic": "AI"}
+              ]},
+              { "slug": "multi_agent_systems", "name": "Multi-Agent Systems", "courses": [
+                {"code": "AGIS 009", "title": "LTM-MAS", "topic": "AI"}
+              ]},
+              { "slug": "computational_ethics", "name": "Computational Ethics", "courses": [
+                {"code": "AGIS 010", "title": "MCTEV", "topic": "AI"}
+              ]},
+              { "slug": "learning_sciences", "name": "Learning Sciences", "courses": [
+                {"code": "AGIS 007", "title": "PSF", "topic": "AI"},
+                {"code": "AGIS 011", "title": "CTEHF", "topic": "AI"}
+              ]},
+              { "slug": "governance_systems", "name": "Governance Systems", "courses": [
+                {"code": "AGIS 002", "title": "ZRB Toolkit", "topic": "AI"},
+                {"code": "AGIS 003", "title": "CZOA / CZOI", "topic": "AI"},
+                {"code": "AGIS 006", "title": "GSM-J", "topic": "AI"}
+              ]},
+              { "slug": "research", "name": "Research", "courses": [
+                {"code": "COMP 5290", "title": "Research Topics in AI", "topic": "AI"}
+              ]}
+            ]},
+
+          { "slug": "computer_science", "name": "Department of Computer Science",
+            "icon": "fas fa-laptop-code", "color": "#1f4e8c",
+            "children": [
+              { "slug": "fundamentals", "name": "Fundamentals", "courses": [
+                {"code": "COMP 200", "title": "Introduction to Computing", "topic": "CS"}
+              ]},
+              { "slug": "programming", "name": "Programming", "courses": [
+                {"code": "COMP 218", "title": "Python Programming", "topic": "CS"},
+                {"code": "COMP 268", "title": "Java Programming", "topic": "CS"}
+              ]},
+              { "slug": "web_systems", "name": "Web Systems", "courses": [
+                {"code": "COMP 466", "title": "Advanced Web Technologies", "topic": "CS"},
+                {"code": "COMP 4660", "title": "Full Stack Web", "topic": "CS"}
+              ]},
+              { "slug": "game_programming", "name": "Game Programming", "courses": [
+                {"code": "COMP 369", "title": "Practical Game Programming", "topic": "CS"}
+              ]}
+            ]},
+
+          { "slug": "information_systems", "name": "Department of Information Systems",
+            "icon": "fas fa-server", "color": "#1f4e8c",
+            "children": [
+              { "slug": "database_systems", "name": "Database Systems", "courses": [
+                {"code": "COMP 210", "title": "Intro to Info Systems", "topic": "DB"}
+              ]}
+            ]},
+
+          { "slug": "cybersecurity", "name": "Department of Cybersecurity",
+            "icon": "fas fa-shield-halved", "color": "#9b2c1c",
+            "children": [
+              { "slug": "network_security", "name": "Network Security", "courses": [
+                {"code": "COMP 400", "title": "Computer & Network Security", "topic": "Sec"}
+              ]},
+              { "slug": "enterprise_security", "name": "Enterprise Security", "courses": [
+                {"code": "COMP 660", "title": "Enterprise Info & Network Security", "topic": "Sec"},
+                {"code": "COMP 6660", "title": "Enterprise Cybersecurity", "topic": "Sec"}
+              ]}
+            ]},
+
+          { "slug": "data_science", "name": "Department of Data Science",
+            "icon": "fas fa-database", "color": "#1f4e8c",
+            "courses": [
+              {"code": "COMP 3260", "title": "Data Science Foundations", "topic": "Data"},
+              {"code": "DS 310", "title": "Applied Data Science", "topic": "Data"}
+            ]}
+        ]},
+
+      { "slug": "engineering", "name": "Faculty of Engineering",
+        "icon": "fas fa-gears", "color": "#2a6f97",
+        "tagline": "Design, build, and test the systems that power modern society.",
+        "children": [
+          { "slug": "computer_engineering", "name": "Department of Computer Engineering",
+            "icon": "fas fa-microchip", "color": "#2a6f97",
+            "children": [
+              { "slug": "computer_systems", "name": "Computer Systems", "courses": [
+                {"code": "COMP 3150", "title": "Operating Systems", "topic": "Systems"}
+              ]},
+              { "slug": "computer_networks", "name": "Computer Networks", "courses": [
+                {"code": "COMP 347", "title": "Computer Networks", "topic": "Networks"}
+              ]}
+            ]},
+          { "slug": "software_engineering", "name": "Department of Software Engineering",
+            "icon": "fas fa-code", "color": "#2a6f97",
+            "children": [
+              { "slug": "programming_languages", "name": "Programming Languages", "courses": [
+                {"code": "COMP 3160", "title": "Compiler Design", "topic": "PL"}
+              ]}
+            ]},
+          { "slug": "electrical_engineering", "name": "Department of Electrical Engineering",
+            "icon": "fas fa-bolt", "color": "#2a6f97",
+            "children": [
+              { "slug": "signal_processing", "name": "Signal Processing", "courses": [
+                {"code": "EE 320", "title": "Signals & Systems", "topic": "EE"}
+              ]},
+              { "slug": "power_systems", "name": "Power Systems", "courses": [
+                {"code": "EE 410", "title": "Power Systems Analysis", "topic": "EE"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "humanities", "name": "Faculty of Humanities",
+        "icon": "fas fa-book-open", "color": "#8b5a2b",
+        "tagline": "Read closely. Think critically. Write clearly.",
+        "children": [
+          { "slug": "philosophy", "name": "Department of Philosophy",
+            "icon": "fas fa-comments", "color": "#5a6b7c",
+            "children": [
+              { "slug": "ethics", "name": "Ethics", "courses": [
+                {"code": "PHIL 210", "title": "Introduction to Ethics", "topic": "Philosophy"}
+              ]},
+              { "slug": "logic", "name": "Logic", "courses": [
+                {"code": "PHIL 220", "title": "Symbolic Logic", "topic": "Philosophy"}
+              ]},
+              { "slug": "philosophy_of_mind", "name": "Philosophy of Mind", "courses": [
+                {"code": "PHIL 330", "title": "Philosophy of Mind", "topic": "Philosophy"}
+              ]}
+            ]},
+          { "slug": "history", "name": "Department of History",
+            "icon": "fas fa-landmark", "color": "#8b5a2b",
+            "children": [
+              { "slug": "ancient_history", "name": "Ancient History", "courses": [
+                {"code": "HIST 205", "title": "The Ancient World", "topic": "History"}
+              ]},
+              { "slug": "modern_history", "name": "Modern History", "courses": [
+                {"code": "HIST 310", "title": "Modern Europe", "topic": "History"}
+              ]}
+            ]},
+          { "slug": "literature", "name": "Department of Literature",
+            "icon": "fas fa-book", "color": "#8b5a2b",
+            "children": [
+              { "slug": "english_literature", "name": "English Literature", "courses": [
+                {"code": "LIT 220", "title": "English Literature Survey", "topic": "Literature"}
+              ]},
+              { "slug": "comparative_literature", "name": "Comparative Literature", "courses": [
+                {"code": "LIT 330", "title": "Comparative Literary Theory", "topic": "Literature"}
+              ]}
+            ]},
+          { "slug": "linguistics", "name": "Department of Linguistics",
+            "icon": "fas fa-language", "color": "#8b5a2b",
+            "children": [
+              { "slug": "phonetics", "name": "Phonetics & Phonology", "courses": [
+                {"code": "LING 210", "title": "Phonetics & Phonology", "topic": "Linguistics"}
+              ]},
+              { "slug": "syntax", "name": "Syntax", "courses": [
+                {"code": "LING 310", "title": "Syntactic Theory", "topic": "Linguistics"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "social_sciences", "name": "Faculty of Social Sciences",
+        "icon": "fas fa-users", "color": "#a4508b",
+        "tagline": "Understand people, institutions, and societies.",
+        "children": [
+          { "slug": "psychology", "name": "Department of Psychology",
+            "icon": "fas fa-brain", "color": "#a4508b",
+            "children": [
+              { "slug": "cognitive_psychology", "name": "Cognitive Psychology", "courses": [
+                {"code": "PSY 220", "title": "Cognitive Psychology", "topic": "Psychology"}
+              ]},
+              { "slug": "clinical_psychology", "name": "Clinical Psychology", "courses": [
+                {"code": "PSY 330", "title": "Clinical Psychology", "topic": "Psychology"}
+              ]},
+              { "slug": "developmental_psychology", "name": "Developmental Psychology", "courses": [
+                {"code": "PSY 340", "title": "Developmental Psychology", "topic": "Psychology"}
+              ]}
+            ]},
+          { "slug": "economics", "name": "Department of Economics",
+            "icon": "fas fa-coins", "color": "#a4508b",
+            "children": [
+              { "slug": "microeconomics", "name": "Microeconomics", "courses": [
+                {"code": "ECON 210", "title": "Microeconomic Theory", "topic": "Economics"}
+              ]},
+              { "slug": "macroeconomics", "name": "Macroeconomics", "courses": [
+                {"code": "ECON 220", "title": "Macroeconomic Theory", "topic": "Economics"}
+              ]},
+              { "slug": "econometrics", "name": "Econometrics", "courses": [
+                {"code": "ECON 330", "title": "Econometrics", "topic": "Economics"}
+              ]}
+            ]},
+          { "slug": "sociology", "name": "Department of Sociology",
+            "icon": "fas fa-people-group", "color": "#a4508b",
+            "courses": [
+              {"code": "SOC 210", "title": "Introduction to Sociology", "topic": "Sociology"}
+            ]},
+          { "slug": "political_science", "name": "Department of Political Science",
+            "icon": "fas fa-landmark-flag", "color": "#a4508b",
+            "children": [
+              { "slug": "comparative_politics", "name": "Comparative Politics", "courses": [
+                {"code": "POL 220", "title": "Comparative Politics", "topic": "Politics"}
+              ]},
+              { "slug": "international_relations", "name": "International Relations", "courses": [
+                {"code": "POL 330", "title": "International Relations", "topic": "Politics"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "business", "name": "Business School",
+        "icon": "fas fa-chart-line", "color": "#e76f51",
+        "tagline": "Lead, build, and understand enterprise.",
+        "children": [
+          { "slug": "accounting", "name": "Department of Accounting",
+            "icon": "fas fa-calculator", "color": "#e76f51",
+            "courses": [
+              {"code": "ACC 210", "title": "Financial Accounting I", "topic": "Accounting"}
+            ]},
+          { "slug": "finance", "name": "Department of Finance",
+            "icon": "fas fa-coins", "color": "#e76f51",
+            "courses": [
+              {"code": "MATH 2440", "title": "Business & Financial Mathematics", "topic": "Finance"},
+              {"code": "FIN 320", "title": "Corporate Finance", "topic": "Finance"}
+            ]},
+          { "slug": "marketing", "name": "Department of Marketing",
+            "icon": "fas fa-bullhorn", "color": "#e76f51",
+            "courses": [
+              {"code": "MKT 210", "title": "Principles of Marketing", "topic": "Marketing"}
+            ]},
+          { "slug": "management", "name": "Department of Management",
+            "icon": "fas fa-users-gear", "color": "#e76f51",
+            "children": [
+              { "slug": "entrepreneurship", "name": "Entrepreneurship", "courses": [
+                {"code": "MGT 330", "title": "Entrepreneurship & Innovation", "topic": "Management"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "law", "name": "Law School", "icon": "fas fa-scale-balanced",
+        "color": "#4a6fa5",
+        "tagline": "Justice, reason, and the rule of law.",
+        "children": [
+          { "slug": "public_law", "name": "Public Law", "courses": [
+            {"code": "LAW 210", "title": "Public Law", "topic": "Law"}
+          ]},
+          { "slug": "private_law", "name": "Private Law", "courses": [
+            {"code": "LAW 220", "title": "Private Law", "topic": "Law"}
+          ]},
+          { "slug": "international_law", "name": "International Law", "courses": [
+            {"code": "LAW 330", "title": "International Law", "topic": "Law"}
+          ]}
+        ]},
+
+      { "slug": "medicine", "name": "Medical School", "icon": "fas fa-stethoscope",
+        "color": "#9b2c1c",
+        "tagline": "Understand health, disease, and care.",
+        "children": [
+          { "slug": "basic_medical_sciences", "name": "Basic Medical Sciences",
+            "icon": "fas fa-dna", "color": "#9b2c1c",
+            "children": [
+              { "slug": "anatomy", "name": "Anatomy", "courses": [
+                {"code": "MED 210", "title": "Human Anatomy", "topic": "Medicine"}
+              ]},
+              { "slug": "physiology", "name": "Physiology", "courses": [
+                {"code": "MED 220", "title": "Human Physiology", "topic": "Medicine"}
+              ]},
+              { "slug": "pharmacology", "name": "Pharmacology", "courses": [
+                {"code": "MED 330", "title": "Pharmacology", "topic": "Medicine"}
+              ]}
+            ]},
+          { "slug": "clinical_sciences", "name": "Clinical Sciences",
+            "icon": "fas fa-hospital", "color": "#9b2c1c",
+            "children": [
+              { "slug": "cardiology", "name": "Cardiology", "courses": [
+                {"code": "MED 410", "title": "Clinical Cardiology", "topic": "Medicine"}
+              ]},
+              { "slug": "neurology", "name": "Neurology", "courses": [
+                {"code": "MED 420", "title": "Clinical Neurology", "topic": "Medicine"}
+              ]},
+              { "slug": "oncology", "name": "Oncology", "courses": [
+                {"code": "MED 430", "title": "Clinical Oncology", "topic": "Medicine"}
+              ]}
+            ]},
+          { "slug": "public_health", "name": "Public Health",
+            "icon": "fas fa-heart-pulse", "color": "#9b2c1c",
+            "children": [
+              { "slug": "epidemiology", "name": "Epidemiology", "courses": [
+                {"code": "PH 410", "title": "Epidemiology", "topic": "Public Health"}
+              ]},
+              { "slug": "health_policy", "name": "Health Policy", "courses": [
+                {"code": "PH 420", "title": "Health Policy & Management", "topic": "Public Health"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "arts", "name": "Faculty of Arts", "icon": "fas fa-palette",
+        "color": "#d7263d",
+        "tagline": "Make, perform, and interpret.",
+        "children": [
+          { "slug": "fine_arts", "name": "Department of Fine Arts",
+            "icon": "fas fa-paintbrush", "color": "#d7263d",
+            "children": [
+              { "slug": "painting", "name": "Painting", "courses": [
+                {"code": "ART 210", "title": "Painting I", "topic": "Fine Arts"}
+              ]},
+              { "slug": "sculpture", "name": "Sculpture", "courses": [
+                {"code": "ART 220", "title": "Sculpture I", "topic": "Fine Arts"}
+              ]}
+            ]},
+          { "slug": "design", "name": "Department of Design",
+            "icon": "fas fa-pen-nib", "color": "#d7263d",
+            "children": [
+              { "slug": "graphic_design", "name": "Graphic Design", "courses": [
+                {"code": "DES 210", "title": "Graphic Design Fundamentals", "topic": "Design"}
+              ]},
+              { "slug": "industrial_design", "name": "Industrial Design", "courses": [
+                {"code": "DES 220", "title": "Industrial Design I", "topic": "Design"}
+              ]}
+            ]},
+          { "slug": "music", "name": "Department of Music",
+            "icon": "fas fa-music", "color": "#d7263d",
+            "children": [
+              { "slug": "music_theory", "name": "Music Theory", "courses": [
+                {"code": "MUS 210", "title": "Music Theory I", "topic": "Music"}
+              ]},
+              { "slug": "music_history", "name": "Music History", "courses": [
+                {"code": "MUS 220", "title": "Survey of Music History", "topic": "Music"}
+              ]}
+            ]}
+        ]},
+
+      { "slug": "education", "name": "Faculty of Education",
+        "icon": "fas fa-chalkboard-user", "color": "#2a9d8f",
+        "tagline": "Teach well. Learn well.",
+        "children": [
+          { "slug": "curriculum_studies", "name": "Curriculum Studies", "courses": [
+            {"code": "EDU 210", "title": "Curriculum Studies", "topic": "Education"}
+          ]},
+          { "slug": "educational_psychology", "name": "Educational Psychology", "courses": [
+            {"code": "EDU 220", "title": "Educational Psychology", "topic": "Education"}
+          ]},
+          { "slug": "educational_technology", "name": "Educational Technology", "courses": [
+            {"code": "EDU 330", "title": "Educational Technology", "topic": "Education"}
+          ]}
+        ]},
+
+      { "slug": "general_study", "name": "Foundation & General Studies",
+        "icon": "fas fa-book-open", "color": "#4a6fa5",
+        "tagline": "Start strong. Succeed online.",
+        "courses": [
+          {"code": "PASS 1000", "title": "Learning Success at TrustOpen", "topic": "Study Skills"},
+          {"code": "COMM 1111", "title": "Learning Success at TrustOpen", "topic": "Study Skills"}
+        ]}
+    ]
+  }
+}

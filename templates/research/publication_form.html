@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New publication · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New publication</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        <option value="journal_article">Journal Article</option>
+        <option value="conference_paper">Conference Paper</option>
+        <option value="technical_report">Technical Report</option>
+        <option value="white_paper">White Paper</option>
+        <option value="policy_brief">Policy Brief</option>
+        <option value="educational">Educational Material</option>
+      </select></div>
+    <div class="form-field"><label for="title">Title</label><input id="title" name="title" required maxlength="400"></div>
+    <div class="form-field"><label for="abstract">Abstract</label><textarea id="abstract" name="abstract" rows="5"></textarea></div>
+    <div class="form-field"><label for="authors">Authors (comma separated)</label><input id="authors" name="authors"></div>
+    <div class="form-field"><label for="project">Linked project</label>
+      <select id="project" name="project">
+        <option value="">—</option>
+        {% for p in projects %}<option value="{{ p.id }}">{{ p.title }}</option>{% endfor %}
+      </select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="venue">Venue</label><input id="venue" name="venue"></div>
+      <div class="form-field"><label for="year">Year</label><input id="year" name="year" type="number"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label for="doi">DOI</label><input id="doi" name="doi"></div>
+      <div class="form-field"><label for="url">URL</label><input id="url" name="url" type="url"></div>
+    </div>
+    <div class="form-field"><label for="full_text">Full text (Markdown)</label><textarea id="full_text" name="full_text" rows="10"></textarea></div>
+    <div class="form-field"><label for="tags">Tags</label><input id="tags" name="tags"></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create draft</button>
+      <a class="btn btn--ghost" href="/publications/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

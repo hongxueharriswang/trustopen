@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/projects/">Projects</a> › {{ project.title|truncatechars:60 }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ project.get_state_display }}</p>
+    <h1 class="section__title">{{ project.title }}</h1>
+    <p class="card__meta">
+      {{ project.lead_researcher.display_name }}
+      {% if project.institution %} · {{ project.institution.name }}{% endif %}
+      {% if project.funded_by %} · Funded by {{ project.funded_by.name }}{% endif %}
+    </p>
+  </div>
+
+  {% if project.abstract %}
+  <section class="wisdom-prose">
+    <script type="text/plain" class="bubble__source">{{ project.abstract }}</script>
+    <div class="bubble__content"></div>
+  </section>
+  {% endif %}
+
+  {% if milestones %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Milestones</h2>
+    <ul class="milestone-list">
+      {% for m in milestones %}
+      <li class="milestone milestone--{{ m.status }}">
+        <strong>{{ m.title }}</strong>
+        <span class="milestone__meta">{{ m.get_status_display }}{% if m.due_date %} · {{ m.due_date|date:"Y-m-d" }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if deliverables %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Deliverables</h2>
+    <ul class="reference-list">
+      {% for d in deliverables %}
+      <li class="reference-item">
+        <span class="reference-item__num">[{{ forloop.counter }}]</span>
+        <div class="reference-item__body">
+          <strong>{{ d.title }}</strong>
+          <p class="reference-item__meta">{{ d.get_kind_display }}{% if d.due_date %} · Due {{ d.due_date|date:"Y-m-d" }}{% endif %} · {% if d.delivered %}Delivered{% else %}Pending{% endif %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if publications %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Publications</h2>
+    <ul class="reference-list">
+      {% for p in publications %}
+      <li class="reference-item">
+        <span class="reference-item__num">[{{ forloop.counter }}]</span>
+        <div class="reference-item__body">
+          <a href="/publications/{{ p.id }}/">{{ p.title }}</a>
+          <p class="reference-item__meta">{{ p.get_kind_display }}{% if p.year %} · {{ p.year }}{% endif %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

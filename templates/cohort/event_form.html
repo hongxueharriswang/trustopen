@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}New event · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New event</h1>
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Title</label><input name="title" required maxlength="300"></div>
+    <div class="form-field"><label>Description</label><textarea name="description" rows="4"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label>Kind</label>
+        <select name="kind">
+          <option value="meeting">Meeting</option>
+          <option value="workshop">Workshop</option>
+          <option value="class">Class</option>
+          <option value="conference">Conference</option>
+          <option value="webinar">Webinar</option>
+          <option value="social">Social gathering</option>
+        </select></div>
+      <div class="form-field"><label>Starts at</label><input type="datetime-local" name="starts_at" required></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label>Location</label><input name="location"></div>
+      <div class="form-field"><label>Virtual URL</label><input name="virtual_url" type="url"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create event</button>
+      <a class="btn btn--ghost" href="{% url 'cohort:cohort-events' cohort.slug %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

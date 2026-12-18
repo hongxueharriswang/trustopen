@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Profile · {{ TO_SERVICE_NAME|default:"TrustOpen" }}{% endblock %}
+
+{% block zone_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/zones/root.css' %}">
+{% endblock %}
+
+{% block body_class %}root-profile{% endblock %}
+
+{% block zone_nav %}{% include "root/partials/nav.html" %}{% endblock %}
+
+{% block content %}
+<header class="to-page-head">
+    <h1>Profile</h1>
+    <p class="to-muted">
+        Your identity is shared across every zone. Your home zone is where you land
+        after signing in.
+    </p>
+</header>
+
+<form method="post" action="{% url 'accounts:profile' %}" class="to-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="to-form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="to-field">
+        <label for="{{ form.display_name.id_for_label }}">Display name</label>
+        {{ form.display_name }}
+        {% if form.display_name.errors %}<div class="to-field-error">{{ form.display_name.errors }}</div>{% endif %}
+        {% if form.display_name.help_text %}<p class="to-help">{{ form.display_name.help_text }}</p>{% endif %}
+    </div>
+
+    <div class="to-field">
+        <label for="{{ form.home_zone.id_for_label }}">Home zone</label>
+        {{ form.home_zone }}
+        {% if form.home_zone.errors %}<div class="to-field-error">{{ form.home_zone.errors }}</div>{% endif %}
+        {% if form.home_zone.help_text %}<p class="to-help">{{ form.home_zone.help_text }}</p>{% endif %}
+    </div>
+
+    <div class="to-field">
+        <label for="{{ form.bio.id_for_label }}">Bio</label>
+        {{ form.bio }}
+        {% if form.bio.errors %}<div class="to-field-error">{{ form.bio.errors }}</div>{% endif %}
+        {% if form.bio.help_text %}<p class="to-help">{{ form.bio.help_text }}</p>{% endif %}
+    </div>
+
+    <div class="to-form-actions">
+        <button type="submit" class="to-btn">Save changes</button>
+        <a class="to-btn to-btn-secondary" href="{% url 'accounts:my-roles' %}">Manage roles</a>
+    </div>
+</form>
+
+<section class="root-profile-roles" aria-labelledby="root-profile-roles-heading">
+    <h2 id="root-profile-roles-heading">Current roles</h2>
+    {% if user.user_roles.all %}
+        <ul class="to-role-list">
+            {% for r in user.user_roles.all %}
+                <li>
+                    <strong>{{ r.zone }}</strong> — {{ r.role }}
+                    <span class="to-badge to-badge-{{ r.status|default:'info' }}">{{ r.status }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="to-muted">
+            You have no roles yet.
+            <a href="{% url 'root:roles' %}">Browse available roles</a>.
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

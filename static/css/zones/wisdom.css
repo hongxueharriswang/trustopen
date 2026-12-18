@@ -1,0 +1,532 @@
+/* ==========================================================================
+   TrustOpen Wisdom — zone stylesheet
+   ==========================================================================
+   Loaded only on Wisdom pages (via templates/wisdom/base.html).
+   Layer 1 (tokens + signatures) gives Wisdom its own identity inside the
+   shared TrustOpen brand. Layers 2-5 are the original component/markdown
+   rules, kept intact so existing Wisdom pages render unchanged.
+
+   Companion: master.css (shared) defines the brand. This file overrides
+   only the *semantic tokens* and adds a handful of signature elements —
+   never touching master.css itself.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Zone identity — accent, character, geometry
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Accent — the single most identifying cue */
+  --primary: #b45309; /* warm amber, "aged paper" */
+  --primary-hover: #92400e;
+  --secondary: #7c2d12; /* burnt sienna, "annotation" */
+  --accent: #d97706; /* interactive highlight */
+
+  /* Recolor TrustOpen brand tokens for self-referential components
+     (logo mark, hero accents, module-card header bars) */
+  --to-blue: #b45309;
+  --to-teal: #7c2d12;
+  --to-gold: #d97706;
+
+  /* Warm neutrals — a page, not a screen */
+  --bg: #fbf7f0;
+  --bg-subtle: #f3ecdf;
+  --surface: #ffffff;
+  --surface-alt: #faf5ea;
+  --border: #e8dec9;
+  --border-strong: #c8b89a;
+
+  --focus-ring: 0 0 0 3px rgba(180, 83, 9, 0.35);
+
+  /* Slightly rounder, thinner shadow — book-plate feel */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 1px 4px rgba(83, 51, 10, 0.06);
+  --shadow-md: 0 6px 20px rgba(83, 51, 10, 0.08);
+
+  /* Header is slightly tighter than Chat's 72px */
+  --header-h: 68px;
+}
+
+[data-theme="dark"] {
+  --primary: #f5b454;
+  --primary-hover: #fcd07c;
+  --secondary: #f59e7a;
+  --accent: #fcd34d;
+
+  --to-blue: #f5b454;
+  --to-teal: #f59e7a;
+  --to-gold: #fcd34d;
+
+  --bg: #1a1410; /* leather, not blue-black */
+  --bg-subtle: #231b15;
+  --surface: #221a14;
+  --surface-alt: #2b221a;
+  --border: #3a2d22;
+  --border-strong: #52402f;
+
+  --text: #f1e6d6;
+  --text-muted: #c0ae97;
+  --text-subtle: #92836e;
+
+  --focus-ring: 0 0 0 3px rgba(245, 180, 84, 0.45);
+}
+
+/* High contrast defers to AAA palette — accessibility wins */
+[data-theme="contrast"] {
+  --primary: #ffd400;
+  --secondary: #00e5ff;
+  --accent: #ffd400;
+}
+
+/* --------------------------------------------------------------------------
+   2. Layout (original — unchanged)
+   -------------------------------------------------------------------------- */
+
+.detail-shell {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: var(--space-lg);
+  padding-block: var(--space-lg);
+}
+@media (max-width: 1200px) {
+  .detail-shell {
+    grid-template-columns: 1fr;
+  }
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  align-self: start;
+}
+.panel h2 {
+  font-size: var(--step-1);
+  margin: 0 0 var(--space-sm);
+}
+.panel h3 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-subtle);
+  margin: var(--space-md) 0 var(--space-xs);
+}
+
+/* --------------------------------------------------------------------------
+   3. Signature elements — what makes Wisdom *Wisdom*
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   3a. Five-app ribbon
+   Aligned to the same horizontal gutters as the site header and page
+   content (which all sit inside `.container`), using padding-inline that
+   grows with the viewport on wide screens. Offset accounts for the header's
+   1px border-bottom so tabs butt directly against it.
+   -------------------------------------------------------------------------- */
+.wisdom-apps {
+  position: sticky;
+  top: calc(var(--header-h) + 1px); /* header is header-h + 1px border */
+  z-index: 90;
+
+  display: flex;
+  gap: 0.25rem;
+  align-items: stretch;
+
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+
+  /* Match .container's left/right gutters. On wide screens this grows to
+     (viewport - --container) / 2, exactly like .container's auto margins.
+     On narrow screens it stays at --space-md (1rem), same as .container's
+     `100% - 2rem` gutters. */
+  padding-inline: max(var(--space-md), calc((100% - var(--container)) / 2));
+
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wisdom-apps::-webkit-scrollbar {
+  display: none;
+}
+
+.wisdom-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-muted);
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background var(--transition);
+}
+.wisdom-app:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+.wisdom-app.is-current {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.wisdom-app__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-accent, var(--primary));
+  flex: none;
+}
+
+/* Flush the outer tabs' text with the container edges so the first tab's
+   label lines up vertically with the header logo, and the last tab's label
+   with the header nav actions. */
+.wisdom-app:first-child {
+  padding-left: 0;
+}
+.wisdom-app:last-child {
+  padding-right: 0;
+}
+
+@media (max-width: 900px) {
+  /* --header-h flips to 64px in the responsive block; the base `top:
+     calc(var(--header-h) + 1px)` picks this up automatically. Nothing
+     extra needed here. */
+}
+
+/* 3b. Scholarly serif for prose; sans kept for chrome */
+.wisdom-prose,
+.wisdom-prose p,
+.wisdom-prose li,
+.bubble__content p {
+  font-family: var(--font-serif);
+  font-size: 1.02em;
+  line-height: 1.75;
+}
+.wisdom-prose h1,
+.wisdom-prose h2,
+.wisdom-prose h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+/* 3c. Filter pills — lighter, more refined than a `<select>` */
+.wisdom-filters {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-block: var(--space-md);
+}
+.wisdom-filter {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  transition: all var(--transition);
+}
+.wisdom-filter:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.wisdom-filter.is-active {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+[data-theme="dark"] .wisdom-filter.is-active {
+  color: #1a1410;
+}
+
+/* 3d. Hero — warm radial glow, not the blue/teal Chat gradient */
+.hero__bg {
+  background:
+    radial-gradient(
+      40ch 30ch at 20% 20%,
+      rgba(180, 83, 9, 0.06),
+      transparent 60%
+    ),
+    radial-gradient(
+      30ch 30ch at 80% 60%,
+      rgba(217, 119, 6, 0.05),
+      transparent 60%
+    );
+}
+[data-theme="dark"] .hero__bg {
+  background:
+    radial-gradient(
+      40ch 30ch at 20% 20%,
+      rgba(245, 180, 84, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      30ch 30ch at 80% 60%,
+      rgba(252, 211, 77, 0.07),
+      transparent 60%
+    );
+}
+.hero__eyebrow .dot {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.hero__title-accent {
+  color: var(--primary);
+}
+
+/* 3e. Brand mark — amber square, sienna ring */
+.brand__mark rect {
+  fill: var(--primary);
+}
+.brand__mark circle,
+.brand__mark path {
+  stroke: var(--secondary);
+}
+.brand__accent {
+  color: var(--primary);
+}
+
+/* 3f. Card geometry — 2px accent bar (Chat uses 4), serif titles */
+.module-card::before {
+  height: 2px;
+}
+.module-card__title {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+/* 3g. Buttons — a touch more pill-shaped */
+.btn {
+  border-radius: 10px;
+}
+.btn--sm {
+  border-radius: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Components (original — unchanged)
+   -------------------------------------------------------------------------- */
+
+.contribution {
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-md);
+  background: var(--surface-alt);
+}
+.contribution--accepted {
+  border-left: 4px solid var(--secondary);
+}
+.contribution--ai {
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface-alt));
+  border-left: 4px solid var(--primary);
+}
+.contribution__meta {
+  font-size: 0.82rem;
+  color: var(--text-subtle);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.contribution__actions {
+  display: flex;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.verdict-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: var(--space-sm) 0;
+  background: var(--surface-alt);
+}
+.verdict-bar__seg {
+  height: 100%;
+}
+.tally-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+  font-size: 0.9rem;
+}
+.criteria-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.criteria-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.btn--xs {
+  padding: 0.15rem 0.45rem;
+  font-size: 0.72rem;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Markdown bubble content (original — unchanged)
+   -------------------------------------------------------------------------- */
+
+.bubble__content {
+  font-size: var(--step-0);
+  line-height: 1.7;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.bubble__content > *:first-child {
+  margin-top: 0;
+}
+.bubble__content > *:last-child {
+  margin-bottom: 0;
+}
+.bubble__content p {
+  margin: 0 0 0.75em;
+}
+.bubble__content h1,
+.bubble__content h2,
+.bubble__content h3,
+.bubble__content h4,
+.bubble__content h5,
+.bubble__content h6 {
+  margin: 1em 0 0.5em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.bubble__content h1 {
+  font-size: 1.5em;
+}
+.bubble__content h2 {
+  font-size: 1.3em;
+}
+.bubble__content h3 {
+  font-size: 1.15em;
+}
+.bubble__content ul,
+.bubble__content ol {
+  margin: 0 0 0.75em;
+  padding-left: 1.5em;
+}
+.bubble__content blockquote {
+  margin: 0.75em 0;
+  padding: 0.35em 1em;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.bubble__content table {
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: 0.92em;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.bubble__content th,
+.bubble__content td {
+  border: 1px solid var(--border);
+  padding: 0.35em 0.65em;
+  text-align: left;
+}
+.bubble__content th {
+  background: var(--surface);
+}
+.bubble__content code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.bubble__content pre {
+  position: relative;
+  margin: 0.75em 0;
+  padding: 1em;
+  background: #0d1117;
+  color: #e6edf3;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-size: 0.85em;
+}
+.bubble__content pre code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.bubble__content .copy-btn {
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
+  padding: 0.2em 0.6em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #c9d1d9;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.bubble__content pre:hover .copy-btn {
+  opacity: 1;
+}
+.bubble__content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  margin: 0.5em 0;
+  border: 1px solid var(--border);
+}
+.bubble__content .katex-display {
+  margin: 0.75em 0;
+  overflow-x: auto;
+}
+
+/* --------------------------------------------------------------------------
+   6. High-contrast overrides (original — unchanged)
+   -------------------------------------------------------------------------- */
+
+[data-theme="contrast"] .bubble__content pre {
+  background: #000;
+  color: #ffd400;
+  border: 2px solid #fff;
+}
+[data-theme="contrast"] .bubble__content code {
+  background: #1f1f1f;
+  color: #ffd400;
+  border: 1px solid #fff;
+}
+
+/* --------------------------------------------------------------------------
+   7. Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .wisdom-apps {
+    top: var(--header-h);
+  }
+  :root {
+    --header-h: 64px;
+  }
+}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Appointment · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <nav class="breadcrumb"><a href="/">Health</a> › <a href="{% url 'health-clinic' %}">Virtual Care</a> › Appointment</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ appointment.get_kind_display }} · {{ appointment.get_state_display }}</p>
+    <h1 class="section__title">{{ appointment.provider.display_name }}</h1>
+    <p class="card__meta">{{ appointment.scheduled_for|date:"l, F d, Y · H:i" }}</p>
+  </div>
+  {% if appointment.reason_for_visit %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Reason for visit</h2>
+    <p>{{ appointment.reason_for_visit|linebreaksbr }}</p>
+  </section>
+  {% endif %}
+  {% if consultation %}
+  <section style="margin-top:var(--space-lg)">
+    <h2>Consultation notes</h2>
+    {% if consultation.clinical_note %}
+    <script type="text/plain" class="bubble__source">{{ consultation.clinical_note }}</script>
+    <div class="bubble__content"></div>
+    {% endif %}
+    {% if consultation.plan %}<p><strong>Plan:</strong> {{ consultation.plan|linebreaksbr }}</p>{% endif %}
+    {% if consultation.ai_generated_note %}<p class="muted" style="font-size:.82rem">Draft generated with AI assistance — clinician reviewed.</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

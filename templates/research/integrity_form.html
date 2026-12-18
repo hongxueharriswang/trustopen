@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New integrity check · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New integrity check</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="target_type">Target type</label>
+      <select id="target_type" name="target_type">
+        <option value="publication">Publication</option>
+        <option value="proposal">Proposal</option>
+        <option value="dataset">Dataset</option>
+      </select></div>
+    <div class="form-field"><label for="target_id">Target UUID</label><input id="target_id" name="target_id" required></div>
+    <div class="form-field"><label for="body">Findings</label><textarea id="body" name="body" rows="8"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Record check</button>
+      <a class="btn btn--ghost" href="/integrity/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

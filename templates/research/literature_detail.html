@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <nav class="breadcrumb"><a href="/">Research</a> › <a href="/literature/">Literature</a> › {{ item.title|truncatechars:60 }}</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">{{ item.get_kind_display }}{% if item.year %} · {{ item.year }}{% endif %}</p>
+    <h1 class="section__title">{{ item.title }}</h1>
+    <p class="card__meta">
+      {{ item.authors|join:", " }}{% if item.venue %} · <em>{{ item.venue }}</em>{% endif %}
+      {% if item.doi %} · DOI <code>{{ item.doi }}</code>{% endif %}
+    </p>
+  </div>
+  {% if item.abstract %}
+  <section class="wisdom-prose">
+    <h2>Abstract</h2>
+    <script type="text/plain" class="bubble__source">{{ item.abstract }}</script>
+    <div class="bubble__content"></div>
+  </section>
+  {% endif %}
+  {% if item.url %}<p><a class="btn btn--outline btn--sm" href="{{ item.url }}" target="_blank" rel="noopener">View source ↗</a></p>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

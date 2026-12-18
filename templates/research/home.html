@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="container hero__inner" style="grid-template-columns:1fr">
+    <div>
+      <h1 class="hero__title">The research <span class="hero__title-accent">lifecycle</span>, human + AI</h1>
+      <p class="hero__sub">Discover opportunities, form teams, secure funding, run projects, publish findings, and measure impact — all in one open, auditable platform.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <p class="section__eyebrow">Five stages</p>
+      <h2 class="section__title">Discover → Build → Do → Share</h2>
+      <p class="section__lead">Twelve applications plus two dedicated portals — organized around how research actually happens.</p>
+    </div>
+
+    <div class="module-grid">
+      <article class="module-card" style="--module-accent:#4338CA">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Discover</h3>
+          <p class="module-card__desc">Find gaps, scan literature, and match funding. AI continuously scans for emerging opportunities.</p>
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:var(--space-sm)">
+            <a class="btn btn--outline btn--sm" href="/opportunities/">Opportunities</a>
+            <a class="btn btn--outline btn--sm" href="/literature/">Literature</a>
+            <a class="btn btn--outline btn--sm" href="/funding/">Funding</a>
+          </div>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#7C3AED">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Build</h3>
+          <p class="module-card__desc">Form teams, draft proposals, launch projects. AI drafts sections, finds collaborators, screens budgets.</p>
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:var(--space-sm)">
+            <a class="btn btn--outline btn--sm" href="/team/">Team</a>
+            <a class="btn btn--outline btn--sm" href="/proposals/">Proposals</a>
+            <a class="btn btn--outline btn--sm" href="/projects/">Projects</a>
+          </div>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#0891B2">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Do</h3>
+          <p class="module-card__desc">Store data and methods with DOIs. Run AI research assistants. Automate integrity checks.</p>
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:var(--space-sm)">
+            <a class="btn btn--outline btn--sm" href="/data/">Data</a>
+            <a class="btn btn--outline btn--sm" href="/ai/">AI Assistants</a>
+            <a class="btn btn--outline btn--sm" href="/integrity/">Integrity</a>
+          </div>
+        </div>
+      </article>
+      <article class="module-card" style="--module-accent:#CA8A04">
+        <div class="module-card__body">
+          <h3 class="module-card__title">Share</h3>
+          <p class="module-card__desc">Publish, review, measure impact. Open peer review; multi-category impact tracking.</p>
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:var(--space-sm)">
+            <a class="btn btn--outline btn--sm" href="/publications/">Publications</a>
+            <a class="btn btn--outline btn--sm" href="/review/">Peer Review</a>
+            <a class="btn btn--outline btn--sm" href="/impact/">Impact</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--stats">
+  <div class="container">
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <div class="stat"><p class="stat__value">{{ stats.opportunities }}</p><p class="stat__label">Opportunities</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.proposals }}</p><p class="stat__label">Proposals</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.projects }}</p><p class="stat__label">Projects</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.publications }}</p><p class="stat__label">Publications</p></div>
+      <div class="stat"><p class="stat__value">{{ stats.datasets }}</p><p class="stat__label">Datasets</p></div>
+    </div>
+  </div>
+</section>
+
+{% if recent_pubs or recent_opps %}
+<section class="section">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-xl)" class="research-dashboard">
+      <div>
+        <h2 style="font-size:var(--step-2)">Recent publications</h2>
+        {% if recent_pubs %}
+          <ul class="reference-list">
+            {% for p in recent_pubs %}
+            <li class="reference-item">
+              <span class="reference-item__num">[{{ forloop.counter }}]</span>
+              <div class="reference-item__body">
+                <a href="/publications/{{ p.id }}/">{{ p.title }}</a>
+                <p class="reference-item__meta">{{ p.lead_author.display_name }}{% if p.year %} · {{ p.year }}{% endif %}{% if p.venue %} · <em>{{ p.venue }}</em>{% endif %}</p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}<p style="color:var(--text-subtle)">No publications yet.</p>{% endif %}
+      </div>
+      <div>
+        <h2 style="font-size:var(--step-2)">Recent opportunities</h2>
+        {% if recent_opps %}
+          <ul class="reference-list">
+            {% for o in recent_opps %}
+            <li class="reference-item">
+              <span class="reference-item__num">[{{ forloop.counter }}]</span>
+              <div class="reference-item__body">
+                <a href="/opportunities/{{ o.id }}/">{{ o.title }}</a>
+                <p class="reference-item__meta">{{ o.get_kind_display }} · {{ o.created_at|timesince }} ago</p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}<p style="color:var(--text-subtle)">No opportunities yet.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

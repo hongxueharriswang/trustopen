@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Review · TrustOpen Press{% endblock %}
+{% block content %}
+{% include "press/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:900px">
+  <nav class="breadcrumb"><a href="{% url 'press-my-reviews' %}">My Reviews</a> › Review</nav>
+  <h1 class="section__title">{{ assignment.publication.title }}</h1>
+  {% if assignment.publication.abstract %}
+  <div class="publication-prose publication-prose--abstract" style="margin-block:var(--space-lg)">
+    <script type="text/plain" class="bubble__source">{{ assignment.publication.abstract }}</script>
+    <div class="bubble__content"></div>
+  </div>
+  {% endif %}
+
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Summary</label><textarea name="summary" rows="3">{{ report.summary|default:'' }}</textarea></div>
+    <div class="form-field"><label>Strengths</label><textarea name="strengths" rows="3">{{ report.strengths|default:'' }}</textarea></div>
+    <div class="form-field"><label>Weaknesses</label><textarea name="weaknesses" rows="3">{{ report.weaknesses|default:'' }}</textarea></div>
+    <div class="form-field"><label>Major concerns</label><textarea name="major_concerns" rows="3">{{ report.major_concerns|default:'' }}</textarea></div>
+    <div class="form-field"><label>Minor concerns</label><textarea name="minor_concerns" rows="3">{{ report.minor_concerns|default:'' }}</textarea></div>
+
+    <fieldset style="border:1px solid var(--border);border-radius:var(--radius);padding:var(--space-md);background:var(--surface-alt)">
+      <legend style="font-weight:700;padding-inline:.35rem">Scorecard (1–5)</legend>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+        <div class="form-field"><label>Novelty</label><input type="number" min="1" max="5" name="c_novelty" value="3"></div>
+        <div class="form-field"><label>Rigour</label><input type="number" min="1" max="5" name="c_rigour" value="3"></div>
+        <div class="form-field"><label>Clarity</label><input type="number" min="1" max="5" name="c_clarity" value="3"></div>
+        <div class="form-field"><label>Significance</label><input type="number" min="1" max="5" name="c_significance" value="3"></div>
+      </div>
+    </fieldset>
+
+    <div class="form-field"><label>Recommendation</label>
+      <select name="recommendation">
+        <option value="">—</option>
+        <option value="accept" {% if report.recommendation == 'accept' %}selected{% endif %}>Accept</option>
+        <option value="minor_revision" {% if report.recommendation == 'minor_revision' %}selected{% endif %}>Minor Revision</option>
+        <option value="major_revision" {% if report.recommendation == 'major_revision' %}selected{% endif %}>Major Revision</option>
+        <option value="reject" {% if report.recommendation == 'reject' %}selected{% endif %}>Reject</option>
+      </select></div>
+
+    <div class="form-field" style="flex-direction:row;align-items:center;gap:.5rem">
+      <input type="checkbox" id="is_ai_assisted" name="is_ai_assisted" {% if report and report.is_ai_assisted %}checked{% endif %} style="width:auto">
+      <label for="is_ai_assisted" style="margin:0">I used AI to assist with this review</label>
+    </div>
+    <div class="form-field"><label>AI disclosure</label><textarea name="ai_disclosure" rows="3">{{ report.ai_disclosure|default:'' }}</textarea></div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Submit review</button>
+      <a class="btn btn--ghost" href="{% url 'press-my-reviews' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

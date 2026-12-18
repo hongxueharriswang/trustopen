@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Mental health screening · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Mental health screening</h1>
+  <div class="emergency-banner" style="margin-block:var(--space-md)">
+    <strong>In crisis?</strong> Call 911 or reach a crisis line. This screening
+    is informational and not a diagnosis.
+  </div>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label for="instrument">Instrument</label>
+      <select id="instrument" name="instrument">
+        <option value="phq9">PHQ-9 — Depression</option>
+        <option value="gad7">GAD-7 — Anxiety</option>
+      </select></div>
+    {% for i in "123456789"|make_list %}
+    <div class="form-field">
+      <label for="q{{ forloop.counter }}">Question {{ forloop.counter }}</label>
+      <select id="q{{ forloop.counter }}" name="q{{ forloop.counter }}">
+        <option value="0">Not at all</option>
+        <option value="1">Several days</option>
+        <option value="2">More than half the days</option>
+        <option value="3">Nearly every day</option>
+      </select>
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Submit screening</button>
+      <a class="btn btn--ghost" href="{% url 'health-mental-health' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Add medication · TrustOpen Health{% endblock %}
+{% block content %}
+{% include "health/partials/ribbon.html" %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">Add medication</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Name</label><input name="name" required></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)">
+      <div class="form-field"><label>Dose</label><input name="dose" placeholder="e.g. 10 mg"></div>
+      <div class="form-field"><label>Frequency</label><input name="frequency" placeholder="e.g. once daily"></div>
+    </div>
+    <div class="form-field"><label>Route</label><input name="route" placeholder="oral / topical / injection"></div>
+    <div class="form-field"><label>Notes</label><textarea name="notes" rows="3"></textarea></div>
+    <div class="form-field"><label>Who can see this?</label>
+      <select name="visibility">
+        <option value="private">🔒 Private</option>
+        <option value="caregivers">👥 Caregivers</option>
+        <option value="providers" selected>🩺 Providers</option>
+      </select></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Save</button>
+      <a class="btn btn--ghost" href="{% url 'health-patient-portal' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

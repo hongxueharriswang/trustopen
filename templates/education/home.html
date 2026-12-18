@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TrustOpen Education{% endblock %}
+{% block content %}
+
+<section class="edu-hero">
+  <div class="container">
+    <div class="edu-hero__inner">
+      <div>
+        <p class="edu-hero__eyebrow">TrustOpen Education</p>
+        <h1 class="edu-hero__title">Course sites, upgraded <span style="color:var(--secondary)">with AI and analytics</span>.</h1>
+        <p class="edu-hero__sub">Deploy your existing static course pages, or build from scratch. Every course gets an AI tutor, discussion forum, assignment dropbox, and learning analytics — all powered by your own model.</p>
+        <div class="edu-hero__actions">
+          <a class="btn btn--primary" href="{% url 'education:education-catalog'%}">Browse catalog</a>
+          <a class="btn btn--outline" href="{% url 'education:education-deploy-help' %}">Deploy a course</a>
+        </div>
+      </div>
+      <div class="edu-hero__card">
+        <p class="edu-hero__card-title">On this platform</p>
+        <dl class="edu-stats">
+          <div><dt>{{ stats.programs }}</dt><dd>Programs</dd></div>
+          <div><dt>{{ stats.courses }}</dt><dd>Courses</dd></div>
+          <div><dt>{{ stats.learners }}</dt><dd>Learners</dd></div>
+          <div><dt>{{ stats.credentials }}</dt><dd>Credentials awarded</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if my_courses or my_programs %}
+<section class="section" style="padding-block:var(--space-xl)">
+  <div class="container">
+    <div class="edu-section-head">
+      <p class="edu-kicker">Your work</p>
+      <h2>Teaching</h2>
+    </div>
+    {% if my_programs %}
+    <h3 style="margin-bottom:var(--space-sm);font-size:var(--step-1)">Programs you direct</h3>
+    <ul class="edu-list">
+      {% for p in my_programs %}
+      <li>
+        <div>
+          <a href="{% url 'education:education-program' p.slug %}"><strong>{{ p.name }}</strong></a>
+          <p class="edu-list__meta">{{ p.get_kind_display }} · {{ p.institution.name }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if my_courses %}
+    <h3 style="margin:var(--space-lg) 0 var(--space-sm);font-size:var(--step-1)">Your deployed courses</h3>
+    <ul class="edu-list">
+      {% for c in my_courses %}
+      <li>
+        <div>
+          <a href="{% url 'education:education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
+          <p class="edu-list__meta">{{ c.get_difficulty_display }} · {{ c.asset_count }} files · {% if c.is_published %}Published{% else %}Draft{% endif %}</p>
+        </div>
+        <a class="btn btn--outline btn--sm" href="{% url 'education:education-course-preview' c.slug %}">Preview</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <div class="edu-section-head">
+      <p class="edu-kicker">Featured</p>
+      <h2>Recently published courses</h2>
+    </div>
+    <div class="edu-course-grid">
+      {% for c in featured %}
+      <a href="{% url 'education:education-course' c.slug %}" class="edu-course-card">
+        <div class="edu-course-card__emoji">{{ c.cover_emoji }}</div>
+        <p class="edu-course-card__code">{{ c.code }}</p>
+        <h3>{{ c.title }}</h3>
+        {% if c.tagline %}<p class="edu-course-card__tagline">{{ c.tagline }}</p>{% endif %}
+        <p class="edu-course-card__meta">{{ c.get_difficulty_display }}{% if c.estimated_hours %} · {{ c.estimated_hours }}h{% endif %}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--stats">
+  <div class="container">
+    <div class="edu-section-head">
+      <p class="edu-kicker">What every course gets</p>
+      <h2>Eight injectable services</h2>
+    </div>
+    <div class="edu-service-grid">
+      <div class="edu-service"><strong>AI Tutor</strong><span>Per-topic tutoring with WS streaming.</span></div>
+      <div class="edu-service"><strong>Discussion Forum</strong><span>Threaded conversation per topic.</span></div>
+      <div class="edu-service"><strong>Assignment Dropbox</strong><span>Submit, receive feedback, grade.</span></div>
+      <div class="edu-service"><strong>Assessment Engine</strong><span>Quizzes, exams, competency checks.</span></div>
+      <div class="edu-service"><strong>Peer Collaboration</strong><span>Group projects and peer review.</span></div>
+      <div class="edu-service"><strong>Virtual Classroom</strong><span>Video calls and office hours.</span></div>
+      <div class="edu-service"><strong>Video Lessons</strong><span>Embedded player for recorded lectures.</span></div>
+      <div class="edu-service"><strong>Learning Analytics</strong><span>Progress, risk alerts, recommendations.</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

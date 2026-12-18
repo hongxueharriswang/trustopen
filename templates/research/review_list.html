@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Peer Review · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Peer Review</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Share</p>
+    <h1 class="section__title">Peer Review</h1>
+    <p class="section__lead">Traditional, open, community, and AI-assisted review — with a calibration scorecard.</p>
+  </div>
+  {% if user.is_authenticated %}
+  <p><a class="btn btn--primary btn--sm" href="/review/new/">+ New review</a></p>
+  {% endif %}
+  <ul class="card-list">
+    {% for r in reviews %}
+    <li class="card">
+      <h3 class="card__title"><a href="/review/{{ r.id }}/">Review of {{ r.target_type }} {{ r.target_id|truncatechars:8 }}</a></h3>
+      <p class="card__meta">
+        {{ r.reviewer.display_name }} · {{ r.created_at|timesince }} ago
+        {% if r.recommendation %} · <span class="badge">{{ r.get_recommendation_display }}</span>{% endif %}
+        · {{ r.get_state_display }}
+      </p>
+    </li>
+    {% empty %}<li class="empty-state">No reviews yet.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

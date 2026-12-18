@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}AI Assistants · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl);max-width:900px">
+  <nav class="breadcrumb"><a href="/">Research</a> › AI Assistants</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Do</p>
+    <h1 class="section__title">AI Research Assistants</h1>
+    <p class="section__lead">Free-form research workbench. For target-specific assistance, use the AI panel on any proposal, publication, or opportunity page.</p>
+  </div>
+
+  <div class="ai-panel">
+    <div class="ai-panel__controls">
+      <div>
+        <label for="ai-action">Action</label>
+        <select id="ai-action">
+          <option value="literature_review">Literature review</option>
+          <option value="methods">Methods advisor</option>
+          <option value="grant_draft">Grant drafting</option>
+          <option value="integrity_check">Integrity check</option>
+          <option value="review_assist">Peer review assist</option>
+          <option value="summarize">Summarize</option>
+          <option value="compare">Compare</option>
+          <option value="translate">Plain-language translation</option>
+        </select>
+      </div>
+      <div>
+        <label for="ai-model">Model</label>
+        <select id="ai-model">{% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="form-field" style="margin-top:var(--space-md)">
+      <label for="ai-prompt">Input (optional — you can paste a research question or an abstract here)</label>
+      <textarea id="ai-prompt" rows="5" placeholder="e.g. What methods are most appropriate for longitudinal cohort studies of adolescent mental health?"></textarea>
+    </div>
+    <div class="form-actions" style="margin-top:var(--space-md)">
+      <button class="btn btn--primary" id="ai-run">Run AI assistant</button>
+    </div>
+  </div>
+
+  <div id="ai-output" class="ai-output" aria-live="polite" style="margin-top:var(--space-lg)"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const aiOutput = document.getElementById("ai-output");
+  const aiAction = document.getElementById("ai-action");
+  const aiModel = document.getElementById("ai-model");
+  const aiPrompt = document.getElementById("ai-prompt");
+  const runBtn = document.getElementById("ai-run");
+  let socket = null, currentBuf = "", currentTarget = null;
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    socket = new WebSocket(`${proto}://${location.host}/ws/research/`);
+    socket.addEventListener("message", (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "start") {
+        currentBuf = "";
+        aiOutput.innerHTML = '<div class="ai-output__head"><span class="badge">' + m.assist + '</span> <span class="badge">' + m.model + '</span></div><div class="ai-output__body bubble__content"><em>…</em></div>';
+        currentTarget = aiOutput.querySelector(".ai-output__body");
+      } else if (m.type === "chunk") {
+        currentBuf += m.delta;
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: false });
+        else currentTarget.textContent = currentBuf;
+      } else if (m.type === "end") {
+        if (window.TOMarkdown) TOMarkdown.render(currentTarget, currentBuf, { highlight: true, copyButtons: true });
+        currentTarget = null;
+      } else if (m.type === "error") {
+        aiOutput.innerHTML = '<div class="alert alert--error">' + m.message + '</div>';
+      }
+    });
+    socket.addEventListener("close", () => setTimeout(connect, 2000));
+  }
+  connect();
+
+  runBtn.addEventListener("click", () => {
+    if (!socket || socket.readyState !== WebSocket.OPEN) { alert("Not connected"); return; }
+    aiOutput.innerHTML = '<em>Asking AI…</em>';
+    socket.send(JSON.stringify({
+      action: "ai_assist",
+      assist: aiAction.value,
+      model: aiModel.value,
+      extra: aiPrompt.value,
+    }));
+  });
+})();
+</script>
+{% endblock %}

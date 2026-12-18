@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New project · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container container--narrow" style="padding-block:var(--space-xl)">
+  <h1 class="section__title">New project</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-field"><label>Name</label><input name="name" required maxlength="200"></div>
+    <div class="form-field"><label>Description</label><textarea name="description" rows="4"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Create project</button>
+      <a class="btn btn--ghost" href="{% url 'cohort:cohort-projects' cohort.slug %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

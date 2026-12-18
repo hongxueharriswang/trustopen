@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Members · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="{% url 'cohort:cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Members</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Members</h1>
+    <p class="section__lead">{{ cohort.member_count }} member{{ cohort.member_count|pluralize }}</p>
+  </div>
+  <ul class="member-list">
+    {% for m in memberships %}
+    <li class="member">
+      <div>
+        <strong>{{ m.user.display_name }}</strong>
+        {% if m.nickname %}<span class="muted"> ({{ m.nickname }})</span>{% endif %}
+        {% if m.bio %}<span class="muted"> · {{ m.bio|truncatechars:80 }}</span>{% endif %}
+      </div>
+      <span class="badge">{{ m.get_role_display }}</span>
+    </li>
+    {% empty %}
+    <li class="empty-state">No members yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

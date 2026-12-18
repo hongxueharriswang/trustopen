@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My learning · TrustOpen Education{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <div class="edu-section-head">
+    <p class="edu-kicker">Learner</p>
+    <h1>My learning</h1>
+  </div>
+
+  <h2 style="margin-bottom:var(--space-sm)">Enrolled courses</h2>
+  {% if enrollments %}
+  <ul class="edu-list">
+    {% for e in enrollments %}
+    <li>
+      <div>
+        <a href="{% url 'education:education-course' e.offering.course.slug %}"><strong>{{ e.offering.course.code }} — {{ e.offering.course.title }}</strong></a>
+        <p class="edu-list__meta">{{ e.offering.term.code }} · {{ e.get_status_display }} · enrolled {{ e.enrolled_at|timesince }} ago</p>
+      </div>
+      <a class="btn btn--outline btn--sm" href="/learn/{{ e.offering.course.slug }}/">Continue</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">Not enrolled in any courses yet. <a href="/catalog/">Browse the catalog.</a></p>
+  {% endif %}
+
+  <h2 style="margin-top:var(--space-xl);margin-bottom:var(--space-sm)">Credentials earned</h2>
+  {% if awards %}
+  <ul class="edu-list">
+    {% for a in awards %}
+    <li>
+      <div>
+        <strong>{{ a.credential.emoji }} {{ a.credential.name }}</strong>
+        <p class="edu-list__meta">{{ a.credential.get_kind_display }} · awarded {{ a.awarded_at|date:"M j, Y" }}</p>
+      </div>
+      {% if a.verified %}<span class="badge">Verified</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">No credentials yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

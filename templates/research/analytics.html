@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Analytics · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Analytics</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Research analytics</h1>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    {% for k, v in by_stage.items %}
+    <div class="stat"><p class="stat__value">{{ v }}</p><p class="stat__label">{{ k|title }}</p></div>
+    {% endfor %}
+  </div>
+
+  <h2 style="margin-top:var(--space-xl)">Proposals by state</h2>
+  <ul class="card-list">
+    {% for row in by_kind %}
+    <li class="card"><strong>{{ row.state|title }}</strong><span style="float:right">{{ row.n }}</span></li>
+    {% endfor %}
+  </ul>
+
+  <h2 style="margin-top:var(--space-xl)">Impact by category</h2>
+  <ul class="card-list">
+    {% for row in impact_by_cat %}
+    <li class="card"><strong>{{ row.category|title }}</strong><span style="float:right">{{ row.total|floatformat:0 }}</span></li>
+    {% empty %}<li class="empty-state">No impact metrics yet.</li>{% endfor %}
+  </ul>
+
+  <h2 style="margin-top:var(--space-xl)">Most active researchers</h2>
+  <ul class="member-list">
+    {% for u in top_researchers %}
+    <li class="member"><strong>{{ u.display_name }}</strong><span class="muted">{{ u.n }} proposal{{ u.n|pluralize }}</span></li>
+    {% empty %}<li class="empty-state">No researchers yet.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

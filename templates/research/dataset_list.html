@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Data · TrustOpen Research{% endblock %}
+{% block content %}
+{% include "research/partials/ribbon.html" %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/">Research</a> › Data</nav>
+  <div class="section__head section__head--left">
+    <p class="section__eyebrow">Do</p>
+    <h1 class="section__title">Data &amp; Methods Repository</h1>
+    <p class="section__lead">Datasets, instruments, protocols, models, software — versioned, DOI-ready.</p>
+  </div>
+  <div class="research-filters">
+    <a class="research-filter {% if not filter_kind %}is-active{% endif %}" href="?">All</a>
+    <a class="research-filter {% if filter_kind == 'dataset' %}is-active{% endif %}" href="?kind=dataset">Datasets</a>
+    <a class="research-filter {% if filter_kind == 'protocol' %}is-active{% endif %}" href="?kind=protocol">Protocols</a>
+    <a class="research-filter {% if filter_kind == 'software' %}is-active{% endif %}" href="?kind=software">Software</a>
+    <a class="research-filter {% if filter_kind == 'model' %}is-active{% endif %}" href="?kind=model">Models</a>
+  </div>
+  <form method="get" class="filter-bar">
+    <select name="access">
+      <option value="">All access levels</option>
+      <option value="public" {% if filter_access == 'public' %}selected{% endif %}>Public</option>
+      <option value="institutional" {% if filter_access == 'institutional' %}selected{% endif %}>Institutional</option>
+      <option value="restricted" {% if filter_access == 'restricted' %}selected{% endif %}>Restricted</option>
+    </select>
+    <button class="btn btn--primary btn--sm" type="submit">Filter</button>
+    {% if user.is_authenticated %}<a class="btn btn--outline btn--sm" href="/data/new/" style="margin-left:auto">+ Publish dataset</a>{% endif %}
+  </form>
+  <ul class="card-list">
+    {% for d in datasets %}
+    <li class="card">
+      <h3 class="card__title"><a href="/data/{{ d.id }}/">{{ d.title }}</a></h3>
+      <p class="card__meta">
+        {{ d.get_kind_display }} · {{ d.owner.display_name }} · v{{ d.version }}
+        · <span class="badge">{{ d.get_access_level_display }}</span>
+        {% if d.doi %} · DOI <code>{{ d.doi }}</code>{% endif %}
+      </p>
+      {% if d.description %}<p style="font-size:.92rem;color:var(--text-muted)">{{ d.description|truncatechars:240 }}</p>{% endif %}
+    </li>
+    {% empty %}<li class="empty-state">No datasets yet.{% if user.is_authenticated %} <a href="/data/new/">Publish the first one.</a>{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

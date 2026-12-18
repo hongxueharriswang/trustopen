@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Polls · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="{% url 'cohort:cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › Polls</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">Polls</h1>
+  </div>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'cohort:cohort-poll-create' cohort.slug %}">+ New poll</a></p>
+
+  <div class="poll-grid">
+    {% for p in polls %}
+    <article class="poll-card{% if not p.is_open %} poll-card--closed{% endif %}">
+      <p class="press-feed__kicker">{{ p.get_kind_display }}{% if not p.is_open %} · Closed{% endif %}</p>
+      <h3>{{ p.question }}</h3>
+      {% if p.description %}<p class="muted">{{ p.description }}</p>{% endif %}
+      <form method="post" action="{% url 'cohort:cohort-poll-vote' cohort.slug p.id %}">
+        {% csrf_token %}
+        {% for o in p.options.all %}
+        <label class="poll-option">
+          <input type="radio" name="option_id" value="{{ o.id }}" {% if not p.is_open %}disabled{% endif %}>
+          <span class="poll-option__label">{{ o.label }}</span>
+        </label>
+        {% endfor %}
+        {% if p.is_open %}<button class="btn btn--outline btn--sm" type="submit">Vote</button>{% endif %}
+      </form>
+      <p class="muted" style="margin-top:.5rem">{{ p.votes.count }} vote{{ p.votes.count|pluralize }}</p>
+    </article>
+    {% empty %}
+    <p class="empty-state">No polls yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

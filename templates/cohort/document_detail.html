@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }} · {{ cohort.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl);max-width:860px">
+  <nav class="breadcrumb"><a href="{% url 'cohort:cohort-detail' cohort.slug %}">{{ cohort.name }}</a> › <a href="{% url 'cohort:cohort-documents' cohort.slug %}">Docs</a> › {{ document.title|truncatechars:40 }}</nav>
+  <h1 class="section__title">{{ document.title }}</h1>
+  <p class="muted">v{{ document.version }} · {{ document.created_by.display_name }} · updated {{ document.updated_at|timesince }} ago</p>
+  <div class="publication-prose" style="margin-top:var(--space-lg)">
+    <script type="text/plain" class="bubble__source">{{ document.body }}</script>
+    <div class="bubble__content"></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  document.querySelectorAll(".bubble__source").forEach((src) => {
+    const host = src.nextElementSibling;
+    if (host && host.classList.contains("bubble__content") && window.TOMarkdown) {
+      TOMarkdown.render(host, src.textContent, { highlight: true, copyButtons: true });
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ program.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-block:var(--space-xl)">
+  <nav class="breadcrumb"><a href="/programs/">Programs</a> › {{ program.name }}</nav>
+  <div class="edu-section-head">
+    <p class="edu-kicker">{{ program.get_kind_display }} · {{ program.institution.name }}</p>
+    <h1>{{ program.name }}</h1>
+    {% if program.description %}<p class="edu-lead">{{ program.description }}</p>{% endif %}
+  </div>
+
+  {% if outcomes %}
+  <section class="edu-section">
+    <h2>Program learning outcomes</h2>
+    <ul class="edu-outcomes">
+      {% for o in outcomes %}
+      <li><strong>{{ o.code }}</strong> {{ o.description }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if courses %}
+  <section class="edu-section">
+    <h2>Courses in this program</h2>
+    <ul class="edu-list">
+      {% for c in courses %}
+      <li>
+        <div>
+          <a href="{% url 'education:education-course' c.slug %}"><strong>{{ c.code }} — {{ c.title }}</strong></a>
+          <p class="edu-list__meta">{{ c.get_difficulty_display }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if credentials %}
+  <section class="edu-section">
+    <h2>Credentials</h2>
+    <ul class="edu-list">
+      {% for cr in credentials %}
+      <li>
+        <div>
+          <strong>{{ cr.emoji }} {{ cr.name }}</strong>
+          <p class="edu-list__meta">{{ cr.get_kind_display }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if program.admission_requirements %}
+  <section class="edu-section">
+    <h2>Admission requirements</h2>
+    <p>{{ program.admission_requirements|linebreaksbr }}</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

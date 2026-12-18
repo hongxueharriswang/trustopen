@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ app.label }} · TrustOpen Society{% endblock %}
+{% block content %}
+{% include "society/partials/apps_nav.html" %}
+<div class="container" style="padding-block: var(--space-xl)">
+  <nav class="breadcrumb"><a href="/society/">Society</a> › {{ app.label }}</nav>
+  <div class="section__head section__head--left">
+    <h1 class="section__title">{{ app.label }}</h1>
+  </div>
+
+  <h2 style="font-size:var(--step-2)">Organizations</h2>
+  <ul class="card-list">
+    {% for o in organizations %}
+    <li class="card">
+      <h3 class="card__title"><a href="/society/organizations/{{ o.slug }}/">{{ o.name }}</a></h3>
+      <p class="card__meta">{{ o.get_kind_display }}{% if o.jurisdiction %} · {{ o.jurisdiction }}{% endif %}</p>
+      {% if o.description %}<p style="font-size:.92rem;color:var(--text-muted)">{{ o.description }}</p>{% endif %}
+    </li>
+    {% empty %}
+    <li class="empty-state">No organizations yet.</li>
+    {% endfor %}
+  </ul>
+
+  {% if proposals %}
+  <h2 style="margin-top:var(--space-xl);font-size:var(--step-2)">Recent proposals</h2>
+  <ul class="card-list">
+    {% for p in proposals %}
+    <li class="card">
+      <h3 class="card__title"><a href="/society/proposals/{{ p.id }}/">{{ p.title }}</a></h3>
+      <p class="card__meta">{{ p.organization.name }} · {{ p.get_kind_display }} · {{ p.get_state_display }} · {{ p.created_at|timesince }} ago</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}
