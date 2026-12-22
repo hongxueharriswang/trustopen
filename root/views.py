@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import UserRole
 from accounts.zones import (
-    Zone, ZONE_URLS, ZONE_URLS_LOCAL, ZONE_TAGLINES, ROLES,
+    Zone, ZONE_URLS, ZONE_TAGLINES, ROLES,
     role_label, role_description, role_requires_approval,
     role_is_superuser_only, signup_roles, signup_zones,
 )
@@ -42,7 +42,7 @@ def _build_zone_cards(user):
         meta = {
             "slug":    zone.value,
             "name":    zone.label,
-            "url":     ZONE_URLS_LOCAL.get(zone, "#"),
+            "url":     ZONE_URLS.get(zone, "#"),
             "tagline": ZONE_TAGLINES.get(zone, ""),
             "current_role": None,
             "can_enter": False,
@@ -148,7 +148,7 @@ def profile(request):
             "slug":             slug,
             "label":            zone.label,
             "tagline":          ZONE_TAGLINES.get(slug, ""),
-            "url":              ZONE_URLS_LOCAL.get(slug, "#"),
+            "url":              ZONE_URLS.get(slug, "#"),
             "approved_labels":  [role_label(slug, r) for r in approved],
             "pending_count":    len(pending),
             "home_zone_here":   request.user.home_zone == slug,
@@ -178,7 +178,7 @@ def roles(request):
                 "slug":    zone.value,
                 "label":   zone.label,
                 "tagline": ZONE_TAGLINES.get(zone, ""),
-                "url":     ZONE_URLS_LOCAL.get(zone, "#"),
+                "url":     ZONE_URLS.get(zone, "#"),
             })
         return render(request, "root/roles.html", {
             "is_superuser": True,
@@ -286,7 +286,7 @@ def zones_view(request):
             "slug":         slug,
             "label":        zone.label,
             "tagline":      ZONE_TAGLINES.get(slug, ""),
-            "url":          ZONE_URLS_LOCAL.get(slug, "#"),
+            "url":          ZONE_URLS.get(slug, "#"),
             "current_role": role_label(slug, role) if role else None,
             "can_enter":    role is not None,
             "is_home":      request.user.home_zone == slug,

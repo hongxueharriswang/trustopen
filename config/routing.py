@@ -15,7 +15,7 @@ websocket_urlpatterns = [
         r"^ws/conference/(?P<course>[^/]+)/(?P<room>[^/]+)/$",
         ConferenceConsumer.as_asgi(),
     ),
-    re_path(r"^ws/chat/(?P<room>[^/]+)/$", ChatConsumer.as_asgi()),
+    re_path(r"^ws/chat/$", ChatConsumer.as_asgi()),
     re_path(r"^ws/cohort/(?P<room>[^/]+)/$", CohortConsumer.as_asgi()),
     re_path(r"^ws/health/$", HealthConsumer.as_asgi()),
     re_path(r"^ws/research/$", ResearchConsumer.as_asgi()),

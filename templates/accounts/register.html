@@ -64,13 +64,6 @@
           </summary>
 
           <div class="zone-block__body">
-            {% with field_name="roles_"|add:zone.slug %}
-            {% if form|get_field_errors:field_name %}
-              <div class="alert alert--error">
-                {% for err in form|get_field_errors:field_name %}{{ err }}{% endfor %}
-              </div>
-            {% endif %}
-            {% endwith %}
 
             {% for r in zone.roles %}
             <label class="role-row">
@@ -106,7 +99,7 @@
 
       <div class="form-actions">
         <button type="submit" class="btn btn--primary">Create account</button>
-        <a class="btn btn--ghost" href="{% url 'login' %}">Already registered?</a>
+        <a class="btn btn--ghost" href="{% url 'accounts:login' %}">Already registered?</a>
       </div>
     </form>
   </div>

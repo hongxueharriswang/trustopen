@@ -36,8 +36,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
         self.user = user
         self.room_group = f"user_{user.pk}"
-        await self.channel_layer.group_add(self.room_group, self.channel_name)
         await self.accept()
+        await self.channel_layer.group_add(self.room_group, self.channel_name)
 
     async def disconnect(self, code):
         if hasattr(self, "room_group"):
@@ -57,6 +57,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self._handle_regenerate(payload)
         elif action == "ping":
             await self.send(json.dumps({"type": "pong"}))
+        else:
+            await self.send_error(f"Unknown action: {action!r}")
 
     # ------------------------------------------------------------------
     async def _handle_message(self, payload):

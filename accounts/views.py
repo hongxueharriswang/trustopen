@@ -24,7 +24,7 @@ from .roles import (
     SIGNUP_ROLES,
     Role,
 )
-from .zones import ZONE_URLS_LOCAL, Zone, all_signup_role_slugs, role_requires_approval, signup_zones
+from .zones import Zone, all_signup_role_slugs, role_requires_approval, signup_zones
 
 # =========================================================================
 # Authentication (unchanged except signup)
@@ -35,7 +35,7 @@ from .zones import ZONE_URLS_LOCAL, Zone, all_signup_role_slugs, role_requires_a
 class RegisterView(CreateView):
     form_class = RegisterForm
     template_name = "accounts/register.html"
-    success_url = reverse_lazy("root-home")
+    success_url = reverse_lazy("chat:root-home")
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -80,12 +80,17 @@ class TrustLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
-        # Honor user.home_zone if set; else fall through to LOGIN_REDIRECT_URL
+        # 1. Honour ?next= (set by @login_required and by the login form)
+        redirect_to = self.get_redirect_url()
+        if redirect_to:
+            return redirect_to
+
+        # 2. Otherwise land in the user's home zone
         user = self.request.user
         home = getattr(user, "home_zone", "") or Zone.ROOT.value
         try:
             from accounts.zones import ZONE_URLS
-            url = ZONE_URLS_LOCAL.get(home)
+            url = ZONE_URLS.get(home)
             if url:
                 return url
         except Exception:

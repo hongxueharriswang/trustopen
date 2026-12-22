@@ -304,13 +304,16 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding: var(--space-lg);
+  /* Vertical padding unchanged; horizontal padding centers content to container width. */
+  padding-block: var(--space-lg);
+  padding-inline: max(var(--space-md), calc((100% - var(--container)) / 2));
   margin-top: var(--space-2xl);
   background: var(--bg-subtle);
   border-top: 1px solid var(--border);
   color: var(--text-subtle);
   font-size: 0.85rem;
 }
+
 .to-footer a {
   color: var(--text-muted);
   text-decoration: none;
@@ -903,3 +906,65 @@
   .to-dropdown__list,
   .to-dropdown__scroll { max-height: calc(100vh - var(--header-h) - 8rem); }
 }
+
+/* ==========================================================================
+   Zone apps dropdown (top nav)
+   ========================================================================== */
+
+.to-dropdown__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--text-muted);
+  transition: color var(--transition);
+}
+.to-dropdown__trigger:hover .to-dropdown__icon,
+.to-dropdown.is-open .to-dropdown__icon {
+  color: var(--text);
+}
+
+/* Panel width — grouped stages need a bit more room than the zone list */
+.to-dropdown__panel--apps {
+  min-width: 300px;
+  max-width: 380px;
+}
+
+/* Each stage section inside the panel */
+.to-dropdown__stage {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.to-dropdown__stage:first-child { padding-top: 0; }
+.to-dropdown__stage:last-child  { border-bottom: 0; padding-bottom: 0; }
+
+.to-dropdown__stage-label {
+  padding: 0.3rem 0.75rem 0.15rem;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* Active app indicator — reuses the roles-dropdown list pattern */
+.to-dropdown__role.is-current .to-dropdown__role-label {
+  color: var(--primary);
+  font-weight: 700;
+}
+.to-dropdown__role.is-current .to-dropdown__role-icon {
+  color: var(--primary);
+}
+
+/* Mobile — same panel treatment as other dropdowns */
+@media (max-width: 720px) {
+  .to-dropdown__panel--apps {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+.to-dropdown__empty {
+  padding: 1rem 1.25rem 1.25rem;
+  text-align: center;
+}
+.to-dropdown__empty p { margin: 0 0 0.75rem; font-size: 0.88rem; }

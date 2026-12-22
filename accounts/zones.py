@@ -14,7 +14,7 @@ from django.db import models
 # =========================================================================
 
 class Zone(models.TextChoices):
-    ROOT      = "root",      "TrustOpen"          # platform home
+    ROOT      = "root",      "Root"          # platform home
     CHAT      = "chat",      "Chat"
     EDUCATION = "education", "Education"
     HEALTH    = "health",    "Health"
@@ -26,18 +26,6 @@ class Zone(models.TextChoices):
 
 
 ZONE_URLS = {
-    Zone.ROOT:      "/",
-    Zone.CHAT:      "/chat/",
-    Zone.EDUCATION: "/education/",
-    Zone.HEALTH:    "/health/",
-    Zone.RESEARCH:  "/research/",
-    Zone.PRESS:     "/press/",
-    Zone.WISDOM:    "/wisdom/",
-    Zone.SOCIETY:   "/society/",
-    Zone.COHORT:    "/cohort/",
-}
-
-ZONE_URLS_LOCAL = {
     Zone.ROOT:      "/",
     Zone.CHAT:      "/chat/",
     Zone.EDUCATION: "/education/",
