@@ -8,11 +8,20 @@
   try { manifest = JSON.parse(manifestEl.textContent); }
   catch (e) { console.error("TrustOpen: invalid manifest"); return; }
 
-  const SERVICES = manifest.services || {};
-  const USER = manifest.user;
-  const ENROLLED = (manifest.enrollment && manifest.enrollment.enrolled) || false;
-  const API_BASE = manifest.services_api_base || "/api/v1/services/";
-  const CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
+  const SERVICES    = manifest.services || {};
+  const USER        = manifest.user;
+  const ENROLLED    = (manifest.enrollment && manifest.enrollment.enrolled) || false;
+  const API_BASE    = manifest.services_api_base || "/api/v1/services/";
+  const CSRF        = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
+  const COURSE      = manifest.course || {};
+  const COURSE_ID   = COURSE.id || "";
+  const COURSE_SLUG = COURSE.slug || COURSE.code || "";
+
+  // Preferred enroll URL from the manifest (added in injection.py).
+  // Falls back to the legacy /courses/<slug>/enroll/ pattern — which the
+  // urls.py route now accepts.
+  const ENROLL_URL  = manifest.enroll_url
+      || (COURSE_SLUG ? `/courses/${COURSE_SLUG}/enroll/` : "#");
 
   const coursePath = (manifest.catalog && manifest.catalog.course_path) || "";
   let relPath = manifest.path || "";
@@ -20,25 +29,35 @@
     relPath = relPath.substring(coursePath.length + 1);
   }
   const TOPIC_PATH = (relPath === "" || relPath === "index.html") ? "" : relPath;
-  const COURSE_ID = (manifest.course && manifest.course.id) || "";
 
   const enabled = Object.entries(SERVICES)
     .filter(([k, v]) => v && v.enabled)
     .map(([k]) => k);
 
-  if (enabled.length === 0 && !USER) { renderSignInPill(); return; }
-  if (enabled.length === 0 && USER && !ENROLLED) { renderEnrollPill(); return; }
+  // ---- Gate ----
+  if (enabled.length === 0) {
+    if (!USER)         { renderSignInPill(); return; }
+    if (!ENROLLED)     { renderEnrollPill(); return; }
+    renderEnrolledPill();   // ← new: enrolled, no services
+    return;
+  }
+  if (!USER) {
+    // Services exist but visitor is anonymous → every API call would 401.
+    renderSignInPill();
+    return;
+  }
+
 
   const ICONS = {
-    ai_tutor: { label: "AI Tutor", icon: "🤖" },
-    forum: { label: "Discussion", icon: "💬" },
-    dropbox: { label: "Dropbox", icon: "📤" },
-    assessment: { label: "Assessments", icon: "📝" },
-    collaboration: { label: "Peer review", icon: "🤝" },
-    virtual_classroom: { label: "Live", icon: "🎥" },
-    video: { label: "Videos", icon: "▶️" },
-    analytics: { label: "Progress", icon: "📊" },
-    advising: { label: "Advising", icon: "🎓" },
+    ai_tutor:          { label: "AI Tutor",    icon: "🤖" },
+    forum:             { label: "Discussion",  icon: "💬" },
+    dropbox:           { label: "Dropbox",     icon: "📤" },
+    assessment:        { label: "Assessments", icon: "📝" },
+    collaboration:     { label: "Peer review", icon: "🤝" },
+    virtual_classroom: { label: "Live",        icon: "🎥" },
+    video:             { label: "Videos",      icon: "▶️" },
+    analytics:         { label: "Progress",    icon: "📊" },
+    advising:          { label: "Advising",    icon: "🎓" },
   };
 
   // ---------------------------------------------------------------- DOM
@@ -98,7 +117,7 @@
   }
 
   function esc(s) {
-    return String(s || "").replace(/[&<>"']/g, c => ({
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
   }
@@ -117,6 +136,14 @@
     const hr = Math.round(min / 60);
     if (Math.abs(hr) < 24) return `${Math.abs(hr)} h ${hr > 0 ? "from now" : "ago"}`;
     return fmtDate(iso);
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return "—";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch { return iso; }
   }
 
   async function apiGet(path, params) {
@@ -144,14 +171,15 @@
   // ----------------------------------------------------------- dispatcher
   function dispatchService(svc) {
     switch (svc) {
-      case "ai_tutor": openAiTutor(); break;
-      case "forum": openForum(); break;
-      case "dropbox": openDropbox(); break;
-      case "assessment": openAssessments(); break;
-      case "analytics": openAnalytics(); break;
-      case "collaboration": openCollab(); break;
+      case "ai_tutor":          openAiTutor(); break;
+      case "forum":             openForum(); break;
+      case "dropbox":           openDropbox(); break;
+      case "assessment":        openAssessments(); break;
+      case "analytics":         openAnalytics(); break;
+      case "collaboration":     openCollab(); break;
       case "virtual_classroom": openClassroom(); break;
-      case "advising": openAdvising(); break;
+      case "video":             openVideo(); break;      // ← was missing
+      case "advising":          openAdvising(); break;
       default:
         openPanel(ICONS[svc]?.label || svc, "<em>Coming soon.</em>");
     }
@@ -165,7 +193,7 @@
       <div class="to-chat-messages" id="to-chat-messages">
         <div class="to-chat-msg to-chat-msg--ai">
           <div class="to-chat-msg__bubble">
-            Hi — I'm your AI tutor for <strong>${esc(manifest.course.code)}</strong>.
+            Hi — I'm your AI tutor for <strong>${esc(COURSE.code)}</strong>.
             Ask me to explain a concept, give a hint, or build a study plan.
           </div>
         </div>
@@ -177,16 +205,18 @@
     `);
 
     const messagesEl = panel.querySelector("#to-chat-messages");
-    const form = panel.querySelector("#to-chat-form");
-    const input = panel.querySelector("#to-chat-input");
-    let socket = connectAiSocket();
-    let streamEl = null, streamBuf = "";
+    const form       = panel.querySelector("#to-chat-form");
+    const input      = panel.querySelector("#to-chat-input");
+    let socket       = connectAiSocket();
+    let streamEl     = null;
+    let streamBuf    = "";
 
     function connectAiSocket() {
       const proto = location.protocol === "https:" ? "wss" : "ws";
       const ws = new WebSocket(`${proto}://${location.host}/ws/education/`);
       ws.addEventListener("message", (ev) => {
-        const m = JSON.parse(ev.data);
+        let m;
+        try { m = JSON.parse(ev.data); } catch { return; }
         if (m.type === "start") {
           streamBuf = "";
           streamEl = document.createElement("div");
@@ -205,9 +235,9 @@
           el.className = "to-chat-msg to-chat-msg--ai to-chat-msg--error";
           el.innerHTML = `<div class="to-chat-msg__bubble">⚠ ${esc(m.message)}</div>`;
           messagesEl.appendChild(el);
+          messagesEl.scrollTop = messagesEl.scrollHeight;
         }
       });
-      ws.addEventListener("close", () => { });
       return ws;
     }
 
@@ -221,14 +251,24 @@
       messagesEl.appendChild(u);
       messagesEl.scrollTop = messagesEl.scrollHeight;
       input.value = "";
-      const send = () => socket.send(JSON.stringify({
-        action: "ai_assist", assist: "explain", model: "llama3",
-        course_id: manifest.course.id, extra: text,
-      }));
-      if (!socket || socket.readyState !== WebSocket.OPEN) {
+
+      const send = () => {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({
+            action: "ai_assist", assist: "explain", model: "llama3",
+            course_id: COURSE.id, extra: text,
+          }));
+        }
+      };
+      if (!socket || socket.readyState === WebSocket.CLOSED
+                    || socket.readyState === WebSocket.CLOSING) {
         socket = connectAiSocket();
-        socket.addEventListener("open", send);
-      } else send();
+        socket.addEventListener("open", send, { once: true });
+      } else if (socket.readyState === WebSocket.CONNECTING) {
+        socket.addEventListener("open", send, { once: true });
+      } else {
+        send();
+      }
     });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
@@ -243,9 +283,7 @@
     openPanel("Discussion", "<em>Loading…</em>");
     let data;
     try {
-      data = await apiGet("forum/threads/", {
-        course_id: COURSE_ID, topic_path: TOPIC_PATH,
-      });
+      data = await apiGet("forum/threads/", { course_id: COURSE_ID, topic_path: TOPIC_PATH });
     } catch (e) {
       openPanel("Discussion", `<div class="to-err">${esc(e.message)}</div>`);
       return;
@@ -276,7 +314,7 @@
 
     panel.querySelector("#to-forum-create").addEventListener("click", async () => {
       const title = panel.querySelector("#to-forum-title").value.trim();
-      const body = panel.querySelector("#to-forum-body").value.trim();
+      const body  = panel.querySelector("#to-forum-body").value.trim();
       if (!title || !body) return;
       try {
         await apiPost("forum/threads/create/", {
@@ -286,9 +324,7 @@
       } catch (e) { alert(e.message); }
     });
     panel.querySelectorAll(".to-thread__open").forEach(btn => {
-      btn.addEventListener("click", () => {
-        openThread(btn.closest(".to-thread").dataset.threadId);
-      });
+      btn.addEventListener("click", () => openThread(btn.closest(".to-thread").dataset.threadId));
     });
   }
 
@@ -338,9 +374,7 @@
     openPanel("Dropbox", "<em>Loading…</em>");
     let data;
     try {
-      data = await apiGet("dropbox/list/", {
-        course_id: COURSE_ID, topic_path: TOPIC_PATH,
-      });
+      data = await apiGet("dropbox/list/", { course_id: COURSE_ID, topic_path: TOPIC_PATH });
     } catch (e) {
       openPanel("Dropbox", `<div class="to-err">${esc(e.message)}</div>`);
       return;
@@ -381,7 +415,7 @@
     `);
     panel.querySelectorAll(".to-submit-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
-        const aid = btn.dataset.assessment;
+        const aid  = btn.dataset.assessment;
         const body = panel.querySelector(`#to-sub-${aid}`).value.trim();
         if (!body) return;
         try {
@@ -399,9 +433,7 @@
     openPanel("Assessments", "<em>Loading…</em>");
     let data;
     try {
-      data = await apiGet("assessment/list/", {
-        course_id: COURSE_ID, topic_path: TOPIC_PATH,
-      });
+      data = await apiGet("assessment/list/", { course_id: COURSE_ID, topic_path: TOPIC_PATH });
     } catch (e) {
       openPanel("Assessments", `<div class="to-err">${esc(e.message)}</div>`);
       return;
@@ -551,13 +583,10 @@
       openPanel("Peer review", `<div class="to-err">${esc(e.message)}</div>`);
       return;
     }
-
     const toReviewHtml = data.to_review.length ? data.to_review.map(r => `
       <article class="to-peer-task">
         <h4>${esc(r.assessment_code)} — ${esc(r.assessment_title)}</h4>
-        <p class="to-submission__meta">
-          ${r.due_at ? `Due ${fmtRel(r.due_at)}` : 'No due date'}
-        </p>
+        <p class="to-submission__meta">${r.due_at ? `Due ${fmtRel(r.due_at)}` : 'No due date'}</p>
         <button class="to-start-peer" data-review="${esc(r.id)}">Start review →</button>
       </article>
     `).join("") : `<p class="to-empty">No reviews to complete.</p>`;
@@ -593,11 +622,9 @@
       openPanel("Peer review", `<div class="to-err">${esc(e.message)}</div>`);
       return;
     }
-
     const rubric = data.assessment.rubric.length ? data.assessment.rubric : [
       { name: "Overall quality", description: "Rate the overall quality", max_points: 5 },
     ];
-
     const rubricHtml = rubric.map(c => `
       <div class="to-rubric-row">
         <label>
@@ -655,7 +682,6 @@
       openPanel("Live sessions", `<div class="to-err">${esc(e.message)}</div>`);
       return;
     }
-
     const renderSession = (s, showJoin) => `
       <article class="to-classroom-session ${s.is_live ? 'to-classroom-session--live' : ''}">
         <p class="to-session__kind">${esc(s.kind)}</p>
@@ -669,7 +695,6 @@
         ${s.recording_url ? `<p><a href="${esc(s.recording_url)}" target="_blank" rel="noopener">Recording ↗</a></p>` : ''}
       </article>
     `;
-
     const liveHtml = data.live.length ? data.live.map(s => renderSession(s, true)).join("")
       : `<p class="to-empty">No session live right now.</p>`;
     const upcomingHtml = data.upcoming.length ? data.upcoming.map(s => renderSession(s, false)).join("")
@@ -694,9 +719,7 @@
   async function joinSession(sessionId) {
     try {
       const res = await apiPost(`classroom/${sessionId}/join/`, {});
-      // Open in a new tab
       window.open(res.join_url, "_blank", "noopener,noreferrer");
-      // Show the URL inline too in case popup is blocked
       const openPanelBody = panel.querySelector(".to-panel__body");
       const existing = panel.querySelector(".to-join-cta");
       if (existing) existing.remove();
@@ -722,10 +745,8 @@
       openPanel("Advising", `<div class="to-err">${esc(e.message)}</div>`);
       return;
     }
-
     const hasAsAdvisee = data.as_advisee.length > 0;
-    const hasAsAdvisor = data.as_advisor.length > 0;
-
+    const hasAsAdvisor  = data.as_advisor.length > 0;
     if (!hasAsAdvisee && !hasAsAdvisor) {
       openPanel("Advising", `
         <p class="to-empty">
@@ -735,10 +756,7 @@
       `);
       return;
     }
-
     let html = "";
-
-    // ============ Advisee view ======================================
     if (hasAsAdvisee) {
       data.as_advisee.forEach(a => {
         html += `
@@ -771,8 +789,6 @@
         `;
       });
     }
-
-    // ============ Advisor view ======================================
     if (hasAsAdvisor) {
       html += `<h3 class="to-section-head">Your advisees</h3>`;
       data.as_advisor.forEach(adv => {
@@ -798,9 +814,7 @@
         `;
       });
     }
-
     openPanel("Advising", html);
-
     panel.querySelectorAll(".to-adv-send").forEach(btn => {
       btn.addEventListener("click", async () => {
         const rel = btn.dataset.rel;
@@ -808,9 +822,7 @@
         const body = ta.value.trim();
         if (!body) return;
         try {
-          await apiPost("advising/message/", {
-            relationship_id: rel, body,
-          });
+          await apiPost("advising/message/", { relationship_id: rel, body });
           openAdvising();
         } catch (e) { alert(e.message); }
       });
@@ -829,7 +841,6 @@
       openPanel("Video rooms", `<div class="to-err">${esc(e.message)}</div>`);
       return;
     }
-
     const renderRoom = (r) => `
       <article class="to-video-room ${r.is_active ? 'to-video-room--active' : ''}">
         <div class="to-video-room__head">
@@ -847,33 +858,22 @@
         </a>
       </article>
     `;
-
-    const activeHtml = data.active.length
-      ? data.active.map(renderRoom).join("")
+    const activeHtml = data.active.length ? data.active.map(renderRoom).join("")
       : `<p class="to-empty">No rooms active right now.</p>`;
-
-    const mineHtml = data.mine.length
-      ? data.mine.map(renderRoom).join("")
-      : "";
-
-    const recentHtml = data.recent.length
-      ? data.recent.map(renderRoom).join("")
-      : "";
+    const mineHtml   = data.mine.length   ? data.mine.map(renderRoom).join("") : "";
+    const recentHtml = data.recent.length ? data.recent.map(renderRoom).join("") : "";
 
     openPanel("Video rooms", `
       <div class="to-video-create">
         <h3 class="to-section-head" style="margin-top:0">Start a room</h3>
         <input type="text" id="to-room-name" placeholder="room-name (letters, digits, hyphens)"
                maxlength="60" pattern="[a-z0-9-]+">
-        <input type="text" id="to-room-desc" placeholder="Description (optional)"
-               maxlength="300">
+        <input type="text" id="to-room-desc" placeholder="Description (optional)" maxlength="300">
         <button id="to-room-create">Create & join →</button>
       </div>
-
       <h3 class="to-section-head">Active now</h3>
       ${activeHtml}
-
-      ${mineHtml ? `<h3 class="to-section-head">Your recent rooms</h3>${mineHtml}` : ''}
+      ${mineHtml   ? `<h3 class="to-section-head">Your recent rooms</h3>${mineHtml}` : ''}
       ${recentHtml ? `<h3 class="to-section-head">Other recent rooms</h3>${recentHtml}` : ''}
     `);
 
@@ -885,20 +885,9 @@
         const res = await apiPost("video/create/", {
           course_id: COURSE_ID, name, description: desc,
         });
-        // Navigate in the same tab so the conference opens full-screen
         window.location.href = res.join_path;
-      } catch (e) {
-        alert(e.message);
-      }
+      } catch (e) { alert(e.message); }
     });
-  }
-
-  function fmtTime(iso) {
-    if (!iso) return "—";
-    try {
-      const d = new Date(iso);
-      return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    } catch { return iso; }
   }
 
   // --------------------------------------------------------- sign-in CTAs
@@ -909,7 +898,7 @@
       <div class="to-dock to-dock--cta">
         <span class="to-brand">TO</span>
         <a class="to-cta"
-           href="/accounts/login/?next=${encodeURIComponent(location.pathname)}">
+           href="/accounts/login/?next=${encodeURIComponent(location.pathname + location.search)}">
           Sign in for AI tutor
         </a>
       </div>`;
@@ -922,8 +911,7 @@
     el.innerHTML = `
       <div class="to-dock to-dock--cta">
         <span class="to-brand">TO</span>
-        <a class="to-cta"
-           href="/courses/${manifest.course.slug}/enroll/">
+        <a class="to-cta" href="${esc(ENROLL_URL)}">
           Enroll to unlock services
         </a>
       </div>`;
@@ -931,3 +919,18 @@
   }
 })();
 
+
+  function renderEnrolledPill() {
+    const el = document.createElement("div");
+    el.id = "trustopen-toolbar";
+    el.innerHTML = `
+      <div class="to-dock to-dock--cta">
+        <span class="to-brand">TO</span>
+        <span class="to-cta" style="cursor:default;pointer-events:none;
+              background:#065F46;color:#fff;">
+          ✓ Enrolled
+        </span>
+      </div>`;
+    document.body.appendChild(el);
+  }
+  

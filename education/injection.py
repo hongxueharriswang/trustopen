@@ -122,6 +122,11 @@ def build_manifest(request, course, *, module=None, unit=None, topic=None, path=
             .first()
         )
 
+    try:
+        enroll_url = reverse("course-enroll", kwargs={"slug": course.slug})
+    except NoReverseMatch:
+        enroll_url = f"/courses/{course.slug}/enroll/"
+
     return {
         "course": {
             "id": str(course.id),
@@ -156,6 +161,7 @@ def build_manifest(request, course, *, module=None, unit=None, topic=None, path=
             if is_auth
             else {"enrolled": False}
         ),
+        "enroll_url": enroll_url,          # ← new
         "api_base": "/api/v1/learn/",
         "services_api_base": "/api/v1/services/",
         "csrf_token": get_token(request),

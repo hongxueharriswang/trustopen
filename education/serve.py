@@ -85,6 +85,79 @@ def _resolve_file(
     raise Http404(f"File not found: {path}")
 
 
+# top of file — new import
+from django.contrib.messages import get_messages
+import re
+
+
+def _inject_messages_banner(html: str, msgs) -> str:
+    """Inject a Django messages banner at the top of a served HTML page.
+
+    The course pages are static HTML files served with the manifest
+    injected — they don't go through Django's template system, so the
+    standard ``{% if messages %}`` block never runs. We write the same
+    markup directly into the response.
+    """
+    if not msgs:
+        return html
+
+    # Gettext-safe: message is already the string to display.
+    items = []
+    for m in msgs:
+        tag = (m.tags or "info").split()[0]  # "error extra" → "error"
+        items.append(
+            f'<div class="to-msg-banner to-msg-banner--{tag}" role="status">'
+            f'<span>{m}</span>'
+            f'<button type="button" class="to-msg-banner__close" '
+            f'aria-label="Dismiss">×</button>'
+            f'</div>'
+        )
+
+    banner = (
+        '<div id="trustopen-messages" '
+        'style="position:fixed;top:12px;left:50%;transform:translateX(-50%);'
+        'z-index:2147483646;display:flex;flex-direction:column;gap:6px;'
+        'max-width:min(92vw,640px);width:100%;'
+        'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;'
+        'font-size:14px;line-height:1.4;pointer-events:none;">'
+        + "".join(items)
+        + '</div>'
+        + '<style>'
+        + '.to-msg-banner{display:flex;align-items:center;justify-content:space-between;'
+        + 'gap:12px;padding:12px 16px;border-radius:8px;color:#fff;'
+        + 'background:#065F46;box-shadow:0 8px 24px rgba(0,0,0,.18);'
+        + 'pointer-events:auto;animation:to-msg-in .25s ease-out;}'
+        + '.to-msg-banner--error{background:#991B1B;}'
+        + '.to-msg-banner--warning{background:#92400E;}'
+        + '.to-msg-banner--info{background:#1E3A8A;}'
+        + '.to-msg-banner--success{background:#065F46;}'
+        + '.to-msg-banner__close{background:none;border:0;color:inherit;'
+        + 'font-size:22px;line-height:1;cursor:pointer;padding:0 4px;flex:none;}'
+        + '.to-msg-banner__close:hover{opacity:.75;}'
+        + '@keyframes to-msg-in{from{transform:translateY(-12px);opacity:0;}'
+        + 'to{transform:translateY(0);opacity:1;}}'
+        + '</style>'
+        + '<script>'
+        + '(function(){'
+        + '  document.querySelectorAll(".to-msg-banner__close").forEach(function(b){'
+        + '    b.addEventListener("click",function(){b.parentElement.remove();});'
+        + '  });'
+        + '  setTimeout(function(){'
+        + '    var wrap=document.getElementById("trustopen-messages");'
+        + '    if(wrap){wrap.style.transition="opacity .4s";wrap.style.opacity="0";'
+        + '      setTimeout(function(){wrap.remove();},500);}'
+        + '  }, 8000);'
+        + '})();'
+        + '</script>'
+    )
+
+    # Insert immediately after <body ...> so the banner is on top.
+    m = re.search(r"<body\b[^>]*>", html, re.IGNORECASE)
+    if m:
+        return html[:m.end()] + banner + html[m.end():]
+    return banner + html
+
+
 def serve(request, slug: str, path: str = ""):
     """Serve a course page or asset by URL slug."""
     course = get_object_or_404(Course, slug=slug, is_deployed=True)
@@ -114,10 +187,15 @@ def serve(request, slug: str, path: str = ""):
             lesson=lesson_obj,
             path=effective_path,
         )
+
+        # ---- Show any pending Django messages (from enroll, etc.) ----
+        pending = list(get_messages(request))
+        if pending:
+            html = _inject_messages_banner(html, pending)
+
         return HttpResponse(html, content_type="text/html; charset=utf-8")
 
     return FileResponse(open(file_path, "rb"), content_type=ct)
-
 
 # ---------------------------------------------------------------------------
 # Catalog serving — unchanged, included for completeness

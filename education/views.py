@@ -1,28 +1,30 @@
 import asyncio
+
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import Http404
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .injection import effective_services
 from .models import (
-    Institution,
-    Program,
-    ProgramOutcome,
-    Course,
-    Module,
-    Unit,
-    Lesson,
-    ClassOffering,
-    Enrollment,
     Assessment,
+    ClassOffering,
+    Course,
     Credential,
     CredentialAward,
-    EnrollmentStatus,
     DeliveryMode,
+    Enrollment,
+    EnrollmentStatus,
+    Institution,
+    Lesson,
+    Module,
+    Program,
+    ProgramOutcome,
     ServiceKind,
+    Unit,
 )
 from .ollama_client import OllamaClient
-from .injection import effective_services
 
 
 def _models():
@@ -160,22 +162,49 @@ def course_detail(request, slug):
         },
     )
 
-
 @login_required
 def enroll(request, slug):
-    course = get_object_or_404(Course, slug=slug, is_deployed=True)
-    offering = course.offerings.filter(enrollment_open=True).first()
-    if not offering:
-        return render(
+    from django.contrib import messages
+    from django.shortcuts import get_object_or_404, redirect
+    from django.utils import timezone
+
+    course = get_object_or_404(Course, slug=slug, is_published=True)
+    OfferingModel = Enrollment._meta.get_field("offering").related_model
+
+    offering = OfferingModel.objects.filter(course=course).first()
+    if offering is None:
+        messages.error(
             request,
-            "education/course_detail.html",
-            {
-                "course": course,
-                "error": "Enrollment is currently closed for this course.",
-            },
+            f"Enrollment is not open for {course.title}. "
+            f"An administrator must create an offering first.",
         )
-    Enrollment.objects.get_or_create(offering=offering, user=request.user)
-    return redirect("education-learn", slug=course.slug, path=course.entry_point)
+        return _back_to(request, slug)
+
+    status_value = "active"
+    if hasattr(Enrollment, "Status") and hasattr(Enrollment.Status, "ACTIVE"):
+        status_value = Enrollment.Status.ACTIVE
+
+    enrollment, created = Enrollment.objects.get_or_create(
+        user=request.user,
+        offering=offering,
+        defaults={"status": status_value},
+    )
+
+    if created:
+        messages.success(request, f"You are now enrolled in {course.title}.")
+    else:
+        messages.info(request, f"You are already enrolled in {course.title}.")
+
+    return _back_to(request, slug)
+
+
+def _back_to(request, slug):
+    """Redirect back to wherever the user came from within the course."""
+    referer = request.META.get("HTTP_REFERER", "")
+    if referer and f"/education/learn/{slug}/" in referer:
+        # Keep them on the page they clicked from (tutorial.html, etc.).
+        return redirect(referer)
+    return redirect(f"/education/learn/{slug}/")
 
 
 @login_required
@@ -298,3 +327,4 @@ def video_room_page(request, slug, room_name):
             "user_display": request.user.display_name,
         },
     )
+
