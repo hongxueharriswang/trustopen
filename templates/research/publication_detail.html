@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ publication.title }} · TrustOpen Research{% endblock %}
 {% block content %}
-{% include "research/partials/ribbon.html" %}
 <div class="container" style="padding-block:var(--space-xl);max-width:920px">
   <nav class="breadcrumb"><a href="/">Research</a> › <a href="/publications/">Publications</a> › {{ publication.title|truncatechars:60 }}</nav>
   <div class="section__head section__head--left">

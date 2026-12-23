@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}New {{ app.label }} · TrustOpen Society{% endblock %}
 {% block content %}
-{% include "society/partials/apps_nav.html" %}
 
 <div class="container container--narrow" style="padding-block: var(--space-xl)">
   <nav class="breadcrumb"><a href="/society/">Society</a> › <a href="/society/{{ kind_slug }}/">{{ app.label }}</a> › New</nav>

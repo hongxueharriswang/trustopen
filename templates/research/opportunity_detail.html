@@ -2,7 +2,6 @@
 {% load static %}
 {% block title %}{{ opportunity.title }} · TrustOpen Research{% endblock %}
 {% block content %}
-{% include "research/partials/ribbon.html" %}
 
 <div class="container" style="padding-block:var(--space-xl)">
   <nav class="breadcrumb"><a href="/">Research</a> › <a href="/opportunities/">Opportunities</a> › {{ opportunity.title|truncatechars:60 }}</nav>

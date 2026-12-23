@@ -1,8 +1,7 @@
     {% extends "base.html" %}
     {% block title %}Precision Health Settings · TrustOpen Health{% endblock %}
     {% block content %}
-    {% include "health/partials/ribbon.html" %}
-    <div class="container container--narrow" style="padding-block:var(--space-xl)">
+        <div class="container container--narrow" style="padding-block:var(--space-xl)">
       <h1 class="section__title">Precision Health Settings</h1>
       <form method="post" class="form-stack">
         {% csrf_token %}

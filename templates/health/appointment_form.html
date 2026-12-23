@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Book appointment · TrustOpen Health{% endblock %}
 {% block content %}
-{% include "health/partials/ribbon.html" %}
 <div class="container container--narrow" style="padding-block:var(--space-xl)">
   <h1 class="section__title">Book with {{ provider.display_name }}</h1>
   {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}

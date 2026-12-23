@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Request role · {{ zone_label }} · {{ TO_SERVICE_NAME|default:"TrustOpen" }}{% endblock %}
+
+{% block content %}
+<header class="to-page-head">
+    <h1>Request a role in {{ zone_label }}</h1>
+    {% if tagline %}<p class="to-muted">{{ tagline }}</p>{% endif %}
+</header>
+
+{% if roles %}
+    <ul class="card-list">
+        {% for r in roles %}
+            <li class="card">
+                <h3 class="card__title">
+                    <a href="{% url 'accounts:request-role' %}?zone={{ zone.value }}&role={{ r.slug|urlencode }}">
+                        {{ r.label }}
+                    </a>
+                </h3>
+                <p class="card__meta">
+                    {% if r.approval == "auto" %}<span class="to-badge to-badge-ok">Auto</span>
+                    {% elif r.approval == "admin" %}<span class="to-badge">Admin-approved</span>
+                    {% elif r.approval == "superuser" %}<span class="to-badge to-badge-warn">Superuser-only</span>
+                    {% endif %}
+                </p>
+                {% if r.description %}<p>{{ r.description }}</p>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="to-muted">
+        You already hold every available role in this zone.
+        <a href="{% url 'accounts:my-roles' %}">View your roles</a>.
+    </p>
+{% endif %}
+<p><a class="to-btn to-btn-secondary" href="{% url 'root:roles' %}">Back to roles</a></p>
+{% endblock %}

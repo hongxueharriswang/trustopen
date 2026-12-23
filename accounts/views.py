@@ -159,42 +159,156 @@ def my_roles(request):
     )
 
 
+# accounts/views.py — replace the existing request_role with this pair
+
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.views.decorators.http import require_http_methods
+
+from .zones import ROLES, ZONE_TAGLINES
+
+
+def _get_zone(slug):
+    if not slug:
+        return None
+    return next((z for z in Zone if z.value == slug), None)
+
+
+def _get_role_meta(zone, role_slug):
+    if not zone or not role_slug:
+        return None
+    # ROLES may be keyed by enum member or by slug — try both
+    for key in (zone, zone.value, zone.name):
+        bucket = ROLES.get(key)
+        if bucket and role_slug in bucket:
+            return bucket[role_slug]
+    return None
+
+
 @login_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def request_role(request):
-    """Request a new role. Auto-approves if low-risk; queues otherwise."""
-    role = (request.POST.get("role") or "").strip()
-    evidence = (request.POST.get("evidence") or "").strip()
+    """
+    GET  ?zone=X&role=Y  → confirmation page with POST form
+    GET  ?zone=X         → role picker for zone X
+    GET  (no params)     → zone picker
+    POST (zone + role)   → execute the request
+    """
+    if request.method == "POST":
+        return _execute_role_request(request)
 
-    if role not in {r.value for r in SIGNUP_ROLES}:
-        messages.error(request, "Invalid role.")
-        return redirect("my-roles")
+    zone_slug = request.GET.get("zone")
+    role_slug = request.GET.get("role")
 
-    if request.user.user_roles.filter(role=role).exists():
-        messages.warning(
-            request,
-            f"You already have or requested the '{role}' role.",
+    # No zone → zone picker
+    if not zone_slug:
+        zone_choices = []
+        for z in Zone:
+            bucket = ROLES.get(z) or ROLES.get(z.value) or {}
+            available = [
+                s for s in bucket
+                if not request.user.has_zone_role(z.value, s)
+            ]
+            if available:
+                zone_choices.append({
+                    "slug":       z.value,
+                    "label":      z.label,
+                    "tagline":    ZONE_TAGLINES.get(z, ""),
+                    "role_count": len(available),
+                })
+        return render(request, "accounts/role_request_zone_picker.html", {
+            "zones": zone_choices,
+        })
+
+    zone = _get_zone(zone_slug)
+    if zone is None:
+        raise Http404(f"Unknown zone: {zone_slug}")
+
+    # Zone but no role → role picker
+    if not role_slug:
+        bucket = ROLES.get(zone) or ROLES.get(zone.value) or {}
+        roles = []
+        for rslug, meta in bucket.items():
+            if request.user.has_zone_role(zone.value, rslug):
+                continue
+            roles.append({
+                "slug":        rslug,
+                "label":       meta.get("label", rslug.replace("-", " ").title()),
+                "approval":    meta.get("approval", "admin"),
+                "level":       meta.get("level"),
+                "description": meta.get("description", ""),
+            })
+        return render(request, "accounts/role_request_role_picker.html", {
+            "zone":       zone,
+            "zone_label": zone.label,
+            "tagline":    ZONE_TAGLINES.get(zone, ""),
+            "roles":      roles,
+        })
+
+    # Zone + role → confirmation page
+    role_meta = _get_role_meta(zone, role_slug)
+    if role_meta is None:
+        raise Http404(f"Unknown role '{role_slug}' in zone {zone.label}")
+
+    existing = UserRole.objects.filter(
+        user=request.user, zone=zone_slug, role=role_slug,
+    ).first()
+
+    return render(request, "accounts/role_request_confirm.html", {
+        "zone":        zone,
+        "zone_label":  zone.label,
+        "role":        role_slug,
+        "role_label":  role_meta.get("label", role_slug.replace("-", " ").title()),
+        "approval":    role_meta.get("approval", "admin"),
+        "description": role_meta.get("description", ""),
+        "already_has": request.user.has_zone_role(zone_slug, role_slug),
+        "pending":     existing is not None and existing.status == "pending",
+    })
+
+
+def _execute_role_request(request):
+    """POST branch — create the UserRole row."""
+    zone_slug = request.POST.get("zone", "").strip()
+    role_slug = request.POST.get("role", "").strip()
+
+    zone = _get_zone(zone_slug)
+    role_meta = _get_role_meta(zone, role_slug)
+    if not zone or not role_meta:
+        messages.error(request, "Invalid zone or role.")
+        return redirect("root:roles")
+
+    label = role_meta.get("label", role_slug.replace("-", " ").title())
+
+    if request.user.has_zone_role(zone_slug, role_slug):
+        messages.info(request, f"You already have {label} in {zone.label}.")
+        return redirect("accounts:my-roles")
+
+    existing = UserRole.objects.filter(
+        user=request.user, zone=zone_slug, role=role_slug,
+    ).first()
+    if existing and existing.status == "pending":
+        messages.info(request, "You already have a pending request for this role.")
+        return redirect("accounts:my-roles")
+
+    approval = role_meta.get("approval", "admin")
+
+    with transaction.atomic():
+        if existing and existing.status == "rejected":
+            existing.delete()
+        status = "approved" if approval == "auto" else "pending"
+        UserRole.objects.create(
+            user=request.user, zone=zone_slug, role=role_slug, status=status,
         )
-        return redirect("my-roles")
 
-    needs_approval = role in {r.value for r in ROLES_REQUIRING_APPROVAL}
-    UserRole.objects.create(
-        user=request.user,
-        role=role,
-        status=(
-            UserRole.Status.PENDING if needs_approval else UserRole.Status.APPROVED
-        ),
-        evidence=evidence if needs_approval else "",
-    )
-
-    if needs_approval:
-        messages.info(
-            request,
-            f"Role '{role}' requested. An administrator will review it.",
-        )
+    if status == "approved":
+        messages.success(request, f"{label} granted in {zone.label}.")
     else:
-        messages.success(request, f"Role '{role}' activated.")
-    return redirect("my-roles")
+        verb = ("A zone administrator will review it."
+                if approval == "admin"
+                else "A platform administrator will review it.")
+        messages.success(request, f"Request submitted. {verb}")
+
+    return redirect("accounts:my-roles")
 
 
 # =========================================================================

@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ profile_user.display_name }} · TrustOpen Research{% endblock %}
 {% block content %}
-{% include "research/partials/ribbon.html" %}
 <div class="container" style="padding-block:var(--space-xl)">
   <nav class="breadcrumb"><a href="/">Research</a> › <a href="/team/">Team</a> › {{ profile_user.display_name }}</nav>
   <div class="section__head section__head--left">

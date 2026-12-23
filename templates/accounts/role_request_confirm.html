@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Request role · {{ TO_SERVICE_NAME|default:"TrustOpen" }}{% endblock %}
+
+{% block content %}
+<header class="to-page-head">
+    <h1>Request role</h1>
+</header>
+
+{% if already_has %}
+    <div class="to-message to-message-info">
+        You already have the <strong>{{ role_label }}</strong> role
+        in <strong>{{ zone_label }}</strong>.
+    </div>
+    <p>
+        <a class="to-btn" href="{% url 'accounts:my-roles' %}">View your roles</a>
+        <a class="to-btn to-btn-secondary" href="{% url 'root:roles' %}">Browse roles</a>
+    </p>
+{% elif pending %}
+    <div class="to-message to-message-info">
+        You already have a pending request for this role.
+    </div>
+    <p>
+        <a class="to-btn" href="{% url 'accounts:my-roles' %}">View your roles</a>
+    </p>
+{% else %}
+    <section class="card">
+        <h2>Confirm your request</h2>
+        <p>
+            You are about to request the <strong>{{ role_label }}</strong> role
+            in <strong>{{ zone_label }}</strong>.
+        </p>
+        {% if description %}<p class="to-muted">{{ description }}</p>{% endif %}
+        {% if approval == "auto" %}
+            <p class="to-muted">This role is granted automatically.</p>
+        {% elif approval == "admin" %}
+            <p class="to-muted">A zone administrator will review this request.</p>
+        {% elif approval == "superuser" %}
+            <p class="to-muted">A platform administrator will review this request.</p>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:request-role' %}">
+            {% csrf_token %}
+            <input type="hidden" name="zone" value="{{ zone.value }}">
+            <input type="hidden" name="role" value="{{ role }}">
+            <div class="to-form-actions">
+                <button type="submit" class="to-btn">Submit request</button>
+                <a class="to-btn to-btn-secondary"
+                   href="{% url 'root:roles' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endif %}
+{% endblock %}

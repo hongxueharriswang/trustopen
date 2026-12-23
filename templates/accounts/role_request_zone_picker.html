@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Request role · {{ TO_SERVICE_NAME|default:"TrustOpen" }}{% endblock %}
+
+{% block content %}
+<header class="to-page-head">
+    <h1>Request a role</h1>
+    <p class="to-muted">Choose a zone to see available roles.</p>
+</header>
+
+{% if zones %}
+    <ul class="to-zone-grid">
+        {% for z in zones %}
+            <li class="to-zone-card">
+                <h3 class="to-zone-card-title">{{ z.label }}</h3>
+                <p class="to-zone-card-tagline">{{ z.tagline }}</p>
+                <p class="to-muted">{{ z.role_count }} role{{ z.role_count|pluralize }} available</p>
+                <a class="to-btn" href="{% url 'accounts:request-role' %}?zone={{ z.slug }}">
+                    Choose a role
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="to-muted">No roles are available to request.</p>
+{% endif %}
+{% endblock %}

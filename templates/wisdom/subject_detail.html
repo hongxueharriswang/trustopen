@@ -2,7 +2,6 @@
 {% load static %}
 {% block title %}{{ subject.title }} · {{ kind_label }}{% endblock %}
 {% block content %}
-  {% include "wisdom/partials/apps_nav.html" %}
 <div class="container detail-shell">
   <aside class="panel">
     <nav class="breadcrumb"><a href="/wisdom/">Wisdom</a> › <a href="/wisdom/{{ kind_slug }}/">{{ kind_label }}</a></nav>

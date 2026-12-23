@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ dispute.title }} · TrustOpen Society{% endblock %}
 {% block content %}
-{% include "society/partials/apps_nav.html" %}
 <div class="container" style="padding-block: var(--space-xl)">
   <nav class="breadcrumb"><a href="/society/">Society</a> › <a href="/society/justice/">Law &amp; Justice</a> › {{ dispute.title|truncatechars:60 }}</nav>
   <div class="section__head section__head--left">

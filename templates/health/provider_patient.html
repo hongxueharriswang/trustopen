@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ patient.display_name }} · TrustOpen Health{% endblock %}
 {% block content %}
-{% include "health/partials/ribbon.html" %}
 <div class="container" style="padding-block:var(--space-xl)">
   <nav class="breadcrumb"><a href="/">Health</a> › <a href="{% url 'health-provider' %}">Provider Portal</a> › {{ patient.display_name }}</nav>
   <div class="section__head section__head--left">

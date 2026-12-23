@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}New {{ label }} · TrustOpen Press{% endblock %}
 {% block content %}
-{% include "press/partials/ribbon.html" %}
 <div class="container" style="padding-block:var(--space-xl);max-width:900px">
   <nav class="breadcrumb"><a href="/">Press</a> › <a href="/{{ kind_slug }}/">{{ label }}</a> › New</nav>
   <h1 class="section__title">New {{ label|lower }}</h1>
